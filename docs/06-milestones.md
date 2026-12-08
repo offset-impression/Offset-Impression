@@ -6,7 +6,7 @@ pass in CI and on the staging deployment. Nothing is reported complete before th
 | # | Milestone | Status |
 |---|---|---|
 | 0 | Specification, schema design, implementation plan | **Done** — docs + migrations; 123 database checks passing on PostgreSQL 16 |
-| 1 | Project foundation | **Built and verified locally; staging database live** — waiting on GitHub repo (CI run) and Vercel staging |
+| 1 | Project foundation | **Built and verified locally; staging database live** — CI green on GitHub; waiting on Vercel staging |
 | 2 | Authentication, accounts, admin shell | Next |
 | 3 | Catalogue & enquiry form builder | |
 | 4 | Enquiries & artwork upload | |
@@ -32,7 +32,7 @@ Status (2026-12-08):
 - ✅ Database tests on the real stack: `supabase test db` → **123/123 pgTAP checks pass** (also 123/123 on plain PostgreSQL 16).
 - ✅ Generated types + freshness check; 16 Vitest unit tests; 10 Playwright E2E tests (5 × phone + desktop) pass against a production build.
 - ✅ GitHub Actions workflow written; every step run locally and passing.
-- ⏳ **CI green on GitHub** — needs a repository to push to.
+- ✅ **CI green on GitHub** (`offset-impression/Offset-Impression`, first run 2026-12-08): both jobs pass — checks, database linter, 123 pgTAP checks, types freshness, build, 10 E2E tests.
 - ✅ Staging Supabase project (`mulcauxieufknlsoyyah`, Singapore) set up from the bootstrap script; verified over the API with the publishable key: 6 categories and 6 `[DEV SAMPLE]` products readable; `orders`, `customer_accounts`, `payments`, `production_jobs`, `quotation_item_costs`, `internal_notes`, `audit_log` and workflow RPCs refused for anonymous visitors; private `artwork` bucket lists nothing.
 - ⏳ **Staging URL serving the health check** — needs the Vercel staging project (docs/07 "Setting up staging", step 3).
 
