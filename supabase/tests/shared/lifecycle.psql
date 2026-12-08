@@ -1,0 +1,704 @@
+-- =============================================================================
+-- OFFSET IMPRESSION — database lifecycle & security tests (shared body)
+--
+-- Runs the whole MVP lifecycle as real API roles (anon / authenticated with a
+-- user id) and checks every business rule in docs/01-product-requirements.md §5.
+-- Section numbers (§n) are referenced from the requirements document.
+--
+-- Every check is recorded in tests.results. Two wrappers report them:
+--   supabase/tests/database/lifecycle.test.sql  → pgTAP (`supabase test db`)
+--   supabase/tests/local-pg/10_lifecycle.psql    → plain PostgreSQL (scripts/db-test-local.sh)
+-- An unexpected error aborts the run.
+-- =============================================================================
+\set ON_ERROR_STOP 1
+
+-- ---------------------------------------------------------------------------
+-- Test helpers
+-- ---------------------------------------------------------------------------
+create schema tests;
+grant usage on schema tests to anon, authenticated;
+create table tests.ctx (k text primary key, v uuid);
+create table tests.results (seq serial primary key, name text not null, passed boolean not null, detail text);
+grant all on tests.ctx, tests.results to anon, authenticated;
+grant usage on sequence tests.results_seq_seq to anon, authenticated;
+
+create function tests.id(p_key text) returns uuid language sql stable as $$
+  select v from tests.ctx where k = p_key $$;
+create function tests.put(p_key text, p_v uuid) returns void language sql as $$
+  insert into tests.ctx values (p_key, p_v) on conflict (k) do update set v = excluded.v $$;
+create procedure tests.login(p_user text) language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', tests.id('user:' || p_user), 'role', 'authenticated')::text, false);
+end $$;
+create function tests.record(p_msg text, p_passed boolean, p_detail text default null) returns void
+language plpgsql as $$
+begin
+  insert into tests.results (name, passed, detail) values (p_msg, p_passed, p_detail);
+  if p_passed then
+    raise notice 'ok - %', p_msg || coalesce(' [' || p_detail || ']', '');
+  else
+    raise warning 'NOT OK - %', p_msg || coalesce(' — ' || p_detail, '');
+  end if;
+end $$;
+create function tests.ok(p_cond boolean, p_msg text) returns void language plpgsql as $$
+begin
+  perform tests.record(p_msg, coalesce(p_cond, false));
+end $$;
+create function tests.throws(p_sql text, p_expect text, p_msg text) returns void language plpgsql as $$
+begin
+  begin
+    execute p_sql;
+  exception when others then
+    if p_expect is null or position(lower(p_expect) in lower(sqlerrm)) > 0 then
+      perform tests.record(p_msg, true, sqlerrm);
+    else
+      perform tests.record(p_msg, false, format('expected error containing "%s", got "%s"', p_expect, sqlerrm));
+    end if;
+    return;
+  end;
+  perform tests.record(p_msg, false, 'expected an error, none was raised');
+end $$;
+create function tests.affected(p_sql text) returns bigint language plpgsql as $$
+declare n bigint;
+begin
+  execute p_sql;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+grant execute on all functions in schema tests to anon, authenticated;
+grant execute on procedure tests.login(text) to anon, authenticated;
+
+\set as_admin 'reset role; call tests.login(''admin''); set role authenticated;'
+\set as_prod  'reset role; call tests.login(''prod'');  set role authenticated;'
+\set as_c1    'reset role; call tests.login(''c1'');    set role authenticated;'
+\set as_c2    'reset role; call tests.login(''c2'');    set role authenticated;'
+\set as_c2m   'reset role; call tests.login(''c2m'');   set role authenticated;'
+\set as_anon  'reset role; set request.jwt.claims to ''{"role":"anon"}''; set role anon;'
+\set as_system 'reset role; set request.jwt.claims to '''';'
+
+-- ---------------------------------------------------------------------------
+-- Users (as system)
+-- ---------------------------------------------------------------------------
+do $$
+declare r record; v uuid;
+begin
+  for r in select * from (values ('admin'), ('prod'), ('c1'), ('c2'), ('c2m')) v(name) loop
+    insert into auth.users (id, email, raw_user_meta_data)
+    values (gen_random_uuid(), r.name || '@example.test', jsonb_build_object('full_name', 'Test ' || r.name))
+    returning id into v;
+    perform tests.put('user:' || r.name, v);
+  end loop;
+  insert into public.staff_members (user_id, role) values
+    (tests.id('user:admin'), 'admin'), (tests.id('user:prod'), 'production');
+  perform tests.ok((select count(*) from public.profiles
+                    where id in (select c.v from tests.ctx c where c.k like 'user:%')) = 5,
+    'profiles created for new auth users');
+end $$;
+
+-- ===========================================================================
+-- §1 Accounts
+-- ===========================================================================
+:as_c1
+do $$ begin
+  perform tests.put('acc1', public.create_customer_account('individual', 'C1 Personal'));
+  perform tests.ok(public.is_account_approver(tests.id('acc1')), '§1 individual signup: caller is account owner');
+  perform tests.throws($q$ select public.create_customer_account('individual', 'Second') $q$,
+    'already have a personal account', '§1 only one personal account per user');
+  perform tests.throws($q$ update public.customer_accounts set credit_terms_approved = true $q$,
+    'only offset impression admins', '§1 customer cannot grant themselves credit terms');
+end $$;
+:as_c2
+do $$
+declare v uuid;
+begin
+  perform tests.put('acc2', public.create_customer_account('business', 'C2 Trading', 'C2 Trading Ltd'));
+  insert into public.addresses (account_id, recipient_name, line1, city, country, is_default)
+  values (tests.id('acc2'), 'Receiving', '1 Test Street', 'Test City', 'Testland', true) returning id into v;
+  perform tests.put('addr2', v);
+end $$;
+:as_admin
+do $$ begin
+  insert into public.customer_members (account_id, user_id, role)
+  values (tests.id('acc2'), tests.id('user:c2m'), 'member');
+  perform tests.ok(true, '§1 admin adds a member to a business account');
+end $$;
+:as_c1
+do $$ begin
+  perform tests.throws($q$ insert into public.staff_members (user_id, role)
+    values (auth.uid(), 'admin') $q$, 'row-level security', '§1 customer cannot make themselves staff');
+end $$;
+
+-- ===========================================================================
+-- §2 Isolation basics and anonymous access
+-- ===========================================================================
+:as_c2
+do $$ begin
+  perform tests.ok((select count(*) from public.customer_accounts) = 1, '§2 business owner sees only their account');
+  perform tests.ok(not exists (select 1 from public.customer_accounts where id = tests.id('acc1')),
+    '§2 cannot see another customer account');
+  perform tests.ok(not exists (select 1 from public.profiles where id = tests.id('user:c1')),
+    '§2 cannot see another customer profile');
+end $$;
+:as_anon
+do $$ begin
+  perform tests.ok((select count(*) from public.service_categories) = 6, '§2 anonymous visitors see the 6 categories');
+  perform tests.ok((select count(*) from public.products) = 6, '§2 anonymous visitors see active products');
+  perform tests.throws($q$ select count(*) from public.orders $q$, 'permission denied', '§2 anonymous cannot query orders');
+  perform tests.throws($q$ select count(*) from public.customer_accounts $q$, 'permission denied', '§2 anonymous cannot query accounts');
+end $$;
+:as_system
+update public.products set is_active = false where slug = 'sample-panaflex-printing';
+:as_anon
+do $$ begin
+  perform tests.ok((select count(*) from public.products) = 5, '§2 inactive products are hidden from the public');
+end $$;
+:as_system
+update public.products set is_active = true where slug = 'sample-panaflex-printing';
+
+-- ===========================================================================
+-- §3 Enquiries
+-- ===========================================================================
+:as_c1
+do $$
+declare e public.enquiries;
+begin
+  insert into public.enquiries (account_id, enquiry_type, product_id, title, specifications, status)
+  values (tests.id('acc1'), 'product',
+          (select id from public.products where slug = 'sample-packaging-studio'),
+          'Cartons for launch', '{"quantity": 1000, "description": "Folding carton"}', 'quoted')
+  returning * into e;
+  perform tests.put('enq1', e.id);
+  perform tests.ok(e.enquiry_number ~ '^ENQ-\d{4}-00001$', '§3 enquiry number assigned: ' || e.enquiry_number);
+  perform tests.ok(e.status = 'submitted', '§3 customer cannot choose the status of their enquiry');
+  perform tests.ok(jsonb_array_length(e.form_snapshot) = 4, '§3 product form snapshot stored by the server');
+
+  perform tests.throws(format($q$ insert into public.enquiries (account_id, enquiry_type, title)
+    values (%L, 'custom', 'Sneaky') $q$, tests.id('acc2')), 'row-level security',
+    '§3 cannot submit an enquiry for another account');
+  perform tests.throws(format($q$ insert into public.enquiries (account_id, enquiry_type, title, reorder_of_order_id)
+    values (%L, 'reorder', 'x', gen_random_uuid()) $q$, tests.id('acc1')), 'create_reorder_enquiry',
+    '§3 reorder enquiries only via create_reorder_enquiry()');
+  perform tests.ok(tests.affected(format($q$ update public.enquiries set status = 'closed' where id = %L $q$,
+    tests.id('enq1'))) = 0, '§3 customer cannot update enquiry status');
+end $$;
+:as_c2
+do $$ begin
+  perform tests.ok(not exists (select 1 from public.enquiries), '§3 another customer cannot see the enquiry');
+end $$;
+
+-- ===========================================================================
+-- §4 Artwork upload, versions and storage isolation
+-- ===========================================================================
+:as_c1
+do $$
+declare v_art uuid; v_path text; v public.artwork_versions;
+begin
+  insert into public.artworks (account_id, enquiry_id, title)
+  values (tests.id('acc1'), tests.id('enq1'), 'Carton artwork') returning id into v_art;
+  perform tests.put('enq_art1', v_art);
+
+  v_path := tests.id('acc1') || '/' || v_art || '/' || gen_random_uuid() || '-carton.pdf';
+  insert into storage.objects (bucket_id, name, owner, metadata)
+  values ('artwork', v_path, auth.uid(), '{"size": 2048000, "mimetype": "application/pdf"}');
+
+  insert into public.artwork_versions (artwork_id, kind, storage_path, file_name, size_bytes, mime_type)
+  values (v_art, 'customer_upload', v_path, 'carton.pdf', 1, 'image/png') returning * into v;
+  perform tests.ok(v.version_no = 1, '§4 first version numbered 1');
+  perform tests.ok(v.size_bytes = 2048000 and v.mime_type = 'application/pdf',
+    '§4 size and MIME type taken from the stored object, not the client');
+  perform tests.put('enq_art1_v1', v.id);
+
+  insert into storage.objects (bucket_id, name, owner, metadata)
+  values ('artwork', v_path || '-2', auth.uid(), '{"size": 10}');
+  perform tests.throws(format($q$ insert into public.artwork_versions (artwork_id, kind, storage_path, file_name)
+    values (%L, 'proof', %L, 'p.pdf') $q$, v_art, v_path || '-2'), 'row-level security',
+    '§4 customer cannot upload a proof');
+  perform tests.throws(format($q$ insert into public.artwork_versions (artwork_id, kind, storage_path, file_name)
+    values (%L, 'customer_upload', %L, 'ghost.pdf') $q$, v_art, tests.id('acc1') || '/' || v_art || '/missing.pdf'),
+    'not found in storage', '§4 cannot register a file that was never uploaded');
+  perform tests.throws(format($q$ insert into public.artwork_versions (artwork_id, kind, storage_path, file_name)
+    values (%L, 'customer_upload', 'elsewhere/x.pdf', 'x.pdf') $q$, v_art),
+    'storage path must start', '§4 file must live in the artwork''s own folder');
+  perform tests.ok(tests.affected(format($q$ update public.artwork_versions set file_name = 'renamed.pdf' where id = %L $q$,
+    v.id)) = 0, '§4 customer cannot edit a version');
+  -- Simulate the Storage API: it enables deletes, then deletes as the user under RLS.
+  perform set_config('storage.allow_delete_query', 'true', true);
+  perform tests.ok(tests.affected(format($q$ delete from storage.objects where name = %L $q$, v_path)) = 0,
+    '§4 customer cannot delete an uploaded file (even via the Storage API)');
+  perform set_config('storage.allow_delete_query', 'false', true);
+  perform tests.throws(format($q$ insert into storage.objects (bucket_id, name, owner)
+    values ('artwork', %L, auth.uid()) $q$, tests.id('acc2') || '/' || v_art || '/evil.pdf'),
+    'row-level security', '§4 cannot upload into another account''s folder');
+end $$;
+:as_c2
+do $$ begin
+  perform tests.ok(not exists (select 1 from storage.objects where bucket_id = 'artwork'),
+    '§4 another customer cannot read the file');
+  perform tests.ok(not exists (select 1 from public.artwork_versions), '§4 another customer cannot see versions');
+end $$;
+
+:as_system
+do $$ begin
+  perform tests.throws($q$ update public.artwork_versions set file_name = 'renamed.pdf' $q$,
+    'append-only', '§4 artwork versions are immutable, even for the service role');
+  perform tests.throws($q$ delete from public.artwork_versions $q$,
+    'append-only', '§4 artwork versions cannot be deleted, even by the service role');
+end $$;
+
+-- ===========================================================================
+-- §5 Quotations, admin-only prices, cost isolation
+-- ===========================================================================
+:as_prod
+do $$ begin
+  perform tests.throws(format($q$ insert into public.quotations (account_id, currency) values (%L, 'XXX') $q$,
+    tests.id('acc1')), 'row-level security', '§5 production staff cannot create quotations');
+end $$;
+:as_admin
+do $$
+declare q public.quotations; i1 uuid; i2 uuid;
+begin
+  -- Test-only figures; currency XXX = "no currency" (ISO 4217).
+  insert into public.quotations (account_id, enquiry_id, currency, valid_until, discount_amount,
+                                 deposit_required_amount, status, subtotal)
+  values (tests.id('acc1'), tests.id('enq1'), 'XXX', current_date + 30, 6.70, 250, 'accepted', 999999)
+  returning * into q;
+  perform tests.put('q1', q.id);
+  perform tests.ok(q.status = 'draft' and q.subtotal = 0 and q.revision = 1,
+    '§5 new quotation is a draft; client-supplied status/subtotal ignored');
+
+  insert into public.quotation_items (quotation_id, product_id, description, quantity, unit_price)
+  values (q.id, (select id from public.products where slug = 'sample-packaging-studio'), 'Printed carton', 1000, 0.4567)
+  returning id into i1;
+  insert into public.quotation_items (quotation_id, description, quantity, unit, unit_price, requires_artwork)
+  values (q.id, 'Handling', 1, 'job', 50, false) returning id into i2;
+  insert into public.quotation_item_costs (quotation_item_id, unit_cost, production_route)
+  values (i1, 0.30, 'in_house'), (i2, 10, 'in_house');
+
+  select * into q from public.quotations where id = q.id;
+  perform tests.ok(q.subtotal = 506.70 and q.total = 500.00,
+    '§5 totals calculated by the database (506.70 - 6.70 = 500.00)');
+end $$;
+:as_c1
+do $$ begin
+  perform tests.ok(not exists (select 1 from public.quotations), '§5 customer cannot see a draft quotation');
+end $$;
+:as_admin
+do $$
+declare q public.quotations;
+begin
+  update public.quotations set status = 'issued' where id = tests.id('q1') returning * into q;
+  perform tests.ok(q.issued_at is not null and q.issued_by = auth.uid(), '§5 issuing stamps who and when');
+  perform tests.throws(format($q$ update public.quotation_items set unit_price = 0.01 where quotation_id = %L $q$,
+    tests.id('q1')), 'create a revision', '§5 issued quotation lines are locked');
+  perform tests.throws(format($q$ update public.quotations set discount_amount = 100 where id = %L $q$,
+    tests.id('q1')), 'create a revision', '§5 issued quotation amounts are locked');
+  perform tests.throws(format($q$ update public.quotations set status = 'accepted' where id = %L $q$,
+    tests.id('q1')), 'accept_quotation', '§5 acceptance only through accept_quotation()');
+  perform tests.ok((select status from public.enquiries where id = tests.id('enq1')) = 'quoted',
+    '§5 enquiry marked quoted when quotation issued');
+end $$;
+:as_c1
+do $$ begin
+  perform tests.ok((select total from public.quotations where id = tests.id('q1')) = 500.00,
+    '§5 customer sees the issued quotation');
+  perform tests.ok((select count(*) from public.quotation_items) = 2, '§5 customer sees quotation lines');
+  perform tests.ok((select count(*) from public.quotation_item_costs) = 0, '§5 customer cannot see internal costs');
+  perform tests.ok(tests.affected(format($q$ update public.quotations set discount_amount = 400 where id = %L $q$,
+    tests.id('q1'))) = 0, '§5 customer cannot change a quotation');
+end $$;
+:as_prod
+do $$ begin
+  perform tests.ok((select count(*) from public.quotation_item_costs) = 0,
+    '§5 production staff cannot see internal costs');
+end $$;
+
+-- A second quotation, for the business account (used in §6, §12, §15)
+:as_admin
+do $$
+declare q uuid;
+begin
+  insert into public.quotations (account_id, currency, valid_until) values (tests.id('acc2'), 'XXX', current_date + 7)
+  returning id into q;
+  insert into public.quotation_items (quotation_id, description, quantity, unit_price) values (q, 'Labels', 100, 1);
+  update public.quotations set status = 'issued' where id = q;
+  perform tests.put('q2', q);
+end $$;
+
+-- ===========================================================================
+-- §6 Acceptance creates the order
+-- ===========================================================================
+:as_c2
+do $$ begin
+  perform tests.throws(format($q$ select public.accept_quotation(%L) $q$, tests.id('q1')),
+    'quotation not found', '§6 another customer cannot accept (or detect) the quotation');
+end $$;
+:as_c2m
+do $$ begin
+  perform tests.throws(format($q$ select public.accept_quotation(%L) $q$, tests.id('q2')),
+    'only the account owner or an approver', '§6 a plain member cannot accept quotations');
+end $$;
+:as_c2
+do $$ begin
+  perform tests.put('ord2', public.accept_quotation(tests.id('q2'), tests.id('addr2'), 'PO-123'));
+  perform tests.ok((select delivery_address ->> 'city' from public.orders where id = tests.id('ord2')) = 'Test City',
+    '§6 delivery address snapshot stored on the order');
+end $$;
+:as_c1
+do $$
+declare o public.orders;
+begin
+  perform tests.put('ord1', public.accept_quotation(tests.id('q1')));
+  select * into o from public.orders where id = tests.id('ord1');
+  perform tests.ok(o.order_number ~ '^ORD-\d{4}-\d{5}$' and o.status = 'confirmed', '§6 order created: ' || o.order_number);
+  perform tests.ok(o.total = 500.00 and o.deposit_required_amount = 250 and o.currency = 'XXX',
+    '§6 order copies quoted prices');
+  perform tests.ok((select count(*) from public.order_items where order_id = o.id) = 2, '§6 order items copied');
+  perform tests.ok((select count(*) from public.artworks a join public.order_items i on i.id = a.order_item_id
+                    where i.order_id = o.id) = 1, '§6 artwork slot created only for items that need artwork');
+  perform tests.ok(o.artwork_approved_at is null and o.payment_authorized_at is null, '§6 both production gates closed');
+  perform tests.ok((select status from public.quotations where id = tests.id('q1')) = 'accepted', '§6 quotation accepted');
+  perform tests.ok((select status from public.enquiries where id = tests.id('enq1')) = 'closed', '§6 enquiry closed');
+  perform tests.throws(format($q$ select public.accept_quotation(%L) $q$, tests.id('q1')),
+    'cannot be accepted', '§6 a quotation can only be accepted once');
+  perform tests.put('item1', (select id from public.order_items where order_id = o.id and line_no = 1));
+  perform tests.put('art1', (select a.id from public.artworks a where a.order_item_id = tests.id('item1')));
+end $$;
+
+-- ===========================================================================
+-- §7 Production gate cannot be bypassed
+-- ===========================================================================
+:as_prod
+do $$ begin
+  perform tests.throws(format($q$ select public.transition_order_status(%L, 'in_production') $q$, tests.id('ord1')),
+    'production gate: artwork', '§7 cannot start production without artwork approval');
+  perform tests.throws(format($q$ update public.orders set status = 'in_production' where id = %L $q$, tests.id('ord1')),
+    'workflow functions', '§7 direct status update is rejected');
+  perform tests.throws(format($q$ update public.orders set artwork_approved_at = now() where id = %L $q$, tests.id('ord1')),
+    'workflow functions', '§7 gate fields cannot be set directly');
+end $$;
+:as_c1
+do $$ begin
+  perform tests.ok(tests.affected(format($q$ update public.orders set customer_po_reference = 'x' where id = %L $q$,
+    tests.id('ord1'))) = 0, '§7 customers cannot update orders');
+end $$;
+
+-- ===========================================================================
+-- §8 Proofs and approvals preserve versions
+-- ===========================================================================
+-- helper: staff uploads a proof for art1
+:as_system
+create function tests.upload_proof(p_art uuid, p_account uuid) returns uuid language plpgsql as $$
+declare v_path text := p_account || '/' || p_art || '/' || gen_random_uuid() || '-proof.pdf'; v uuid;
+begin
+  insert into storage.objects (bucket_id, name, owner, metadata)
+  values ('artwork', v_path, auth.uid(), '{"size": 1000, "mimetype": "application/pdf"}');
+  insert into public.artwork_versions (artwork_id, kind, storage_path, file_name)
+  values (p_art, 'proof', v_path, 'proof.pdf') returning id into v;
+  return v;
+end $$;
+grant execute on function tests.upload_proof(uuid, uuid) to authenticated;
+
+:as_prod
+do $$ begin
+  perform tests.put('p1', tests.upload_proof(tests.id('art1'), tests.id('acc1')));
+end $$;
+:as_c1
+do $$ begin
+  perform public.decide_artwork(tests.id('p1'), 'approved');
+  perform tests.ok((select artwork_approved_at is not null from public.orders where id = tests.id('ord1')),
+    '§8 approving the only proof opens the artwork gate');
+end $$;
+:as_prod
+do $$ begin
+  perform tests.put('p2', tests.upload_proof(tests.id('art1'), tests.id('acc1')));
+  perform tests.ok((select artwork_approved_at is null from public.orders where id = tests.id('ord1')),
+    '§8 a new proof version resets approval');
+end $$;
+:as_c1
+do $$ begin
+  perform tests.throws(format($q$ select public.decide_artwork(%L, 'approved') $q$, tests.id('p1')),
+    'newer version exists', '§8 only the latest proof can be approved');
+  perform tests.throws(format($q$ select public.decide_artwork(%L, 'changes_requested') $q$, tests.id('p2')),
+    'describe the changes', '§8 change requests need a comment');
+  perform public.decide_artwork(tests.id('p2'), 'changes_requested', 'Make the logo larger');
+end $$;
+:as_c2
+do $$ begin
+  perform tests.throws(format($q$ select public.decide_artwork(%L, 'approved') $q$, tests.id('p2')),
+    'not found', '§8 another customer cannot decide on this artwork');
+end $$;
+:as_prod
+do $$ begin
+  perform tests.put('p3', tests.upload_proof(tests.id('art1'), tests.id('acc1')));
+  perform tests.throws(format($q$ select public.decide_artwork(%L, 'approved', 'by phone', true) $q$, tests.id('p3')),
+    'only admins', '§8 only admins can record approval on behalf of a customer');
+end $$;
+:as_c1
+do $$
+declare v_versions int; v_decisions int;
+begin
+  perform public.decide_artwork(tests.id('p3'), 'approved', 'Looks good');
+  select count(*) into v_versions from public.artwork_versions where artwork_id = tests.id('art1');
+  select count(*) into v_decisions from public.artwork_approvals where order_item_id = tests.id('item1');
+  perform tests.ok(v_versions = 3 and v_decisions = 3, '§8 all 3 versions and 3 decisions preserved');
+  perform tests.ok((select approved_artwork_version_id from public.order_items where id = tests.id('item1')) = tests.id('p3'),
+    '§8 approval bound to the exact version (v3)');
+  perform tests.ok((select artwork_approved_at is not null from public.orders where id = tests.id('ord1')),
+    '§8 artwork gate open again');
+end $$;
+:as_admin
+do $$ begin
+  perform tests.ok(tests.affected($q$ update public.artwork_approvals set decision = 'approved' $q$) = 0,
+    '§8 admins cannot edit approval history');
+end $$;
+:as_system
+do $$ begin
+  perform tests.throws($q$ update public.artwork_approvals set decision = 'approved' $q$,
+    'append-only', '§8 approval history is append-only, even for the service role');
+end $$;
+
+-- ===========================================================================
+-- §9 Payments and payment authorization
+-- ===========================================================================
+:as_c1
+do $$
+declare p public.payments;
+begin
+  insert into public.payments (order_id, account_id, amount, currency, method, reference, status)
+  values (tests.id('ord1'), tests.id('acc2'), 100, 'XXX', 'bank_transfer', 'TRX-1', 'verified') returning * into p;
+  perform tests.put('pay1', p.id);
+  perform tests.ok(p.status = 'pending_verification' and p.account_id = tests.id('acc1'),
+    '§9 customer-reported payment is pending; account taken from the order');
+  perform tests.ok(tests.affected(format($q$ update public.payments set status = 'verified' where id = %L $q$, p.id)) = 0,
+    '§9 customer cannot verify their own payment');
+end $$;
+:as_c2
+do $$ begin
+  perform tests.throws(format($q$ insert into public.payments (order_id, amount, currency, method)
+    values (%L, 1, 'XXX', 'cash') $q$, tests.id('ord1')), 'row-level security',
+    '§9 cannot report a payment on another customer''s order');
+end $$;
+:as_prod
+do $$ begin
+  perform tests.throws(format($q$ select public.authorize_order_payment(%L, 'deposit_received') $q$, tests.id('ord1')),
+    'only admins', '§9 production staff cannot authorize payment');
+end $$;
+:as_admin
+do $$ begin
+  perform tests.throws(format($q$ select public.authorize_order_payment(%L, 'deposit_received') $q$, tests.id('ord1')),
+    'do not cover the required deposit', '§9 unverified payments do not count');
+  update public.payments set status = 'verified' where id = tests.id('pay1');
+  perform tests.throws(format($q$ select public.authorize_order_payment(%L, 'deposit_received') $q$, tests.id('ord1')),
+    'do not cover the required deposit', '§9 verified 100 does not cover deposit 250');
+  perform tests.throws(format($q$ select public.authorize_order_payment(%L, 'credit_terms', 'agreed') $q$, tests.id('ord1')),
+    'not approved for credit terms', '§9 credit terms require an approved account');
+  insert into public.payments (order_id, amount, currency, method, status)
+  values (tests.id('ord1'), 150, 'XXX', 'cash', 'verified');
+  perform tests.throws(format($q$ update public.payments set amount = 1 where id = %L $q$, tests.id('pay1')),
+    'cannot be changed', '§9 verified payment amounts are immutable');
+  perform public.authorize_order_payment(tests.id('ord1'), 'deposit_received');
+  perform tests.ok((select payment_authorization_basis = 'deposit_received' from public.orders where id = tests.id('ord1')),
+    '§9 deposit covered → payment authorized');
+end $$;
+
+-- ===========================================================================
+-- §10 Prices are immutable after acceptance
+-- ===========================================================================
+:as_admin
+do $$ begin
+  perform tests.throws(format($q$ update public.orders set total = 1 where id = %L $q$, tests.id('ord1')),
+    'commercial terms are fixed', '§10 order total cannot be changed, even by admins');
+end $$;
+:as_system
+do $$ begin
+  perform tests.throws(format($q$ update public.order_items set unit_price = 0 where id = %L $q$, tests.id('item1')),
+    'fixed when the quotation is accepted', '§10 order item prices immutable even for the service role');
+end $$;
+
+-- ===========================================================================
+-- §11 Production, QC and the dispatch gate
+-- ===========================================================================
+:as_prod
+do $$
+declare j public.production_jobs; v_path text;
+begin
+  insert into public.production_jobs (order_id, order_item_id, instructions)
+  values (tests.id('ord1'), tests.id('item1'), 'Run per approved proof') returning * into j;
+  perform tests.put('job1', j.id);
+  perform tests.ok(j.job_number ~ '^JOB-\d{4}-00001$', '§11 job card numbered ' || j.job_number);
+  perform tests.throws(format($q$ update public.production_jobs set status = 'in_progress' where id = %L $q$, j.id),
+    'not in production', '§11 job cannot start before the order is in production');
+
+  perform public.transition_order_status(tests.id('ord1'), 'in_production', 'Production started');
+  perform tests.ok((select status from public.orders where id = tests.id('ord1')) = 'in_production',
+    '§11 gates satisfied → order in production');
+
+  v_path := tests.id('acc1') || '/' || tests.id('art1') || '/' || gen_random_uuid() || '-late.pdf';
+  insert into storage.objects (bucket_id, name, owner, metadata) values ('artwork', v_path, auth.uid(), '{"size":1}');
+  perform tests.throws(format($q$ insert into public.artwork_versions (artwork_id, kind, storage_path, file_name)
+    values (%L, 'proof', %L, 'late.pdf') $q$, tests.id('art1'), v_path), 'artwork is locked',
+    '§11 artwork locked once production starts');
+
+  update public.production_jobs set status = 'in_progress' where id = j.id returning * into j;
+  perform tests.ok(j.artwork_version_id = tests.id('p3') and j.started_at is not null,
+    '§11 approved artwork version pinned to the job card');
+
+  perform tests.throws(format($q$ select public.transition_order_status(%L, 'quality_check') $q$, tests.id('ord1')),
+    'must be completed', '§11 QC stage needs completed jobs');
+  update public.production_jobs set status = 'completed' where id = j.id;
+  perform public.transition_order_status(tests.id('ord1'), 'quality_check');
+
+  perform tests.throws(format($q$ insert into public.quality_checks (production_job_id, result) values (%L, 'fail') $q$, j.id),
+    'quality_checks_notes_on_failure', '§11 failed QC requires notes');
+  insert into public.quality_checks (production_job_id, result, notes, quantity_inspected, quantity_rejected)
+  values (j.id, 'fail', 'Colour shift on 40 units', 1000, 40);
+  perform tests.throws(format($q$ select public.transition_order_status(%L, 'ready_for_dispatch') $q$, tests.id('ord1')),
+    'passed quality check', '§11 failed QC blocks dispatch');
+
+  -- rework loop
+  perform public.transition_order_status(tests.id('ord1'), 'in_production', 'Rework');
+  update public.production_jobs set status = 'in_progress' where id = j.id;
+  update public.production_jobs set status = 'completed' where id = j.id;
+  perform public.transition_order_status(tests.id('ord1'), 'quality_check');
+  insert into public.quality_checks (production_job_id, result, quantity_inspected, quantity_rejected)
+  values (j.id, 'pass', 1000, 0);
+end $$;
+-- order item 2 (no artwork) also needs a job with a passed QC before dispatch
+:as_prod
+do $$
+declare j2 uuid;
+begin
+  perform tests.throws(format($q$ select public.transition_order_status(%L, 'ready_for_dispatch') $q$, tests.id('ord1')),
+    'every item needs', '§11 every order item needs a passed job before dispatch');
+end $$;
+-- add the job for item 2: requires going back into production (staff flow)
+:as_prod
+do $$
+declare j2 uuid; v_item2 uuid := (select id from public.order_items where order_id = tests.id('ord1') and line_no = 2);
+begin
+  perform public.transition_order_status(tests.id('ord1'), 'in_production', 'Handling step');
+  insert into public.production_jobs (order_id, order_item_id) values (tests.id('ord1'), v_item2) returning id into j2;
+  update public.production_jobs set status = 'in_progress' where id = j2;
+  update public.production_jobs set status = 'completed' where id = j2;
+  perform public.transition_order_status(tests.id('ord1'), 'quality_check');
+  insert into public.quality_checks (production_job_id, result) values (j2, 'pass');
+  perform public.transition_order_status(tests.id('ord1'), 'ready_for_dispatch');
+  perform tests.ok((select status from public.orders where id = tests.id('ord1')) = 'ready_for_dispatch',
+    '§11 all items passed QC → ready for dispatch');
+  perform tests.throws(format($q$ select public.transition_order_status(%L, 'cancelled', 'x') $q$, tests.id('ord1')),
+    'only admins can cancel', '§11 production staff cannot cancel orders');
+end $$;
+
+:as_system
+do $$ begin
+  perform tests.throws($q$ update public.quality_checks set result = 'pass' $q$, 'append-only', '§11 QC records are immutable');
+end $$;
+
+-- ===========================================================================
+-- §12 Jobs must belong to the order
+-- ===========================================================================
+:as_prod
+do $$ begin
+  perform tests.throws(format($q$ insert into public.production_jobs (order_id, order_item_id) values (%L, %L) $q$,
+    tests.id('ord1'), (select id from public.order_items where order_id = tests.id('ord2'))),
+    'does not belong to this order', '§12 a job cannot link an item from another order');
+end $$;
+
+-- ===========================================================================
+-- §13 Delivery, timeline, and what customers can never see
+-- ===========================================================================
+:as_prod
+do $$
+declare s uuid;
+begin
+  perform tests.throws(format($q$ select public.transition_order_status(%L, 'dispatched') $q$, tests.id('ord1')),
+    'dispatched shipment first', '§13 dispatch needs a shipment record');
+  insert into public.shipments (order_id, method, carrier_name, tracking_reference)
+  values (tests.id('ord1'), 'courier', 'Test Courier', 'TRK-1') returning id into s;
+  update public.shipments set status = 'dispatched' where id = s;
+  perform public.transition_order_status(tests.id('ord1'), 'dispatched');
+  perform tests.throws(format($q$ select public.transition_order_status(%L, 'delivered') $q$, tests.id('ord1')),
+    'must be delivered', '§13 delivered needs a delivered shipment');
+  update public.shipments set status = 'delivered', received_by_name = 'Front desk' where id = s;
+  perform public.transition_order_status(tests.id('ord1'), 'delivered');
+  perform public.transition_order_status(tests.id('ord1'), 'completed');
+  insert into public.internal_notes (entity_type, entity_id, body) values ('order', tests.id('ord1'), 'Margin was thin');
+end $$;
+:as_c1
+do $$
+declare v_status_events int;
+begin
+  select count(*) into v_status_events from public.order_events
+  where order_id = tests.id('ord1') and event_type = 'status_changed';
+  perform tests.ok(v_status_events = 10, '§13 every status change recorded on the timeline (' || v_status_events || ')');
+  perform tests.ok(exists (select 1 from public.order_events where order_id = tests.id('ord1')
+                           and event_type = 'status_changed' and to_status = 'in_production' and message = 'Production started'),
+    '§13 timeline keeps the staff note');
+  perform tests.ok(exists (select 1 from public.order_events where event_type = 'payment_authorized'), '§13 payment authorization on timeline');
+  perform tests.ok(exists (select 1 from public.order_events where event_type = 'artwork_approval_reset'), '§13 approval reset on timeline');
+  perform tests.ok((select count(*) from public.shipments) = 1, '§13 customer sees their shipment');
+  perform tests.ok((select count(*) from public.production_jobs) = 0, '§13 customer cannot see job cards');
+  perform tests.ok((select count(*) from public.quality_checks) = 0, '§13 customer cannot see QC records');
+  perform tests.ok((select count(*) from public.production_partners) = 0, '§13 customer cannot see partners');
+  perform tests.ok((select count(*) from public.internal_notes) = 0, '§13 customer cannot see internal notes');
+  perform tests.ok((select count(*) from public.audit_log) = 0, '§13 customer cannot see the audit log');
+  perform tests.ok(not exists (select 1 from public.order_events where message ilike '%margin%'),
+    '§13 internal notes never leak into the timeline');
+end $$;
+:as_admin
+do $$ begin
+  perform tests.ok((select count(*) from public.audit_log where table_name = 'orders' and record_pk = tests.id('ord1')::text) >= 12,
+    '§13 audit log holds full order history');
+  perform tests.ok((select count(*) from public.audit_log where table_name = 'quotation_item_costs') = 2,
+    '§13 internal cost changes audited');
+end $$;
+
+-- ===========================================================================
+-- §14 Reorder
+-- ===========================================================================
+:as_c2
+do $$ begin
+  perform tests.throws(format($q$ select public.create_reorder_enquiry(%L) $q$, tests.id('ord1')),
+    'order not found', '§14 cannot reorder another customer''s order');
+  perform tests.throws(format($q$ select public.create_reorder_enquiry(%L) $q$, tests.id('ord2')),
+    'once an order has been delivered', '§14 reorder only after delivery');
+end $$;
+:as_c1
+do $$
+declare e public.enquiries; v_id uuid;
+begin
+  v_id := public.create_reorder_enquiry(tests.id('ord1'), 'Same again');
+  select * into e from public.enquiries where id = v_id;
+  perform tests.ok((select count(*) from public.enquiries where enquiry_type = 'reorder') = 1,
+    '§14 exactly one reorder enquiry created');
+  perform tests.ok(e.enquiry_type = 'reorder' and e.status = 'submitted' and e.reorder_of_order_id = tests.id('ord1'),
+    '§14 reorder creates a new enquiry');
+  perform tests.ok(jsonb_array_length(e.specifications -> 'items') = 2, '§14 previous items carried over');
+  perform tests.ok((e.specifications -> 'items' -> 0 ->> 'approved_artwork_version_id')::uuid = tests.id('p3'),
+    '§14 approved artwork referenced');
+  perform tests.ok(e.specifications::text !~* 'price|total|cost', '§14 no prices copied — must be re-quoted');
+end $$;
+
+-- ===========================================================================
+-- §15 Hold, resume and cancellation
+-- ===========================================================================
+:as_prod
+do $$ begin
+  perform tests.throws(format($q$ select public.transition_order_status(%L, 'on_hold') $q$, tests.id('ord2')),
+    'note is required', '§15 holding an order needs a note');
+  perform public.transition_order_status(tests.id('ord2'), 'on_hold', 'Waiting for customer');
+  perform tests.throws(format($q$ select public.transition_order_status(%L, 'in_production') $q$, tests.id('ord2')),
+    'invalid order status change', '§15 hold resumes only to the previous status');
+  perform public.transition_order_status(tests.id('ord2'), 'confirmed');
+  perform tests.ok((select status = 'confirmed' and status_before_hold is null from public.orders where id = tests.id('ord2')),
+    '§15 resumed from hold');
+end $$;
+:as_admin
+do $$ begin
+  perform public.transition_order_status(tests.id('ord2'), 'cancelled', 'Cancelled at customer request');
+  perform tests.throws(format($q$ select public.transition_order_status(%L, 'confirmed') $q$, tests.id('ord2')),
+    'invalid order status change', '§15 cancelled is final');
+end $$;
+
+:as_system

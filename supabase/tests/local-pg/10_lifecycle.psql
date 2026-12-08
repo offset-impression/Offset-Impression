@@ -1,0 +1,15 @@
+-- Plain-PostgreSQL wrapper for the shared lifecycle tests (scripts/db-test-local.sh).
+\set ON_ERROR_STOP 1
+set client_min_messages = notice;
+\ir ../shared/lifecycle.psql
+reset role;
+do $$
+declare n int; f int;
+begin
+  select count(*), count(*) filter (where not passed) into n, f from tests.results;
+  if f > 0 then
+    raise exception '% of % database checks FAILED: %', f, n,
+      (select string_agg(name, '; ' order by seq) from tests.results where not passed);
+  end if;
+  raise notice 'ALL % DATABASE CHECKS PASSED', n;
+end $$;

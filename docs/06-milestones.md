@@ -1,0 +1,82 @@
+# 06 — Development Milestones
+
+Each milestone ends in a working, deployed, tested increment. A milestone is **done** only when its exit tests
+pass in CI and on the staging deployment. Nothing is reported complete before that.
+
+| # | Milestone | Status |
+|---|---|---|
+| 0 | Specification, schema design, implementation plan | **Done** — docs + migrations; 123 database checks passing on PostgreSQL 16 |
+| 1 | Project foundation | **Built and verified locally; staging database live** — waiting on GitHub repo (CI run) and Vercel staging |
+| 2 | Authentication, accounts, admin shell | Next |
+| 3 | Catalogue & enquiry form builder | |
+| 4 | Enquiries & artwork upload | |
+| 5 | Quotations | |
+| 6 | Orders, proofs & approvals | |
+| 7 | Payments & payment authorization | |
+| 8 | Production job cards & quality checks | |
+| 9 | Dispatch, delivery tracking & reorder | |
+| 10 | PWA, notifications, hardening, production launch | |
+
+---
+
+### M0 — Specification & schema ✅
+- Requirements, architecture, schema, structure, screens, milestones, environment docs, open questions.
+- Migrations for the full MVP data model, RLS, workflow functions, storage policies.
+- Database lifecycle tests (`scripts/db-test-local.sh`): 123 checks, all passing on plain PostgreSQL 16 with a Supabase stand-in.
+- Verified against the real Supabase stack in M1.
+
+### M1 — Project foundation
+Status (2026-12-08):
+- ✅ Next.js 16 + TypeScript strict + Tailwind 4 + ESLint + Prettier; `src/proxy.ts` session refresh; Supabase clients; Zod-validated environment; security headers; base layout & design tokens; placeholder home; `/api/health`.
+- ✅ Supabase CLI project (`supabase/config.jsonc`); all migrations + seed apply on the real local stack (PostgreSQL 17); database linter clean.
+- ✅ Database tests on the real stack: `supabase test db` → **123/123 pgTAP checks pass** (also 123/123 on plain PostgreSQL 16).
+- ✅ Generated types + freshness check; 16 Vitest unit tests; 10 Playwright E2E tests (5 × phone + desktop) pass against a production build.
+- ✅ GitHub Actions workflow written; every step run locally and passing.
+- ⏳ **CI green on GitHub** — needs a repository to push to.
+- ✅ Staging Supabase project (`mulcauxieufknlsoyyah`, Singapore) set up from the bootstrap script; verified over the API with the publishable key: 6 categories and 6 `[DEV SAMPLE]` products readable; `orders`, `customer_accounts`, `payments`, `production_jobs`, `quotation_item_costs`, `internal_notes`, `audit_log` and workflow RPCs refused for anonymous visitors; private `artwork` bucket lists nothing.
+- ⏳ **Staging URL serving the health check** — needs the Vercel staging project (docs/07 "Setting up staging", step 3).
+
+Planned scope: Next.js + TypeScript (strict) + Tailwind + ESLint/Prettier; Supabase CLI project; migrations applied to local Supabase; generated DB types; `lib/env.ts`; `lib/supabase/*`; middleware session refresh; base layout & design tokens; Vitest + Playwright set up; GitHub Actions CI (lint, typecheck, unit, DB tests, build); Vercel project with staging environment; database tests converted to pgTAP under `supabase test db`.
+Exit tests: CI green; `supabase db reset` + `supabase test db` pass on the real Supabase stack; Supabase security advisors show no errors; staging URL serves a health page.
+
+### M2 — Authentication, accounts, admin shell
+Build: A1–A4, C1 (skeleton), C2, C3, D1 (skeleton), D16 (basic), D18; route guards; staff invite (server-only admin client); dev user seeding script.
+Exit tests: E2E — sign up → verify → onboarding (individual and business) → add address; staff sign-in reaches `/admin`, customer is redirected away from `/admin`; unit tests for account/address schemas.
+
+### M3 — Catalogue & enquiry form builder
+Build: P1–P4, D14, D15; form-definition Zod schema (validates admin input); form renderer; Zod builder (validates customer input); catalogue images via `catalogue` bucket.
+Exit tests: unit tests for the definition validator and builder (each field type, required/min/max/options); E2E — admin creates & activates a product, visitor sees it on mobile; inactive product returns 404.
+**Requires business input**: real category descriptions and product content.
+
+### M4 — Enquiries & artwork upload
+Build: E1–E4, P5, D2, D3; resumable uploads (TUS) to `artwork`; version registration; cancel enquiry; internal notes.
+Exit tests: E2E — product enquiry with a large file upload, custom request, cancel; server rejects answers that fail the snapshot form; integration test that customer B cannot fetch customer A's file (signed URL refused).
+**Requires business input**: max file size and accepted formats.
+
+### M5 — Quotations
+Build: D4, D5 (incl. internal cost panel), Q1, Q2; issue/revise/withdraw; accept/decline; accept on behalf.
+Exit tests: E2E — admin quotes an enquiry, issues, customer accepts → order exists with the same totals; revision supersedes; customer page HTML contains no cost data (assert response body); expired quote cannot be accepted.
+**Requires business input**: currency, tax presentation, standard terms text.
+
+### M6 — Orders, proofs & approvals
+Build: O1–O3, D6, D7 (proofs, approvals, timeline, status actions, internal notes).
+Exit tests: E2E — staff uploads proof, customer requests changes, staff uploads v2, customer approves; history shows both versions; gate indicator updates; member role cannot approve.
+
+### M7 — Payments & payment authorization
+Build: O4, D8; payment-proof upload; verify/reject/refund; authorize/revoke; credit-terms toggle on D16.
+Exit tests: E2E — customer reports payment → admin verifies → authorizes (deposit) → staff can start production; production staff cannot see D8 actions.
+**Requires business input**: payment methods offered, deposit policy, bank details shown to customers.
+
+### M8 — Production job cards & quality checks
+Build: D9–D12, D17; QC photos; rework loop.
+Exit tests: E2E — create jobs per item, start (artwork pinned), complete, QC fail → rework → pass → ready for dispatch; print view renders on A4; job cannot start before the gate.
+**Requires business input**: QC checklist items per category.
+
+### M9 — Dispatch, delivery tracking & reorder
+Build: D13, O5, O6; dashboard "needs your action" completed (C1, D1).
+Exit tests: full-lifecycle E2E from enquiry to completed order to reorder on a mobile viewport.
+
+### M10 — PWA, notifications, hardening, launch
+Build: manifest, icons, service worker, offline page; in-app notifications (N1) and transactional email for key events; D19; rate limiting on auth and uploads; error monitoring; backups and restore drill; accessibility pass; performance pass; production Supabase + Vercel; runbook.
+Exit tests: Lighthouse mobile (PWA installable, performance ≥ 85, accessibility ≥ 95) on key pages; `/security-review`; advisors clean; restore drill documented; full E2E suite against staging; seed data absent from production.
+**Requires business input**: email sender domain, notification preferences, privacy policy & terms.
