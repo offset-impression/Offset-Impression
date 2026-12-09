@@ -50,3 +50,43 @@ export async function sendProductEnquiry(page: Page, description: string) {
   await expect(page.getByText("Enquiry sent.")).toBeVisible({ timeout: 30_000 });
   return page.url().replace(/\?.*$/, "").split("/").pop()!;
 }
+
+export const inDays = (n: number) =>
+  new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+
+/**
+ * Admin page: quote an enquiry at `unitPrice` and send it. Leaves the admin page on the
+ * sent quotation and returns its id.
+ */
+export async function quoteEnquiry(
+  admin: Page,
+  enquiryId: string,
+  opts: { unitPrice: string; deposit?: string; noArtwork?: boolean },
+) {
+  await admin.goto(`/admin/enquiries/${enquiryId}`);
+  await admin.getByRole("button", { name: "Create quotation" }).click();
+  await expect(admin.getByText("The customer cannot see this yet.")).toBeVisible();
+  await admin.getByRole("textbox", { name: "Unit price" }).first().fill(opts.unitPrice);
+  if (opts.noArtwork)
+    await admin.getByLabel("Needs artwork approval before production").first().uncheck();
+  await admin.getByRole("button", { name: "Save line" }).click();
+  await expect(admin.getByText("Line saved.")).toBeVisible();
+  await admin.getByLabel("Valid until").fill(inDays(14));
+  if (opts.deposit) await admin.getByLabel("Deposit before production").fill(opts.deposit);
+  await admin.getByRole("button", { name: "Save details" }).click();
+  await expect(admin.getByText("Details saved.")).toBeVisible();
+  await admin.getByRole("button", { name: "Send to customer" }).click();
+  await expect(admin.getByText("Sent, waiting for the customer").first()).toBeVisible();
+  return admin.url().split("/").pop()!;
+}
+
+/** Customer page: accept a quotation; returns the order id. */
+export async function acceptQuote(page: Page, quoteId: string) {
+  await page.goto(`/account/quotes/${quoteId}`);
+  await page.getByRole("checkbox", { name: /I accept this quotation/ }).check();
+  await page.getByRole("button", { name: "Accept quotation" }).click();
+  await expect(page.getByText("Thank you, your order is confirmed.")).toBeVisible();
+  await page.getByRole("link", { name: /^ORD-/ }).click();
+  await expect(page.getByRole("heading", { name: /^Order ORD-/ })).toBeVisible();
+  return page.url().split("/").pop()!;
+}

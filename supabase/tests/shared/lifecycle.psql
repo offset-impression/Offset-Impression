@@ -1016,10 +1016,52 @@ begin
     returning id into q;
   insert into public.quotation_items (quotation_id, line_no, description, quantity, unit_price)
     values (q, 1, 'Old offer', 10, 1);
+  set local session_replication_role = origin;  -- triggers back on for everything after
   perform tests.put('q20x', q);
 end $$;
 :as_c2
 do $$ begin
   perform tests.throws(format($q$ select public.accept_quotation(%L) $q$, tests.id('q20x')),
     'expired', '§20 an expired quotation cannot be accepted');
+end $$;
+
+-- ===========================================================================
+-- §21 Payments in the app (migration 10)
+-- ===========================================================================
+:as_c1
+do $$ begin
+  perform tests.throws(format($q$ insert into public.payments (order_id, amount, method) values (%L, 10, 'card') $q$,
+    tests.id('ord1')), 'card and online payments', '§21 customers cannot report card payments');
+  perform tests.throws(format($q$ insert into public.payments (order_id, amount, method) values (%L, 10, 'online_gateway') $q$,
+    tests.id('ord1')), 'card and online payments', '§21 customers cannot report gateway payments');
+  perform tests.ok((select count(*) from public.payment_settings) = 1, '§21 customers can read the bank details');
+  perform tests.ok(tests.affected($q$ update public.payment_settings set bank_name = 'Fake Bank' $q$) = 0,
+    '§21 customers cannot change the bank details');
+end $$;
+:as_anon
+do $$ begin
+  perform tests.throws($q$ select 1 from public.payment_settings $q$, 'permission denied',
+    '§21 visitors cannot read the bank details');
+end $$;
+:as_prod
+do $$ begin
+  perform tests.ok(tests.affected($q$ update public.payment_settings set bank_name = 'Fake Bank' $q$) = 0,
+    '§21 production staff cannot change the bank details');
+end $$;
+:as_admin
+do $$ begin
+  update public.payment_settings set bank_name = 'Test Bank', iban = 'PK36SCBL0000001123456702';
+  perform tests.ok((select bank_name from public.payment_settings) = 'Test Bank', '§21 admins set the bank details');
+  perform tests.throws($q$ update public.payment_settings set iban = 'not an iban' $q$, 'check constraint',
+    '§21 IBAN must look like an IBAN');
+  perform tests.ok(exists (select 1 from public.audit_log where table_name = 'payment_settings' and action = 'UPDATE'),
+    '§21 bank detail changes are audited');
+  insert into public.payments (order_id, amount, method, status) values (tests.id('ord1'), 1, 'card', 'verified');
+  perform tests.ok(true, '§21 admins can record a card payment taken elsewhere');
+  update public.payment_settings set bank_name = null, iban = null;
+end $$;
+:as_system
+do $$ begin
+  perform tests.ok((select file_size_limit from storage.buckets where id = 'payment-proofs') = 10485760,
+    '§21 payment proofs up to 10 MB');
 end $$;

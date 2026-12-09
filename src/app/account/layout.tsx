@@ -14,6 +14,7 @@ const ACCOUNT_NAV = [
   { href: "/account", label: "Overview", exact: true },
   { href: "/account/enquiries", label: "Enquiries" },
   { href: "/account/quotes", label: "Quotations" },
+  { href: "/account/orders", label: "Orders" },
   { href: "/account/profile", label: "Profile" },
   { href: "/account/addresses", label: "Addresses" },
 ];

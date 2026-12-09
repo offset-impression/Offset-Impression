@@ -117,8 +117,11 @@ async function Editor({ params }: { params: PageProps<"/admin/quotes/[id]">["par
       )}
       {order && (
         <Notice tone="ok" className="mb-6" title="Accepted">
-          Order <span className="font-mono">{order.order_number}</span> was created from this
-          quotation.
+          Order{" "}
+          <Link href={`/admin/orders/${order.id}`} className="font-mono underline">
+            {order.order_number}
+          </Link>{" "}
+          was created from this quotation.
           {q.response_note && <span className="block">Note: {q.response_note}</span>}
         </Notice>
       )}

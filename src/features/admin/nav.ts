@@ -7,11 +7,13 @@ const ITEMS: Item[] = [
   { href: "/admin", label: "Work queues", exact: true },
   { href: "/admin/enquiries", label: "Enquiries" },
   { href: "/admin/quotes", label: "Quotations", adminOnly: true },
+  { href: "/admin/orders", label: "Orders" },
+  { href: "/admin/payments", label: "Payments", adminOnly: true },
   { href: "/admin/quote-requests", label: "Website requests" },
   { href: "/admin/customers", label: "Customers" },
   { href: "/admin/catalogue", label: "Catalogue", adminOnly: true },
   { href: "/admin/staff", label: "Staff", adminOnly: true },
-  { href: "/admin/settings", label: "Website details", adminOnly: true },
+  { href: "/admin/settings", label: "Settings", adminOnly: true },
 ];
 
 export function adminNav(role: StaffRole): NavItem[] {
