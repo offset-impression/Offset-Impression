@@ -7,6 +7,8 @@ export type ActionState = {
   fieldErrors?: Record<string, string>;
   /** Values to put back into the form after an error (never passwords). */
   values?: Record<string, string>;
+  /** Where the browser should go with a full page load (when its cached pages are now wrong). */
+  reloadTo?: string;
 };
 
 export const IDLE: ActionState = {};

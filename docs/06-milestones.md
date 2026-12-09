@@ -74,8 +74,17 @@ Original plan — Build: P1–P4, D14, D15; form-definition Zod schema (validate
 Exit tests: unit tests for the definition validator and builder (each field type, required/min/max/options); E2E — admin creates & activates a product, visitor sees it on mobile; inactive product returns 404.
 **Requires business input**: real category descriptions and product content.
 
-### M4 — Enquiries & artwork upload
-Build: E1–E4, P5, D2, D3; resumable uploads (TUS) to `artwork`; version registration; cancel enquiry; internal notes.
+### M4 — Enquiries & artwork upload ✅ (2026-12-12)
+- ✅ Customers send a *product enquiry* (the product's own questions, checked again on the server against the current form; the form is stored with the enquiry) or a *custom request* (title, quantity, description), with delivery address, date needed and notes.
+- ✅ Files go straight from the browser to the private `artwork` bucket with resumable uploads (TUS, 6 MB pieces; an interrupted upload continues where it stopped). Placeholder rules until Q8 is answered: 10 files per enquiry, 50 MB each, PDF/AI/EPS/CDR/PSD/SVG/PNG/JPG/WebP/TIFF/ZIP. If some files fail, the enquiry is still sent and the customer is told to add them.
+- ✅ Enquiry list and detail for customers; add files while the enquiry is open; cancel until a quotation is sent. Files open through 5-minute signed links.
+- ✅ Staff: enquiry list (open first, oldest first; filter by status; search by number), detail with answers, files, customer, *mark as being reviewed*, *close with a reason* (the customer sees the reason), and internal notes customers never see.
+- ✅ Public page `/custom-quote` explaining custom requests; product pages link signed-in customers to the account enquiry form.
+- ✅ Database (migration 9): no new file versions once an enquiry is quoted, closed or cancelled; `close_enquiry` (staff, reason required).
+- ✅ Tests: 11 database checks (§19, 185 total), 8 end-to-end runs (product enquiry with file upload and download, another customer gets "not found", cancel, server rejects bad answers, custom request, staff review/note/close). The "customer B cannot fetch customer A's file" rule is the database check §4 (storage permissions; a signed link cannot be made without read access).
+- Fixed on the way: after creating their first account, a customer who had just signed in could be sent back to the setup page (the browser remembered the earlier redirect). The setup form now does a full page load to the account.
+
+Original plan — Build: E1–E4, P5, D2, D3; resumable uploads (TUS) to `artwork`; version registration; cancel enquiry; internal notes.
 Exit tests: E2E — product enquiry with a large file upload, custom request, cancel; server rejects answers that fail the snapshot form; integration test that customer B cannot fetch customer A's file (signed URL refused).
 **Requires business input**: max file size and accepted formats.
 
