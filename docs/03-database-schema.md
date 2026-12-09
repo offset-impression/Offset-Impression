@@ -90,7 +90,7 @@ Legend for **Who can read**: 🌐 public · 👤 account members · 🛠 all sta
 ### Fulfilment
 | Table | Purpose | Who can read | Who can write |
 |---|---|---|---|
-| `payments` | Payment records; customers report (pending), admins verify/reject/refund; amounts immutable | 👤 🛠 | 👤 insert pending; 🔑 |
+| `payments` | Payment records; customers report (pending; bank transfer, cash, cheque or other only), admins verify/reject/refund; card and gateway payments only by admins or a verified webhook; amounts immutable | 👤 🛠 | 👤 insert pending; 🔑 |
 | `production_jobs` | Job cards `JOB-YYYY-#####`; route/partner; pinned artwork version | 🛠 | 🛠 |
 | `quality_checks` | QC results (append-only; notes required unless pass) | 🛠 | 🛠 insert |
 | `quality_check_photos` | QC photo paths | 🛠 | 🛠 insert |
@@ -107,6 +107,7 @@ Legend for **Who can read**: 🌐 public · 👤 account members · 🛠 all sta
 | Table | Purpose | Who can read | Who can write |
 |---|---|---|---|
 | `site_settings` | One row of public contact details (phone, WhatsApp, email, address, hours); all empty until the business enters them | 🌐 | 🔑 (audited) |
+| `payment_settings` | One row of bank-transfer details and instructions shown to signed-in customers on their orders (migration 10); empty until the business enters them | signed in | 🔑 (audited) |
 | `quote_requests` | Quote requests from website visitors **without an account**. `QR-YYYY-#####`. Answers stored under their question labels. Staff follow up and may link a proper enquiry (`converted_enquiry_id`) | 🛠 | visitors only via `submit_quote_request()`; 🛠 may change `status` and `converted_enquiry_id` only (audited) |
 
 ## 3. Workflow functions (RPC)
@@ -134,8 +135,8 @@ derived from the order.
 | Bucket | Public | Path | Read | Upload |
 |---|---|---|---|---|
 | `catalogue` | yes | `{product_id}/{file}` | everyone | 🔑 |
-| `artwork` | no | `{account_id}/{artwork_id}/{uuid}-{name}` | 👤 🛠 | 👤 into own artwork slots, 🛠 |
-| `payment-proofs` | no | `{account_id}/{order_id}/{uuid}-{name}` | 👤 🛠 | 👤 own orders, 🔑 |
+| `artwork` | no | `{account_id}/{artwork_id}/{uuid}-{name}` | 👤 🛠 | 👤 into own artwork slots, 🛠; 50 MB (placeholder, Q8) |
+| `payment-proofs` | no | `{account_id}/{order_id}/{uuid}-{name}` | 👤 🛠 | 👤 own orders, 🔑; PDF/JPEG/PNG/WebP, 10 MB |
 | `delivery-proofs` | no | `{account_id}/{shipment_id}/{uuid}-{name}` | 👤 🛠 | 🛠 |
 | `qc-photos` | no | `{production_job_id}/{uuid}-{name}` | 🛠 | 🛠 |
 | `quote-request-files` | no | `{quote_request_id}/{uuid}-{name}` | 🛠 | anyone, into a request created in the last 30 minutes, max 3 files, artwork extensions only, 25 MB (placeholder, Q8) |

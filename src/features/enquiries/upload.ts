@@ -10,7 +10,12 @@ import { prepareEnquiryUploads, registerEnquiryUploads, type UploadSlot } from "
 /** Supabase Storage needs exactly 6 MB chunks for resumable uploads. */
 const CHUNK = 6 * 1024 * 1024;
 
-function uploadOne(file: File, path: string, token: string, onProgress: (sent: number) => void) {
+export function uploadOne(
+  file: File,
+  path: string,
+  token: string,
+  onProgress: (sent: number) => void,
+) {
   return new Promise<void>((resolve, reject) => {
     const upload = new Upload(file, {
       endpoint: `${publicEnv.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/upload/resumable`,
@@ -41,6 +46,12 @@ function uploadOne(file: File, path: string, token: string, onProgress: (sent: n
   });
 }
 
+/** The signed-in user's access token, for uploads that go straight to storage. */
+export async function accessToken() {
+  const { data } = await createClient().auth.getSession();
+  return data.session?.access_token ?? null;
+}
+
 export type UploadProgress = { done: number; total: number; file: string };
 
 /**
@@ -60,8 +71,7 @@ export async function uploadEnquiryFiles(
   if (!prepared.ok)
     return { ok: false, message: prepared.message, failed: files.map((f) => f.name) };
 
-  const { data } = await createClient().auth.getSession();
-  const token = data.session?.access_token;
+  const token = await accessToken();
   if (!token)
     return { ok: false, message: "Please sign in again.", failed: files.map((f) => f.name) };
 

@@ -730,6 +730,37 @@ export type Database = {
           },
         ];
       };
+      payment_settings: {
+        Row: {
+          account_number: string | null;
+          account_title: string | null;
+          bank_name: string | null;
+          iban: string | null;
+          id: boolean;
+          instructions: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_number?: string | null;
+          account_title?: string | null;
+          bank_name?: string | null;
+          iban?: string | null;
+          id?: boolean;
+          instructions?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          account_number?: string | null;
+          account_title?: string | null;
+          bank_name?: string | null;
+          iban?: string | null;
+          id?: boolean;
+          instructions?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       payments: {
         Row: {
           account_id: string;

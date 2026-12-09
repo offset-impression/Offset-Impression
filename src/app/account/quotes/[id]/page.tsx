@@ -100,15 +100,22 @@ async function Detail({
 
       {sp.accepted === "1" && order && (
         <Notice tone="ok" className="mb-6" title="Thank you, your order is confirmed.">
-          Order number <span className="font-mono">{order.order_number}</span>. Next we prepare a
-          proof of your artwork for you to approve.
+          Order number{" "}
+          <Link href={`/account/orders/${order.id}`} className="font-mono underline">
+            {order.order_number}
+          </Link>
+          . Next we prepare a proof of your artwork for you to approve.
         </Notice>
       )}
       {sp.accepted !== "1" && q.status === "accepted" && (
         <Notice tone="ok" className="mb-6" title="Accepted">
           {order ? (
             <>
-              Order number <span className="font-mono">{order.order_number}</span>.
+              Order number{" "}
+              <Link href={`/account/orders/${order.id}`} className="font-mono underline">
+                {order.order_number}
+              </Link>
+              .
             </>
           ) : (
             "This quotation was accepted."

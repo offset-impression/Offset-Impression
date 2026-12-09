@@ -102,12 +102,23 @@ Original plan — Build: D4, D5 (incl. internal cost panel), Q1, Q2; issue/revis
 Exit tests: E2E — admin quotes an enquiry, issues, customer accepts → order exists with the same totals; revision supersedes; customer page HTML contains no cost data (assert response body); expired quote cannot be accepted.
 **Requires business input**: currency, tax presentation, standard terms text.
 
-### M6 — Orders, proofs & approvals
-Build: O1–O3, D6, D7 (proofs, approvals, timeline, status actions, internal notes).
+### M6 — Orders, proofs & approvals ✅ (2026-12-14)
+- ✅ Customers: orders list (status, total, next step) and one order page with a progress tracker, the two production gates (artwork approved, payment confirmed), proofs per item, items and totals, delivery details and a timeline of updates. (The planned separate artwork tab, O3, is a section of the order page instead: one page works better on a phone.)
+- ✅ Proofs: staff upload a proof per item (resumable upload); owners and approvers *approve* or *request changes* (a comment is required) on the latest proof only; every version and decision stays visible. A new version resets that item's approval. Customers can send a corrected file while the order has not started production. Admins can record a decision made by phone (note required).
+- ✅ Staff: orders list with artwork ✓/✗ and payment ✓/✗ columns; order page with status changes (the database refuses moves that break a gate, e.g. production before payment), hold and cancel with a reason the customer sees (cancel is admin-only), customer updates on the timeline, estimated dispatch date, internal notes.
+- ✅ Tests: 4 end-to-end runs (proof → changes requested → v2 → approved; gate refuses production without payment; hold with reason; customer blocked from the staff page). "Member cannot approve" is the database check in §6/§7.
+
+Original plan — Build: O1–O3, D6, D7 (proofs, approvals, timeline, status actions, internal notes).
 Exit tests: E2E — staff uploads proof, customer requests changes, staff uploads v2, customer approves; history shows both versions; gate indicator updates; member role cannot approve.
 
-### M7 — Payments & payment authorization
-Build: O4, D8; payment-proof upload; verify/reject/refund; authorize/revoke; credit-terms toggle on D16.
+### M7 — Payments & payment authorization ✅ (2026-12-14)
+- ✅ Customers see what is due (total, deposit, received, being checked, still to pay), the bank details the admin entered (or "To be added"), and *report a payment* with an optional receipt (PDF or photo, 10 MB). A reported payment counts only after an admin verifies it. Customers cannot report card or online payments; no card details are ever asked for or stored.
+- ✅ Admins: payments queue (oldest first), verify (with a confirmation), mark as not received with a reason the customer sees, mark refunded, record a payment already received, confirm payment for production (deposit received, paid in full, or credit terms with a note) and withdraw that confirmation. Production staff see payments but no actions.
+- ✅ Settings page: bank details for customers (audited).
+- ✅ Database (migration 10): `payment_settings`; card/gateway methods refused for customer reports; payment-proof bucket limits.
+- ✅ Tests: 11 database checks (§21, 205 total), 2 end-to-end runs (report → reject one → verify the other → confirm deposit → production staff start production; production staff blocked from payment actions).
+
+Original plan — Build: O4, D8; payment-proof upload; verify/reject/refund; authorize/revoke; credit-terms toggle on D16.
 Exit tests: E2E — customer reports payment → admin verifies → authorizes (deposit) → staff can start production; production staff cannot see D8 actions.
 **Requires business input**: payment methods offered, deposit policy, bank details shown to customers.
 

@@ -3,17 +3,18 @@ import { Suspense } from "react";
 
 import { Card, Loading, PageTitle } from "@/components/app/shell";
 import { SiteSettingsForm } from "@/features/admin/components/forms";
+import { BankForm } from "@/features/payments/components/forms";
 import { requireAdmin } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Website details" };
+export const metadata: Metadata = { title: "Settings" };
 
 export default function SettingsPage() {
   return (
     <>
       <PageTitle
-        title="Website details"
-        intro="Contact details shown on the public website. Leave a box empty and the website shows “To be added” instead."
+        title="Settings"
+        intro="Contact details for the public website, and bank details for customers. Leave a box empty and “To be added” is shown instead."
       />
       <Suspense fallback={<Loading />}>
         <Settings />
@@ -25,18 +26,38 @@ export default function SettingsPage() {
 async function Settings() {
   await requireAdmin();
   const supabase = await createClient();
-  const { data: s } = await supabase.from("site_settings").select("*").eq("id", true).maybeSingle();
+  const [{ data: s }, { data: b }] = await Promise.all([
+    supabase.from("site_settings").select("*").eq("id", true).maybeSingle(),
+    supabase.from("payment_settings").select("*").eq("id", true).maybeSingle(),
+  ]);
   return (
-    <Card className="max-w-3xl">
-      <SiteSettingsForm
-        initial={{
-          phone: s?.phone ?? "",
-          whatsapp: s?.whatsapp ?? "",
-          email: s?.email ?? "",
-          address: s?.address ?? "",
-          businessHours: s?.business_hours ?? "",
-        }}
-      />
-    </Card>
+    <div className="max-w-3xl space-y-6">
+      <Card>
+        <SiteSettingsForm
+          initial={{
+            phone: s?.phone ?? "",
+            whatsapp: s?.whatsapp ?? "",
+            email: s?.email ?? "",
+            address: s?.address ?? "",
+            businessHours: s?.business_hours ?? "",
+          }}
+        />
+      </Card>
+      <Card>
+        <h2 className="font-semibold">Bank details for customers</h2>
+        <p className="mb-5 text-sm text-graphite">
+          Shown only to signed-in customers on their orders. Leave empty to show “To be added”.
+        </p>
+        <BankForm
+          initial={{
+            bankName: b?.bank_name ?? "",
+            accountTitle: b?.account_title ?? "",
+            accountNumber: b?.account_number ?? "",
+            iban: b?.iban ?? "",
+            instructions: b?.instructions ?? "",
+          }}
+        />
+      </Card>
+    </div>
   );
 }

@@ -10,7 +10,7 @@ each answer is listed.
 | Q2 | How should tax appear on quotations (inclusive/exclusive, rate(s), tax registration number shown)? | M5 | Admin enters a tax amount per quotation |
 | Q3 | Standard quotation terms and validity period? | M5 | Admin types terms and validity per quotation |
 | Q4 | Deposit policy: is a deposit always required? Fixed % or per quotation? | M7 | Admin enters required deposit per quotation |
-| Q5 | Which payment methods do you accept, and which bank details should customers see? | M7 | Generic method list; no bank details shown |
+| Q5 | Which payment methods do you accept, and which bank details should customers see? | M7 | Customers can report bank transfer, cash, cheque or other; bank details are entered by an admin in Settings and show “To be added” until then |
 | Q6 | Which customers get credit terms, and who approves? | M7 | Admin-only flag per account |
 | Q7 | For each of the six categories: real products, materials, finishes, sizes, minimum quantities, certifications you actually hold | M3 | One `[DEV SAMPLE]` product per category, in the development seed only |
 | Q8 | Accepted artwork file formats and maximum file size? | M4 | Placeholders: customer enquiries allow 10 files, 50 MB each (also the `artwork` bucket limit); the website quote form allows 3 files, 25 MB each. Both accept PDF/AI/EPS/CDR/PSD/SVG/PNG/JPG/WEBP/TIFF/ZIP |

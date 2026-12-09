@@ -56,6 +56,7 @@ async function Queues() {
             count: await count(
               supabase.from("payments").select("id", head).eq("status", "pending_verification"),
             ),
+            href: "/admin/payments",
             hint: "Customers reported a payment",
           },
         ]
@@ -75,7 +76,12 @@ async function Queues() {
       hint: "From signed-in customers",
     },
     ...adminQueues,
-    { label: "Confirmed orders", count: ordersConfirmed, hint: "Waiting for artwork and payment" },
+    {
+      label: "Confirmed orders",
+      count: ordersConfirmed,
+      href: "/admin/orders?status=confirmed",
+      hint: "Waiting for artwork and payment",
+    },
     { label: "In production", count: inProduction, hint: "Being made" },
     { label: "Quality check", count: qc, hint: "Waiting for QC" },
     { label: "Ready to dispatch", count: ready, hint: "Passed QC" },
