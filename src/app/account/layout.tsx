@@ -12,6 +12,7 @@ export const metadata: Metadata = {
 
 const ACCOUNT_NAV = [
   { href: "/account", label: "Overview", exact: true },
+  { href: "/account/enquiries", label: "Enquiries" },
   { href: "/account/profile", label: "Profile" },
   { href: "/account/addresses", label: "Addresses" },
 ];

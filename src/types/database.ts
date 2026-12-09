@@ -364,6 +364,7 @@ export type Database = {
       enquiries: {
         Row: {
           account_id: string;
+          closed_reason: string | null;
           created_at: string;
           customer_notes: string | null;
           delivery_address_id: string | null;
@@ -383,6 +384,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           account_id: string;
+          closed_reason?: string | null;
           created_at?: string;
           customer_notes?: string | null;
           delivery_address_id?: string | null;
@@ -401,6 +403,7 @@ export type Database = {
         };
         Update: {
           account_id?: string;
+          closed_reason?: string | null;
           created_at?: string;
           customer_notes?: string | null;
           delivery_address_id?: string | null;
@@ -1589,6 +1592,7 @@ export type Database = {
         Returns: undefined;
       };
       cancel_enquiry: { Args: { p_enquiry_id: string }; Returns: undefined };
+      close_enquiry: { Args: { p_enquiry_id: string; p_reason: string }; Returns: undefined };
       create_customer_account: {
         Args: {
           p_account_type: Database["public"]["Enums"]["account_type"];

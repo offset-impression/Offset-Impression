@@ -59,7 +59,12 @@ async function Queues() {
       href: "/admin/quote-requests",
       hint: "Visitors waiting for a reply",
     },
-    { label: "New enquiries", count: enquiries, hint: "From signed-in customers" },
+    {
+      label: "New enquiries",
+      count: enquiries,
+      href: "/admin/enquiries?status=submitted",
+      hint: "From signed-in customers",
+    },
     ...adminQueues,
     { label: "Confirmed orders", count: ordersConfirmed, hint: "Waiting for artwork and payment" },
     { label: "In production", count: inProduction, hint: "Being made" },

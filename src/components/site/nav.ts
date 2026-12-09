@@ -15,6 +15,7 @@ export const FOOTER_COMPANY = [
 
 export const FOOTER_HELP = [
   { href: "/quote", label: "Request a quote" },
+  { href: "/custom-quote", label: "Custom requests" },
   { href: "/contact", label: "Contact" },
   { href: "/account", label: "Customer sign-in" },
   { href: "/privacy", label: "Privacy policy" },

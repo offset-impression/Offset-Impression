@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -114,6 +115,16 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
               </LinkButton>
               <WhatsAppButton href={wa} size="lg" label="Ask on WhatsApp" />
             </div>
+            <p className="mt-4 text-sm text-graphite">
+              Have an account?{" "}
+              <Link
+                href={`/account/enquiries/new?product=${p.slug}`}
+                className="text-ink underline underline-offset-4"
+              >
+                Send this enquiry from your account
+              </Link>{" "}
+              to follow it and get your quotation online.
+            </p>
 
             <p className="mt-8 border-t border-rule pt-6 text-sm text-graphite">
               Pricing depends on size, material, quantity and finish. We confirm it in a written

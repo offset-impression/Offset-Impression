@@ -13,7 +13,7 @@ each answer is listed.
 | Q5 | Which payment methods do you accept, and which bank details should customers see? | M7 | Generic method list; no bank details shown |
 | Q6 | Which customers get credit terms, and who approves? | M7 | Admin-only flag per account |
 | Q7 | For each of the six categories: real products, materials, finishes, sizes, minimum quantities, certifications you actually hold | M3 | One `[DEV SAMPLE]` product per category, in the development seed only |
-| Q8 | Accepted artwork file formats and maximum file size? | M4 | No bucket limits on the artwork bucket. The website quote form uses a placeholder: up to 3 files, 25 MB each, PDF/AI/EPS/CDR/PSD/SVG/PNG/JPG/WEBP/TIFF/ZIP |
+| Q8 | Accepted artwork file formats and maximum file size? | M4 | Placeholders: customer enquiries allow 10 files, 50 MB each (also the `artwork` bucket limit); the website quote form allows 3 files, 25 MB each. Both accept PDF/AI/EPS/CDR/PSD/SVG/PNG/JPG/WEBP/TIFF/ZIP |
 | Q9 | Do you prepare a proof for every job, or can some jobs skip proofing? | M6 | Items flagged `requires_artwork` by admin per quotation line |
 | Q10 | QC checklist items per category? | M8 | Free-form checklist |
 | Q11 | Delivery options: own vehicles, couriers (which), customer pickup? Delivery charged as a quotation line? | M9 | Generic methods; delivery charge as a normal line |

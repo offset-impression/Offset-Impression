@@ -5,7 +5,13 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { formValues, invalid, safeNext, type ActionState } from "@/lib/action";
-import { ACTIVE_ACCOUNT_COOKIE, getViewer, requireAccount, requireUser } from "@/lib/auth/session";
+import {
+  ACTIVE_ACCOUNT_COOKIE,
+  getViewer,
+  requireAccount,
+  requireUser,
+  requireUserUncached,
+} from "@/lib/auth/session";
 import { publicEnv } from "@/lib/env/public";
 import { friendlyError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
@@ -141,7 +147,7 @@ const ACCOUNT_FIELDS = [
 ] as const;
 
 export async function createAccount(_: ActionState, formData: FormData): Promise<ActionState> {
-  await requireUser("/onboarding");
+  await requireUserUncached("/onboarding");
   const values = formValues(formData, ACCOUNT_FIELDS);
   const parsed = accountSchema.safeParse(values);
   if (!parsed.success) return invalid(parsed.error, values);
@@ -159,7 +165,9 @@ export async function createAccount(_: ActionState, formData: FormData): Promise
   if (error || !id) return { ok: false, message: friendlyError(error), values };
 
   (await cookies()).set(ACTIVE_ACCOUNT_COOKIE, id, cookieOptions);
-  redirect("/account?welcome=1");
+  // A full page load, not a redirect: the browser remembers "/account sends you to
+  // onboarding" from before the account existed and would follow that again.
+  return { ok: true, reloadTo: "/account?welcome=1" };
 }
 
 export async function updateAccountDetails(
@@ -199,7 +207,7 @@ const cookieOptions = {
 };
 
 export async function switchAccount(formData: FormData) {
-  const viewer = await requireUser();
+  const viewer = await requireUserUncached();
   const id = String(formData.get("accountId") ?? "");
   if (viewer.accounts.some((a) => a.id === id)) {
     (await cookies()).set(ACTIVE_ACCOUNT_COOKIE, id, cookieOptions);

@@ -42,11 +42,7 @@ type RawContext = {
   }[];
 };
 
-/**
- * Who is signed in, once per request. Returns null when signed out.
- * This is for choosing what to show; every read and write is still checked by RLS.
- */
-export const getViewer = cache(async (): Promise<Viewer | null> => {
+async function loadViewer(): Promise<Viewer | null> {
   // Only ever for a real request: the auth client reads the clock and the cookies.
   await connection();
   const supabase = await createClient();
@@ -76,7 +72,24 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     accounts,
     account: accounts.find((a) => a.id === chosen) ?? accounts[0] ?? null,
   };
-});
+}
+
+/**
+ * Who is signed in, once per request. Returns null when signed out.
+ * This is for choosing what to show; every read and write is still checked by RLS.
+ */
+export const getViewer = cache(loadViewer);
+
+/**
+ * For actions that change the viewer's accounts or active account and then redirect:
+ * the page rendered after the action shares the request's cache, so it must not have
+ * been filled with the "before" state.
+ */
+export async function requireUserUncached(next = "/account"): Promise<Viewer> {
+  const viewer = await loadViewer();
+  if (!viewer) redirect(`/sign-in?next=${encodeURIComponent(next)}`);
+  return viewer;
+}
 
 export async function requireUser(next = "/account"): Promise<Viewer> {
   const viewer = await getViewer();

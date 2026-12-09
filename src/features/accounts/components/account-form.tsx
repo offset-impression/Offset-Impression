@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 
 import { Field, Input } from "@/components/ui/field";
 import { FormMessage, errorProps } from "@/components/ui/form-message";
@@ -32,6 +32,9 @@ export function AccountForm({
   submitLabel: string;
 }) {
   const [state, formAction] = useActionState(action, IDLE);
+  useEffect(() => {
+    if (state.reloadTo) window.location.assign(state.reloadTo);
+  }, [state.reloadTo]);
   const [type, setType] = useState<"individual" | "business" | undefined>(
     fixedType ?? initial?.accountType,
   );

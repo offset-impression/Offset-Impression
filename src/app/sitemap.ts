@@ -10,6 +10,7 @@ const STATIC = [
   "/industries",
   "/process",
   "/bulk-orders",
+  "/custom-quote",
   "/contact",
   "/quote",
   "/privacy",

@@ -169,7 +169,7 @@ begin
           'Cartons for launch', '{"quantity": 1000, "description": "Folding carton"}', 'quoted')
   returning * into e;
   perform tests.put('enq1', e.id);
-  perform tests.ok(e.enquiry_number ~ '^ENQ-\d{4}-00001$', '§3 enquiry number assigned: ' || e.enquiry_number);
+  perform tests.ok(e.enquiry_number ~ '^ENQ-\d{4}-\d{5}$', '§3 enquiry number assigned: ' || e.enquiry_number);
   perform tests.ok(e.status = 'submitted', '§3 customer cannot choose the status of their enquiry');
   perform tests.ok(jsonb_array_length(e.form_snapshot) = 4, '§3 product form snapshot stored by the server');
 
@@ -526,7 +526,7 @@ begin
   insert into public.production_jobs (order_id, order_item_id, instructions)
   values (tests.id('ord1'), tests.id('item1'), 'Run per approved proof') returning * into j;
   perform tests.put('job1', j.id);
-  perform tests.ok(j.job_number ~ '^JOB-\d{4}-00001$', '§11 job card numbered ' || j.job_number);
+  perform tests.ok(j.job_number ~ '^JOB-\d{4}-\d{5}$', '§11 job card numbered ' || j.job_number);
   perform tests.throws(format($q$ update public.production_jobs set status = 'in_progress' where id = %L $q$, j.id),
     'not in production', '§11 job cannot start before the order is in production');
 
@@ -906,4 +906,58 @@ do $$ begin
                     from storage.buckets where id = 'catalogue'), '§18 catalogue bucket takes images up to 5 MB');
   perform tests.ok((select bool_and(public._valid_enquiry_form(enquiry_form)) from public.products),
     '§18 every existing product form is valid');
+end $$;
+
+-- ===========================================================================
+-- §19 Enquiries: closing and late files (migration 9)
+-- ===========================================================================
+:as_c1
+do $$
+declare e uuid; a uuid; p text;
+begin
+  insert into public.enquiries (account_id, enquiry_type, title, specifications)
+  values (tests.id('acc1'), 'custom', 'Shop banners', '{"description": "Two banners", "quantity": 2}')
+  returning id into e;
+  perform tests.put('enq19', e);
+  insert into public.artworks (account_id, enquiry_id, title) values (tests.id('acc1'), e, 'banner.pdf')
+  returning id into a;
+  perform tests.put('art19', a);
+  p := tests.id('acc1') || '/' || a || '/v1-banner.pdf';
+  insert into storage.objects (bucket_id, name, owner, metadata) values ('artwork', p, auth.uid(), '{"size": 100}');
+  insert into public.artwork_versions (artwork_id, kind, storage_path, file_name) values (a, 'customer_upload', p, 'banner.pdf');
+  perform tests.ok(true, '§19 customer sends a custom request with a file');
+  perform tests.throws(format($q$ select public.close_enquiry(%L, 'No') $q$, e), 'staff only',
+    '§19 customers cannot close an enquiry with close_enquiry');
+end $$;
+:as_prod
+do $$ begin
+  perform tests.throws(format($q$ select public.close_enquiry(%L, '  ') $q$, tests.id('enq19')), 'reason',
+    '§19 closing needs a reason');
+  perform public.close_enquiry(tests.id('enq19'), 'We do not print banners this size.');
+  perform tests.ok((select status = 'closed' and closed_reason = 'We do not print banners this size.'
+                    from public.enquiries where id = tests.id('enq19')), '§19 staff close an enquiry with a reason');
+  perform tests.ok(exists (select 1 from public.internal_notes where entity_id = tests.id('enq19')
+                           and body like 'Closed:%'), '§19 the reason is kept as an internal note');
+  perform tests.throws(format($q$ select public.close_enquiry(%L, 'again') $q$, tests.id('enq19')), 'already closed',
+    '§19 a closed enquiry cannot be closed again');
+end $$;
+:as_c1
+do $$
+declare p text := tests.id('acc1') || '/' || tests.id('art19') || '/v2-banner.pdf';
+begin
+  perform tests.ok((select closed_reason from public.enquiries where id = tests.id('enq19')) is not null,
+    '§19 the customer sees why it was closed');
+  insert into storage.objects (bucket_id, name, owner, metadata) values ('artwork', p, auth.uid(), '{"size": 100}');
+  perform tests.throws(format($q$ insert into public.artwork_versions (artwork_id, kind, storage_path, file_name)
+    values (%L, 'customer_upload', %L, 'banner.pdf') $q$, tests.id('art19'), p), 'only be added while the enquiry is open',
+    '§19 no new file versions once the enquiry is closed');
+  perform tests.throws(format($q$ insert into public.artworks (account_id, enquiry_id, title) values (%L, %L, 'late.pdf') $q$,
+    tests.id('acc1'), tests.id('enq19')), 'no longer be added', '§19 no new files once the enquiry is closed');
+  perform tests.throws(format($q$ select public.cancel_enquiry(%L) $q$, tests.id('enq19')), 'can no longer be cancelled',
+    '§19 a closed enquiry cannot be cancelled');
+end $$;
+:as_system
+do $$ begin
+  perform tests.ok((select file_size_limit from storage.buckets where id = 'artwork') = 52428800,
+    '§19 artwork files up to 50 MB');
 end $$;

@@ -39,8 +39,8 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/account">[
           <p className="mt-2 text-sm text-graphite">
             Tell us what you need and we will send you a quotation.
           </p>
-          <LinkButton href="/quote" size="sm" className="mt-4">
-            Request a quote
+          <LinkButton href="/account/enquiries/new" size="sm" className="mt-4">
+            Start an enquiry
           </LinkButton>
         </Card>
         <Card>
