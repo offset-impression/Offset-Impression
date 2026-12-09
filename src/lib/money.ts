@@ -28,3 +28,9 @@ export function formatMoney(amount: string, currency: string, locale = "en"): st
     maximumFractionDigits: 2,
   }).format(amount as `${number}`);
 }
+
+/** Same as formatMoney, for amounts that arrive as numbers (PostgREST numeric). */
+export function formatAmount(amount: number | string, currency: string): string {
+  const s = typeof amount === "number" ? amount.toFixed(4).replace(/\.?0+$/, "") : amount;
+  return formatMoney(s, currency);
+}

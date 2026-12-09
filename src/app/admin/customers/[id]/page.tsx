@@ -7,6 +7,8 @@ import { Card, Loading, PageTitle } from "@/components/app/shell";
 import { Badge } from "@/components/ui/badge";
 import { removeAccountMember, updateCustomerAccount } from "@/features/admin/actions";
 import { AddMemberForm } from "@/features/admin/components/forms";
+import { createQuotation } from "@/features/quotations/actions";
+import { QuoteStatusBadge } from "@/features/quotations/components/view";
 import { requireStaff } from "@/lib/auth/session";
 import { formatDate, humanize } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -22,6 +24,30 @@ export default function CustomerPage({ params }: PageProps<"/admin/customers/[id
 }
 
 const pill = "rounded-full border border-rule px-3 py-1.5 text-sm hover:border-ink";
+
+async function QuoteList({ accountId }: { accountId: string }) {
+  const supabase = await createClient();
+  const { data: quotes } = await supabase
+    .from("quotations")
+    .select("id, quotation_number, revision, status, valid_until")
+    .eq("account_id", accountId)
+    .order("created_at", { ascending: false })
+    .limit(10);
+  if (!quotes?.length) return <p className="text-sm text-graphite">None yet.</p>;
+  return (
+    <ul className="space-y-2 text-sm">
+      {quotes.map((qt) => (
+        <li key={qt.id} className="flex items-center justify-between gap-3">
+          <Link href={`/admin/quotes/${qt.id}`} className="font-mono text-copper hover:underline">
+            {qt.quotation_number}
+            {qt.revision > 1 && ` rev ${qt.revision}`}
+          </Link>
+          <QuoteStatusBadge quote={qt} staff />
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 async function Detail({ params }: { params: PageProps<"/admin/customers/[id]">["params"] }) {
   const viewer = await requireStaff();
@@ -156,6 +182,16 @@ async function Detail({ params }: { params: PageProps<"/admin/customers/[id]">["
               </div>
             </dl>
           </Card>
+          {isAdmin && (
+            <Card>
+              <h2 className="mb-3 font-semibold">Quotations</h2>
+              <QuoteList accountId={a.id} />
+              <form action={createQuotation} className="mt-4">
+                <input type="hidden" name="accountId" value={a.id} />
+                <button className={pill}>New quotation</button>
+              </form>
+            </Card>
+          )}
           {isAdmin && (
             <Card>
               <h2 className="mb-4 font-semibold">Admin controls</h2>

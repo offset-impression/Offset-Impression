@@ -1,40 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-import { PASSWORD, createUser, makeStaff, uniqueEmail } from "./support";
-
-const PDF = Buffer.from("%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n");
-const PRODUCT = "/account/enquiries/new?product=sample-garment-labels";
-
-async function signIn(page: Page, email: string) {
-  await page.goto("/sign-in");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Sign in" }).click();
-}
-
-/** A customer with a business account, signed in. */
-async function customer(page: Page, tag: string) {
-  const email = uniqueEmail(tag);
-  await createUser(email, "Ayesha Test");
-  await signIn(page, email);
-  await expect(page).toHaveURL(/\/onboarding/);
-  await page.getByText("A business", { exact: true }).click();
-  await page.getByLabel("Business name").fill(`E2E ${tag} Traders`);
-  await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(/\/account\?welcome=1/, { timeout: 20_000 });
-  return email;
-}
-
-async function productEnquiry(page: Page, description: string) {
-  await page.goto(PRODUCT);
-  const about = page
-    .locator("section")
-    .filter({ has: page.getByRole("heading", { name: /^About your/ }) })
-    .last();
-  await expect(about).toBeVisible();
-  await about.getByLabel("Quantity required").fill("5000");
-  await about.getByLabel("Describe what you need").fill(description);
-}
+import { PDF, customer, productEnquiry, signIn } from "./flows";
+import { createUser, makeStaff, uniqueEmail } from "./support";
 
 test.describe("customer enquiries", () => {
   test("send a product enquiry with a file, see it, and other customers cannot", async ({

@@ -28,3 +28,8 @@ export function humanize(value: string) {
   const s = value.replace(/_/g, " ");
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
+
+/** Today's date in Karachi as YYYY-MM-DD. */
+export function todayInKarachi() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(new Date());
+}

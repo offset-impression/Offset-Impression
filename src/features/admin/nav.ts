@@ -6,6 +6,7 @@ type Item = NavItem & { adminOnly?: boolean };
 const ITEMS: Item[] = [
   { href: "/admin", label: "Work queues", exact: true },
   { href: "/admin/enquiries", label: "Enquiries" },
+  { href: "/admin/quotes", label: "Quotations", adminOnly: true },
   { href: "/admin/quote-requests", label: "Website requests" },
   { href: "/admin/customers", label: "Customers" },
   { href: "/admin/catalogue", label: "Catalogue", adminOnly: true },

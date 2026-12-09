@@ -83,3 +83,8 @@ export async function latestEmailLink(
   }
   throw new Error(`No email with a link arrived for ${to}`);
 }
+
+/** Read rows through the local REST API with the local secret key (checks only). */
+export async function restSelect<T = Record<string, unknown>>(path: string): Promise<T[]> {
+  return (await admin(`/rest/v1/${path}`, { method: "GET" })) as T[];
+}

@@ -8,6 +8,7 @@ import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Notice } from "@/components/ui/notice";
 import { cancelEnquiry } from "@/features/enquiries/actions";
 import { AddFiles } from "@/features/enquiries/components/add-files";
+import { QuoteStatusBadge } from "@/features/quotations/components/view";
 import { Answers, EnquiryStatusBadge, FilesList } from "@/features/enquiries/components/details";
 import { MAX_ENQUIRY_FILES, isOpen } from "@/features/enquiries/schemas";
 import { requireAccount } from "@/lib/auth/session";
@@ -38,6 +39,12 @@ async function Detail({ params, searchParams }: PageProps<"/account/enquiries/[i
     .eq("id", id)
     .maybeSingle();
   if (!e) notFound();
+  const { data: quotes } = await supabase
+    .from("quotations")
+    .select("id, quotation_number, revision, status, valid_until")
+    .eq("enquiry_id", e.id)
+    .neq("status", "draft")
+    .order("created_at", { ascending: false });
   const open = isOpen(e.status);
 
   return (
@@ -100,6 +107,25 @@ async function Detail({ params, searchParams }: PageProps<"/account/enquiries/[i
           </Card>
         </div>
         <div className="space-y-6">
+          {quotes && quotes.length > 0 && (
+            <Card>
+              <h2 className="mb-3 font-semibold">Quotations</h2>
+              <ul className="space-y-2 text-sm">
+                {quotes.map((qt) => (
+                  <li key={qt.id} className="flex items-center justify-between gap-3">
+                    <Link
+                      href={`/account/quotes/${qt.id}`}
+                      className="font-mono text-copper hover:underline"
+                    >
+                      {qt.quotation_number}
+                      {qt.revision > 1 && ` rev ${qt.revision}`}
+                    </Link>
+                    <QuoteStatusBadge quote={qt} />
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
           <Card>
             <h2 className="mb-4 font-semibold">Delivery and timing</h2>
             <dl className="space-y-3 text-sm">

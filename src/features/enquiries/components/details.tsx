@@ -1,13 +1,9 @@
 import { Badge } from "@/components/ui/badge";
 import { FileLink } from "@/features/admin/components/file-link";
-import {
-  formDefinitionSchema,
-  formatAnswer,
-  type FormField,
-} from "@/features/catalogue/form-definition";
 import { formatDateTime } from "@/lib/format";
 
 import { artworkDownloadUrl } from "../actions";
+import { answerRows } from "../answers";
 import { ENQUIRY_STATUS, formatBytes, type EnquiryStatus } from "../schemas";
 
 export function EnquiryStatusBadge({ status }: { status: string }) {
@@ -28,27 +24,7 @@ export function Answers({
   snapshot: unknown;
   specifications: unknown;
 }) {
-  const spec = (specifications ?? {}) as Record<string, unknown>;
-  let rows: [string, string][];
-  if (type === "product") {
-    const parsed = formDefinitionSchema.safeParse(snapshot ?? []);
-    const fields: FormField[] = parsed.success ? parsed.data : [];
-    const known = new Set(fields.map((f) => f.key));
-    rows = [
-      ...fields.map((f): [string, string] => [f.label, formatAnswer(f, spec[f.key])]),
-      ...Object.entries(spec)
-        .filter(([k]) => !known.has(k))
-        .map(([k, v]): [string, string] => [k, formatAnswer(undefined, v)]),
-    ];
-  } else {
-    rows = [
-      ["Quantity", formatAnswer({ key: "q", label: "q", type: "number" }, spec.quantity)],
-      ["Description", formatAnswer(undefined, spec.description)],
-      ...Object.entries(spec)
-        .filter(([k]) => !["quantity", "description"].includes(k))
-        .map(([k, v]): [string, string] => [k, formatAnswer(undefined, v)]),
-    ];
-  }
+  const rows = answerRows(type, snapshot, specifications);
   if (!rows.length) return <p className="text-sm text-graphite">No answers.</p>;
   return (
     <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[12rem_1fr]">

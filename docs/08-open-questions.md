@@ -6,7 +6,7 @@ each answer is listed.
 
 | # | Question | Needed by | Current placeholder |
 |---|---|---|---|
-| Q1 | Which currency (or currencies) do you quote and invoice in? | M5 | Currency code per quotation; tests use `XXX` (ISO "no currency") |
+| Q1 | Which currency (or currencies) do you quote and invoice in? | M5 | Currency code per quotation; the editor suggests PKR and the admin can change it; tests use `XXX` (ISO "no currency") |
 | Q2 | How should tax appear on quotations (inclusive/exclusive, rate(s), tax registration number shown)? | M5 | Admin enters a tax amount per quotation |
 | Q3 | Standard quotation terms and validity period? | M5 | Admin types terms and validity per quotation |
 | Q4 | Deposit policy: is a deposit always required? Fixed % or per quotation? | M7 | Admin enters required deposit per quotation |
