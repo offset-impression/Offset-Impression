@@ -12,7 +12,7 @@ export function ProductCard({
 }) {
   const image = product.images[0];
   return (
-    <Link href={`/products/${product.slug}`} className="group block">
+    <Link href={`/products/${product.slug}`} className="group block lift rounded-sm">
       <div className="overflow-hidden rounded-sm">
         {image ? (
           <Image

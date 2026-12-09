@@ -113,3 +113,48 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Scroll animations: things slide and fade in as they come into view (browsers that
+   support scroll-driven animations; everyone else simply sees them). Off when the
+   phone or computer is set to reduce motion. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(32px) scale(0.98);
+  }
+}
+@utility reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+
+/* Cards lift and tilt slightly towards you on hover. */
+@utility lift {
+  transition:
+    transform 0.35s var(--ease-out-soft),
+    box-shadow 0.35s var(--ease-out-soft);
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    &:hover {
+      transform: perspective(900px) rotateX(2deg) translateY(-4px);
+      box-shadow: 0 18px 40px -24px rgb(22 21 19 / 0.45);
+    }
+  }
+}
+
+/* Pages in the customer area and dashboard ease in when you open them. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@utility page-in {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: page-in 0.35s var(--ease-out-soft) both;
+  }
+}

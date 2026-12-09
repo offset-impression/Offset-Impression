@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Container, Eyebrow } from "@/components/ui/container";
 import { LinkButton } from "@/components/ui/button";
 import { PhotoPlaceholder } from "@/components/ui/photo-placeholder";
+import { PressHero } from "@/components/site/press/press-hero";
 import { ProductCard } from "@/components/site/product-card";
 import { Accent, Section } from "@/components/site/section";
 import { QuoteCta } from "@/components/site/cta";
@@ -48,35 +49,30 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Hero */}
-      <section className="border-b border-rule paper-grain">
-        <Container className="grid gap-12 pt-14 pb-16 md:pt-20 lg:grid-cols-12 lg:gap-10 lg:pt-24 lg:pb-24">
-          <div className="flex min-w-0 flex-col justify-center lg:col-span-7">
+      {/* Hero: 3D press that prints a sheet as you scroll */}
+      <PressHero>
+        <Container className="flex h-full flex-col pt-10 pb-8 md:pt-16 lg:justify-center lg:pt-0">
+          <div className="max-w-xl min-w-0 lg:max-w-[42%]">
             <Eyebrow>Printing &amp; packaging · {CONFIRMED.city}</Eyebrow>
-            <h1 className="mt-6 animate-rise text-display font-semibold">
+            <h1 className="mt-5 animate-rise text-display font-semibold">
               Printing <br className="hidden sm:block" />
               &amp; packaging <Accent>from Karachi.</Accent>
             </h1>
-            <p className="mt-7 max-w-xl text-lg leading-relaxed text-graphite md:text-xl">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-graphite md:mt-7 md:text-xl">
               Offset Impression has worked in printing and packaging for {CONFIRMED.experience}.
               Packaging, cartons, labels and print, quoted to your exact requirements and managed by
               one team.
             </p>
-            <div className="mt-10 flex flex-wrap gap-3">
+            <div className="mt-7 flex flex-wrap gap-3 md:mt-10">
               <LinkButton href="/quote" size="lg">
                 Request a quote
               </LinkButton>
               <WhatsAppButton href={wa} size="lg" />
             </div>
           </div>
-          <div className="min-w-0 lg:col-span-5">
-            <PhotoPlaceholder
-              label="Hero — product close-up (boxes, cartons or labels)"
-              ratio="4/3"
-              className="lg:aspect-[4/5]"
-            />
-          </div>
         </Container>
+      </PressHero>
+      <section className="border-b border-rule">
         <Container>
           <dl className="grid grid-cols-1 border-t border-rule sm:grid-cols-3">
             {[

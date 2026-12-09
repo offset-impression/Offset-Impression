@@ -24,7 +24,7 @@ export function Section({
     <section id={id} className={cn("py-20 md:py-28", dark && "bg-ink text-paper", className)}>
       <Container>
         {(eyebrow || title || intro) && (
-          <div className="mb-12 grid gap-6 md:mb-16 md:grid-cols-12">
+          <div className="mb-12 grid reveal gap-6 md:mb-16 md:grid-cols-12">
             <div className="md:col-span-7">
               {eyebrow && (
                 <Eyebrow className={dark ? "text-paper/50" : undefined}>{eyebrow}</Eyebrow>
@@ -43,7 +43,7 @@ export function Section({
             )}
           </div>
         )}
-        {children}
+        <div className="reveal">{children}</div>
       </Container>
     </section>
   );
