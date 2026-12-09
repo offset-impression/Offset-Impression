@@ -6,6 +6,7 @@ import { checkArtworkFile } from "@/features/enquiries/schemas";
 import { safeFileName } from "@/features/quote-requests/schemas";
 import type { ActionState } from "@/lib/action";
 import { requireAdmin, requireStaff, requireUser } from "@/lib/auth/session";
+import { emailAccount } from "@/lib/email/customer";
 import { friendlyError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 
@@ -65,6 +66,22 @@ export async function registerOrderArtwork(input: {
     version_no: 0, // replaced by a database trigger
   });
   if (error) return { ok: false, message: friendlyError(error) };
+  if (viewer.staffRole) {
+    const { data: o } = await supabase
+      .from("orders")
+      .select("account_id, order_number")
+      .eq("id", input.orderId)
+      .maybeSingle();
+    if (o)
+      emailAccount(supabase, o.account_id, {
+        subject: `A proof is ready to check (${o.order_number})`,
+        lines: [
+          `We have uploaded a proof for order ${o.order_number}.`,
+          "Please check it and approve it or ask for changes. We print exactly what you approve.",
+        ],
+        path: `/account/orders/${input.orderId}`,
+      });
+  }
   refresh(input.orderId);
   return { ok: true };
 }

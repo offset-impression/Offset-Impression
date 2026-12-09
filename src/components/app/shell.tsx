@@ -12,6 +12,7 @@ export function AppShell({
   nav,
   user,
   switcher,
+  bell,
   children,
 }: {
   label: string;
@@ -19,6 +20,7 @@ export function AppShell({
   nav: NavItem[];
   user: { name: string; email: string };
   switcher?: ReactNode;
+  bell?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -39,6 +41,7 @@ export function AppShell({
           </div>
           <div className="flex min-w-0 items-center gap-3">
             {switcher}
+            {bell}
             <span
               className="hidden max-w-48 truncate text-sm text-graphite md:inline"
               title={user.email}

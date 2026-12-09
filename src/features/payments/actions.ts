@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { safeFileName } from "@/features/quote-requests/schemas";
 import { type ActionState, formValues, invalid } from "@/lib/action";
 import { requireAdmin, requireUser } from "@/lib/auth/session";
+import { emailAccount } from "@/lib/email/customer";
 import { friendlyError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 
@@ -108,12 +109,20 @@ export async function proofUrl(paymentId: string) {
 export async function verifyPayment(formData: FormData) {
   await requireAdmin();
   const supabase = await createClient();
-  const { error } = await supabase
+  const { data: p, error } = await supabase
     .from("payments")
     .update({ status: "verified" })
     .eq("id", str(formData, "paymentId"))
-    .eq("status", "pending_verification");
+    .eq("status", "pending_verification")
+    .select("account_id, orders(order_number)")
+    .maybeSingle();
   if (error) throw new Error(friendlyError(error));
+  if (p)
+    emailAccount(supabase, p.account_id, {
+      subject: `Payment received (${p.orders?.order_number ?? "your order"})`,
+      lines: [`We have checked and received your payment for order ${p.orders?.order_number}.`],
+      path: `/account/orders/${str(formData, "orderId")}`,
+    });
   refresh(str(formData, "orderId"));
 }
 

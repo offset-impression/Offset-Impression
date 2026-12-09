@@ -6,19 +6,52 @@ import { parsePublicEnv } from "./src/lib/env/schema";
 const publicEnv = parsePublicEnv(process.env);
 const supabaseUrl = new URL(publicEnv.NEXT_PUBLIC_SUPABASE_URL);
 
+const isDev = process.env.NODE_ENV !== "production";
+const isPreview = process.env.VERCEL_ENV === "preview";
+const supabaseOrigin = supabaseUrl.origin;
+const supabaseSocket = supabaseOrigin.replace(/^http/, "ws");
+const TURNSTILE = "https://challenges.cloudflare.com";
+const VERCEL_LIVE = isPreview ? " https://vercel.live" : "";
+
+/**
+ * Content-Security-Policy. Pages are partly prerendered, so inline scripts cannot carry a
+ * per-request nonce; 'unsafe-inline' is allowed for scripts, but scripts may only load from
+ * this site and the spam check (Turnstile), and the app may only talk to Supabase.
+ */
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${TURNSTILE}${VERCEL_LIVE}`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: blob: ${supabaseOrigin}${VERCEL_LIVE}`,
+  "font-src 'self'",
+  `connect-src 'self' ${supabaseOrigin} ${supabaseSocket}${VERCEL_LIVE}`,
+  `frame-src ${TURNSTILE}${VERCEL_LIVE}`,
+  "worker-src 'self'",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  ...(supabaseUrl.protocol === "https:" ? ["upgrade-insecure-requests"] : []),
+].join("; ");
+
 const securityHeaders = [
+  { key: "Content-Security-Policy", value: csp },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
-  // A full Content-Security-Policy is added in Milestone 10 once all origins are known.
 ];
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  experimental: {
+    // Patchy mobile data: navigations and form submissions wait and retry instead of failing.
+    useOffline: true,
+  },
   images: {
     // Product photos come from the public "catalogue" storage bucket.
     remotePatterns: [
@@ -41,7 +74,16 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+        ],
+      },
+    ];
   },
 };
 

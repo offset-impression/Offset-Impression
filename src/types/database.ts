@@ -1601,6 +1601,26 @@ export type Database = {
     };
     Functions: {
       _is_trusted_context: { Args: Record<PropertyKey, never>; Returns: boolean };
+      _notify_account: {
+        Args: {
+          p_account: string;
+          p_body: string;
+          p_kind: string;
+          p_link: string;
+          p_title: string;
+        };
+        Returns: undefined;
+      };
+      _notify_staff: {
+        Args: {
+          p_admins_only: boolean;
+          p_body: string;
+          p_kind: string;
+          p_link: string;
+          p_title: string;
+        };
+        Returns: undefined;
+      };
       _quote_request_accepts_file: { Args: { p_name: string }; Returns: boolean };
       _refresh_artwork_gate: { Args: { p_order_id: string }; Returns: undefined };
       _try_uuid: { Args: { p: string }; Returns: string };

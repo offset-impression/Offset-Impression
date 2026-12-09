@@ -16,6 +16,7 @@ const ITEMS: Item[] = [
   { href: "/admin/catalogue", label: "Catalogue", adminOnly: true },
   { href: "/admin/partners", label: "Partners", adminOnly: true },
   { href: "/admin/staff", label: "Staff", adminOnly: true },
+  { href: "/admin/audit", label: "Audit log", adminOnly: true },
   { href: "/admin/settings", label: "Settings", adminOnly: true },
 ];
 

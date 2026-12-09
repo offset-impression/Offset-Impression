@@ -14,9 +14,9 @@ pass in CI and on the staging deployment. Nothing is reported complete before th
 | 5 | Quotations | **Done** — merged, CI green |
 | 6 | Orders, proofs & approvals | **Done** — merged, CI green |
 | 7 | Payments & payment authorization | **Done** — merged, CI green |
-| 8 | Production job cards & quality checks | **Built and verified locally** — needs migration 11 on staging |
-| 9 | Dispatch, delivery tracking & reorder | **Built and verified locally** |
-| 10 | PWA, notifications, hardening, production launch | Next |
+| 8 | Production job cards & quality checks | **Done** — merged, CI green; needs migration 11 on staging |
+| 9 | Dispatch, delivery tracking & reorder | **Done** — merged, CI green |
+| 10 | PWA, notifications, hardening, production launch | **App work built and verified locally**; launch steps need the owner (see [09-launch-checklist.md](09-launch-checklist.md)) |
 
 ---
 
@@ -144,7 +144,15 @@ Exit tests: E2E — create jobs per item, start (artwork pinned), complete, QC f
 Original plan — Build: D13, O5, O6; dashboard "needs your action" completed (C1, D1).
 Exit tests: full-lifecycle E2E from enquiry to completed order to reorder on a mobile viewport.
 
-### M10 — PWA, notifications, hardening, launch
-Build: manifest, icons, service worker, offline page; in-app notifications (N1) and transactional email for key events; D19; rate limiting on auth and uploads; error monitoring; backups and restore drill; accessibility pass; performance pass; production Supabase + Vercel; runbook.
+### M10 — PWA, notifications, hardening, launch (app work ✅ 2026-12-16; launch steps open)
+- ✅ Installable app: web app manifest, icons (a temporary "Oi" monogram until the real logo arrives, Q16), a small service worker that only shows an offline page (it never stores account or dashboard pages on the device), and an "You are offline" banner. With patchy mobile data, page changes and form submissions wait and retry instead of failing (Next.js `useOffline`).
+- ✅ In-app notifications, written by the database (migration 12) so they cannot be skipped or forged: customers hear about new quotations, new proofs and every order update; staff hear about new website requests and enquiries; admins also hear about customer proof decisions, quotation decisions and payments to verify; everyone hears when an order is ready for production or dispatch. The person who caused an event is never notified. A bell with the unread count sits in the header; notifications can be marked read and cleared.
+- ✅ Emails to customers for four key moments (quotation ready, proof ready, payment received, order dispatched), plain text with a sign-in link and no prices. They are sent only once `RESEND_API_KEY` and `EMAIL_FROM` are set (Q15).
+- ✅ Audit log page for admins (D19): every change to orders, payments, quotations, internal costs, customers, staff, products, partners and bank details, with who made it; filter by type; older pages.
+- ✅ Hardening: Content-Security-Policy (scripts only from this site and the spam check; the app only talks to Supabase; no framing); database throttles on what customers can send (20 enquiries an hour per account, 10 payment reports an hour per order, 30 file uploads an hour per person; staff are not limited), on top of the existing website-request throttle and Supabase's own sign-in limits.
+- ✅ Tests: 13 database checks (§23, 223 total), end-to-end tests for notifications, the audit log (and customers blocked from it), and the installable-app files (92 runs in total).
+- ⏳ Needs the owner or a staging/production environment (see [09-launch-checklist.md](09-launch-checklist.md)): Lighthouse on staging, error monitoring account, backups and a restore drill, production Supabase and Vercel projects, email sender domain, approved privacy policy and terms, real contact details and logo.
+
+Original plan — Build: manifest, icons, service worker, offline page; in-app notifications (N1) and transactional email for key events; D19; rate limiting on auth and uploads; error monitoring; backups and restore drill; accessibility pass; performance pass; production Supabase + Vercel; runbook.
 Exit tests: Lighthouse mobile (PWA installable, performance ≥ 85, accessibility ≥ 95) on key pages; `/security-review`; advisors clean; restore drill documented; full E2E suite against staging; seed data absent from production.
 **Requires business input**: email sender domain, notification preferences, privacy policy & terms.

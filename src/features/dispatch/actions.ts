@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { safeFileName } from "@/features/quote-requests/schemas";
 import { type ActionState, formValues, invalid } from "@/lib/action";
 import { requireAccount, requireStaff, requireUser } from "@/lib/auth/session";
+import { emailAccount } from "@/lib/email/customer";
 import { friendlyError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 
@@ -114,7 +115,7 @@ export async function moveShipment(_: ActionState, formData: FormData): Promise<
         : {}),
     })
     .eq("id", id)
-    .select("order_id, orders(status)")
+    .select("order_id, tracking_reference, carrier_name, orders(status, account_id, order_number)")
     .single();
   if (error || !data) return { ok: false, message: friendlyError(error) };
 
@@ -137,6 +138,17 @@ export async function moveShipment(_: ActionState, formData: FormData): Promise<
     });
     if (!e) extra = " The order is now delivered.";
   }
+  if (to === "dispatched" && data.orders)
+    emailAccount(supabase, data.orders.account_id, {
+      subject: `Your order ${data.orders.order_number} is on its way`,
+      lines: [
+        `Your order ${data.orders.order_number} has been dispatched.`,
+        ...(data.tracking_reference
+          ? [`Tracking: ${[data.carrier_name, data.tracking_reference].filter(Boolean).join(" ")}`]
+          : []),
+      ],
+      path: `/account/orders/${data.order_id}`,
+    });
   refresh(data.order_id);
   return { ok: true, message: `Shipment: ${SHIPMENT_STATUS[to].label}.${extra}` };
 }
