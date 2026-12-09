@@ -21,7 +21,7 @@ offset-impression/
 │   ├── db-test-local.sh             DB tests on a throwaway PostgreSQL (no Docker)
 │   ├── write-local-env.sh           writes .env.local from the running local stack
 │   ├── check-db-types.sh            fails if src/types/database.ts is stale
-│   └── seed-dev-users.ts            dev admin/staff/customers via Admin API          (M2)
+│   └── (test users are created by tests/e2e/support.ts against LOCAL Supabase only)
 ├── public/                          static assets; PWA icons                          (M10)
 ├── src/
 │   ├── proxy.ts                     Next.js 16 "proxy" (formerly middleware): session refresh
@@ -60,7 +60,7 @@ offset-impression/
 │   │   │   └── admin.ts             secret-key client — bypasses RLS; staff invites/scripts only
 │   │   ├── money.ts                 decimal-string money formatting (no floats)
 │   │   ├── site/                    confirmed facts, contact details, email, Turnstile, WhatsApp links
-│   │   ├── auth/guards.ts           requireUser, requireAccount, requireStaff, requireAdmin (M2)
+│   │   ├── auth/session.ts          getViewer, requireUser, requireAccount, requireStaff, requireAdmin (M2)
 │   │   ├── errors.ts, action.ts     DB error mapping; typed server-action wrapper      (M2)
 │   └── types/database.ts            generated: `npm run db:types`
 ├── tests/

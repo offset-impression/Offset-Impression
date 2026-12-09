@@ -779,7 +779,8 @@ begin
   perform tests.ok(q.contact_name = 'Visitor One' and q.email = 'buyer@example.com' and q.country_code = 'PK'
     and q.category_id is not null and q.product_id is not null and q.specifications ->> 'Label type' = 'Woven',
     '§16 staff see the full request, cleaned up and linked to category and product');
-  perform tests.ok((select count(*) from storage.objects where bucket_id = 'quote-request-files') = 3,
+  perform tests.ok((select count(*) from storage.objects where bucket_id = 'quote-request-files'
+                     and (storage.foldername(name))[1] in (tests.id('qr1')::text, tests.id('qr2')::text)) = 3,
     '§16 staff can see the attached files');
   update public.quote_requests set status = 'contacted' where id = tests.id('qr1');
   perform tests.ok((select status from public.quote_requests where id = tests.id('qr1')) = 'contacted',
@@ -808,3 +809,42 @@ begin
 end $$;
 
 :as_system
+
+-- ===========================================================================
+-- §17 Accounts support: profile email and my_context()
+-- ===========================================================================
+:as_c1
+do $$
+declare c jsonb;
+begin
+  perform tests.ok((select email from public.profiles where id = tests.id('user:c1')) = 'c1@example.test',
+    '§17 profile holds the sign-in email');
+  perform tests.ok(not exists (select 1 from public.profiles where email = 'c2@example.test'),
+    '§17 customers cannot look up other people by email');
+  perform tests.throws(format($q$ update public.profiles set email = 'x@example.test' where id = %L $q$,
+    tests.id('user:c1')), 'sign-in settings', '§17 customers cannot change the email copy');
+  c := public.my_context();
+  perform tests.ok(c ->> 'staff_role' is null and jsonb_array_length(c -> 'accounts') = 1
+    and c -> 'accounts' -> 0 ->> 'role' = 'owner', '§17 my_context lists the customer''s account and role');
+end $$;
+:as_prod
+do $$ begin
+  perform tests.ok((select count(*) from public.profiles where email like '%@example.test') >= 5,
+    '§17 staff can see people''s emails');
+  perform tests.ok(public.my_context() ->> 'staff_role' = 'production', '§17 my_context shows the staff role');
+end $$;
+:as_anon
+do $$ begin
+  perform tests.throws($q$ select public.my_context() $q$, 'permission denied', '§17 my_context needs sign-in');
+end $$;
+:as_system
+update auth.users set email = 'C1-new@Example.test' where id = tests.id('user:c1');
+do $$ begin
+  perform tests.ok((select email from public.profiles where id = tests.id('user:c1')) = 'c1-new@example.test',
+    '§17 email changes are copied to the profile');
+end $$;
+insert into auth.users (id, email, raw_user_meta_data) values (gen_random_uuid(), 'new@example.test', '{"full_name": "New Person", "phone": "0300 1234567"}');
+do $$ begin
+  perform tests.ok((select phone from public.profiles where email = 'new@example.test') = '0300 1234567',
+    '§17 phone from sign-up is kept');
+end $$;

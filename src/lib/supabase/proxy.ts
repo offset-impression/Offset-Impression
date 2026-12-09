@@ -8,9 +8,12 @@ import type { Database } from "@/types/database";
  * Refreshes the Supabase session on every matched request and writes updated auth
  * cookies to the response. Called from src/proxy.ts.
  *
- * Route protection (redirecting signed-out users) is added in Milestone 2; it will be
- * an optimistic check only. Authorization is always enforced by RLS in the database.
+ * Signed-out visitors to signed-in areas are sent to the sign-in page here. This is an
+ * optimistic check for a faster redirect only: pages check again on the server, and
+ * authorization is always enforced by RLS in the database.
  */
+const SIGNED_IN_AREAS = ["/account", "/admin", "/onboarding"];
+
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -39,7 +42,17 @@ export async function updateSession(request: NextRequest) {
 
   // Do not add code between creating the client and this call: getClaims() validates
   // the JWT and triggers a token refresh when needed.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+
+  const path = request.nextUrl.pathname;
+  if (!data?.claims && SIGNED_IN_AREAS.some((a) => path === a || path.startsWith(`${a}/`))) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/sign-in";
+    url.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
+    const redirect = NextResponse.redirect(url);
+    response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+    return redirect;
+  }
 
   return response;
 }

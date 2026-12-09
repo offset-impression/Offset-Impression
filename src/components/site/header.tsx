@@ -25,6 +25,12 @@ export function SiteHeader() {
           </ul>
         </nav>
         <div className="hidden items-center gap-2 md:flex">
+          <Link
+            href="/account"
+            className="rounded-full px-3.5 py-2 text-[0.95rem] text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink"
+          >
+            Sign in
+          </Link>
           <LinkButton href="/quote" size="sm">
             Request a quote
           </LinkButton>

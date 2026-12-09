@@ -47,10 +47,18 @@ Built ahead of M3 so the business has a public presence while the portal is buil
 - ✅ Spam protection: honeypot, minimum fill time, optional Cloudflare Turnstile, per-phone and global throttles in the database.
 - ✅ 27 new database checks (§16), 12 new unit tests, 17 new end-to-end tests (on phone and desktop), including a real upload to local Supabase Storage.
 - ⏳ Apply migration 6 to the staging project; enter contact details (Q18).
-- Staff can read quote requests in the Supabase dashboard until the admin inbox arrives (M2/M4).
+- ✅ Staff read and follow up quote requests in the dashboard (*Website requests*, M2).
 
-### M2 — Authentication, accounts, admin shell
-Build: A1–A4, C1 (skeleton), C2, C3, D1 (skeleton), D16 (basic), D18; route guards; staff invite (server-only admin client); dev user seeding script.
+### M2 — Authentication, accounts, admin shell ✅ (2026-12-10)
+- ✅ Sign up (name, phone, email, password: 10+ characters with letters and numbers), email confirmation, sign in, forgot / reset password, sign out.
+- ✅ Onboarding: individual or business account (`create_customer_account`). Customer area: overview, profile + password, account details (owners only), delivery addresses (default address), account switcher for people in more than one account.
+- ✅ Staff dashboard shell: work-queue counts; website requests inbox with follow-up status and signed file downloads (5 minutes); customers list, search and detail (people, addresses; admins approve credit terms, disable accounts, add/remove members); staff management (admins); website contact details (admins).
+- ✅ Migration 7: `profiles.email` kept in step with sign-in email; `my_context()` returns who is signed in, staff role and accounts in one call. No secret key needed: staff are added by email after they sign up.
+- ✅ Signed-out visitors are redirected to sign in (proxy, optimistic) and every page checks again on the server; RLS remains the real guard.
+- ✅ Tests: 9 new database checks (§17, 159 total), 9 unit tests (schemas), 12 end-to-end tests on phone and desktop (sign up → email link → business account → address; staff and production roles; customers and production staff get 404 on admin pages).
+- ⏳ Apply migration 7 to staging (`scripts/build-bootstrap-sql.sh --since 20261209000100`) and create the first admin (see 07).
+
+Original plan — Build: A1–A4, C1 (skeleton), C2, C3, D1 (skeleton), D16 (basic), D18; route guards; staff invite (server-only admin client); dev user seeding script.
 Exit tests: E2E — sign up → verify → onboarding (individual and business) → add address; staff sign-in reaches `/admin`, customer is redirected away from `/admin`; unit tests for account/address schemas.
 
 ### M3 — Catalogue & enquiry form builder
