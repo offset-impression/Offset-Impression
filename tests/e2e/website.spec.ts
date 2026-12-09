@@ -29,10 +29,16 @@ test.describe("public website", () => {
     });
   }
 
-  test("unknown service and product pages return 404", async ({ page }) => {
-    expect((await page.goto("/services/not-a-service"))?.status()).toBe(404);
-    expect((await page.goto("/products/not-a-product"))?.status()).toBe(404);
-  });
+  // With Cache Components the static shell streams first, so an unknown slug may arrive with
+  // status 200; Next.js then marks the not-found page noindex (docs: loading.js "Status codes").
+  for (const path of ["/services/not-a-service", "/products/not-a-product"]) {
+    test(`${path} shows the not-found page and is not indexed`, async ({ page }) => {
+      const response = await page.goto(path);
+      expect([200, 404]).toContain(response?.status());
+      await expect(page.getByRole("heading", { name: /not in print/ })).toBeVisible();
+      await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(1);
+    });
+  }
 
   test("sample products are labelled as samples", async ({ page }) => {
     await page.goto("/products/sample-garment-labels");
