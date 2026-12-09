@@ -5,11 +5,14 @@ import { Suspense } from "react";
 
 import { Card, Loading, PageTitle } from "@/components/app/shell";
 import { Notice } from "@/components/ui/notice";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { CloseEnquiryForm, NoteForm } from "@/features/admin/components/notes";
 import { NotesList } from "@/features/admin/components/notes-list";
 import { markUnderReview } from "@/features/enquiries/actions";
 import { Answers, EnquiryStatusBadge, FilesList } from "@/features/enquiries/components/details";
 import { isOpen } from "@/features/enquiries/schemas";
+import { createQuotation } from "@/features/quotations/actions";
+import { QuoteStatusBadge } from "@/features/quotations/components/view";
 import { requireStaff } from "@/lib/auth/session";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -25,7 +28,7 @@ export default function AdminEnquiryPage({ params }: PageProps<"/admin/enquiries
 }
 
 async function Detail({ params }: { params: PageProps<"/admin/enquiries/[id]">["params"] }) {
-  await requireStaff();
+  const viewer = await requireStaff();
   const { id } = await params;
   const supabase = await createClient();
   const { data: e } = await supabase
@@ -36,6 +39,12 @@ async function Detail({ params }: { params: PageProps<"/admin/enquiries/[id]">["
     .eq("id", id)
     .maybeSingle();
   if (!e) notFound();
+  const { data: quotes } = await supabase
+    .from("quotations")
+    .select("id, quotation_number, revision, status, valid_until")
+    .eq("enquiry_id", e.id)
+    .order("created_at", { ascending: false });
+  const isAdmin = viewer.staffRole === "admin";
   const { data: sender } = e.submitted_by
     ? await supabase
         .from("profiles")
@@ -134,6 +143,32 @@ async function Detail({ params }: { params: PageProps<"/admin/enquiries/[id]">["
               </div>
             </dl>
           </Card>
+          {quotes && quotes.length > 0 && (
+            <Card>
+              <h2 className="mb-3 font-semibold">Quotations</h2>
+              <ul className="space-y-2 text-sm">
+                {quotes.map((qt) => (
+                  <li key={qt.id} className="flex items-center justify-between gap-3">
+                    {isAdmin ? (
+                      <Link
+                        href={`/admin/quotes/${qt.id}`}
+                        className="font-mono text-copper hover:underline"
+                      >
+                        {qt.quotation_number}
+                        {qt.revision > 1 && ` rev ${qt.revision}`}
+                      </Link>
+                    ) : (
+                      <span className="font-mono">
+                        {qt.quotation_number}
+                        {qt.revision > 1 && ` rev ${qt.revision}`}
+                      </span>
+                    )}
+                    <QuoteStatusBadge quote={qt} staff />
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
           {isOpen(e.status) && (
             <Card>
               <h2 className="mb-4 font-semibold">Next step</h2>
@@ -148,9 +183,20 @@ async function Detail({ params }: { params: PageProps<"/admin/enquiries/[id]">["
                   </p>
                 </form>
               )}
-              <p className="mb-5 text-sm text-graphite">
-                Quotations are created from here once the quotations module is added (Milestone 5).
-              </p>
+              {isAdmin ? (
+                <form action={createQuotation} className="mb-5">
+                  <input type="hidden" name="enquiryId" value={e.id} />
+                  <SubmitButton size="sm" pendingText="Creating…">
+                    Create quotation
+                  </SubmitButton>
+                  <p className="mt-2 text-xs text-graphite">
+                    Starts a draft with the customer&apos;s answers. They see it only after you send
+                    it.
+                  </p>
+                </form>
+              ) : (
+                <p className="mb-5 text-sm text-graphite">An admin prepares the quotation.</p>
+              )}
               <div className="border-t border-rule pt-5">
                 <CloseEnquiryForm id={e.id} />
               </div>

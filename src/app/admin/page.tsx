@@ -40,7 +40,16 @@ async function Queues() {
             count: await count(
               supabase.from("quotations").select("id", head).eq("status", "draft"),
             ),
+            href: "/admin/quotes?status=draft",
             hint: "Not yet sent to the customer",
+          },
+          {
+            label: "Quotations sent",
+            count: await count(
+              supabase.from("quotations").select("id", head).eq("status", "issued"),
+            ),
+            href: "/admin/quotes?status=issued",
+            hint: "Waiting for the customer's reply",
           },
           {
             label: "Payments to verify",

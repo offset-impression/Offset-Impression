@@ -88,8 +88,17 @@ Original plan — Build: E1–E4, P5, D2, D3; resumable uploads (TUS) to `artwor
 Exit tests: E2E — product enquiry with a large file upload, custom request, cancel; server rejects answers that fail the snapshot form; integration test that customer B cannot fetch customer A's file (signed URL refused).
 **Requires business input**: max file size and accepted formats.
 
-### M5 — Quotations
-Build: D4, D5 (incl. internal cost panel), Q1, Q2; issue/revise/withdraw; accept/decline; accept on behalf.
+### M5 — Quotations ✅ (2026-12-13)
+- ✅ Admins create a quotation from an enquiry (the first line is filled from the customer's answers, price left for the admin) or from a customer's page. Drafts are invisible to customers.
+- ✅ Editor: lines (item, details the customer sees, quantity, unit, unit price, needs artwork), discount, tax, deposit, validity date, turnaround note, terms, note to the customer. Totals are calculated by the database.
+- ✅ Internal cost panel per line (in-house or partner, unit cost, notes) with margin. Admin only: customers and production staff cannot read it (database rule), and the customer page never asks for it.
+- ✅ Send, revise (copies lines and costs into a new draft; sending it replaces the earlier version), withdraw, delete a draft, accept on the customer's behalf (note required).
+- ✅ Customers: quotations list and detail with versions; owners and approvers accept (delivery address, PO reference, confirmation tick) or decline with an optional reason. Acceptance creates the order with exactly the quoted amounts (`accept_quotation`). A quotation past its validity date shows as expired and cannot be accepted.
+- ✅ Work queues show draft and sent quotations. Enquiry and customer pages list their quotations.
+- Placeholders: the editor suggests PKR (Q1); validity and terms are typed per quotation (Q3).
+- ✅ Tests: 9 database checks (§20, 194 total), 9 unit tests, 6 end-to-end runs (quote → internal cost → send → customer page HTML contains no cost data → accept → order totals match; revision replaces rev 1 → customer declines; production staff blocked).
+
+Original plan — Build: D4, D5 (incl. internal cost panel), Q1, Q2; issue/revise/withdraw; accept/decline; accept on behalf.
 Exit tests: E2E — admin quotes an enquiry, issues, customer accepts → order exists with the same totals; revision supersedes; customer page HTML contains no cost data (assert response body); expired quote cannot be accepted.
 **Requires business input**: currency, tax presentation, standard terms text.
 

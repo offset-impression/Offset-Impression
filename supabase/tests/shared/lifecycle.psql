@@ -650,7 +650,8 @@ end $$;
 do $$ begin
   perform tests.ok((select count(*) from public.audit_log where table_name = 'orders' and record_pk = tests.id('ord1')::text) >= 12,
     '§13 audit log holds full order history');
-  perform tests.ok((select count(*) from public.audit_log where table_name = 'quotation_item_costs') = 2,
+  perform tests.ok((select count(*) from public.audit_log l join public.quotation_items i on i.id::text = l.record_pk
+                    where l.table_name = 'quotation_item_costs' and i.quotation_id = tests.id('q1')) = 2,
     '§13 internal cost changes audited');
 end $$;
 
@@ -960,4 +961,65 @@ end $$;
 do $$ begin
   perform tests.ok((select file_size_limit from storage.buckets where id = 'artwork') = 52428800,
     '§19 artwork files up to 50 MB');
+end $$;
+
+-- ===========================================================================
+-- §20 Quotations in the app (M5): expiry, revisions, withdrawal
+-- ===========================================================================
+:as_admin
+do $$
+declare q uuid; r uuid;
+begin
+  insert into public.quotations (account_id, currency, valid_until) values (tests.id('acc2'), 'XXX', current_date)
+  returning id into q;
+  insert into public.quotation_items (quotation_id, line_no, description, quantity, unit_price)
+    values (q, 1, 'Swing tags', 1000, 2.5);
+  perform tests.ok((select subtotal from public.quotations where id = q) = 2500.00, '§20 subtotal follows the lines');
+  update public.quotations set discount_amount = 100, tax_amount = 50 where id = q;
+  perform tests.ok((select total from public.quotations where id = q) = 2450.00, '§20 total = subtotal - discount + tax');
+  update public.quotations set status = 'issued' where id = q;
+  perform tests.put('q20', q);
+  perform tests.throws(format($q$ insert into public.quotation_items (quotation_id, line_no, description, quantity, unit_price)
+    values (%L, 2, 'Extra', 1, 1) $q$, q), 'cannot be changed', '§20 lines of a sent quotation are fixed');
+
+  insert into public.quotations (account_id, supersedes_id, currency, valid_until)
+    values (tests.id('acc2'), q, 'XXX', current_date + 10) returning id into r;
+  perform tests.ok((select revision from public.quotations where id = r) = 2
+                   and (select quotation_number from public.quotations where id = r)
+                     = (select quotation_number from public.quotations where id = q),
+    '§20 a revision keeps the number and counts up');
+  insert into public.quotation_items (quotation_id, line_no, description, quantity, unit_price)
+    values (r, 1, 'Swing tags', 1000, 2.4);
+  update public.quotations set status = 'issued' where id = r;
+  perform tests.ok((select status from public.quotations where id = q) = 'superseded',
+    '§20 sending a revision replaces the earlier version');
+  perform tests.put('q20r', r);
+  update public.quotations set status = 'withdrawn' where id = r;
+  perform tests.ok((select status from public.quotations where id = r) = 'withdrawn', '§20 admins can withdraw');
+end $$;
+:as_c2
+do $$ begin
+  perform tests.throws(format($q$ select public.accept_quotation(%L) $q$, tests.id('q20r')),
+    'cannot be accepted', '§20 a withdrawn quotation cannot be accepted');
+  perform tests.throws(format($q$ select public.accept_quotation(%L) $q$, tests.id('q20')),
+    'cannot be accepted', '§20 a replaced quotation cannot be accepted');
+end $$;
+-- An issued quotation whose validity date has passed (the date is moved back directly,
+-- with the edit guard switched off, to stand in for time passing).
+:as_system
+do $$
+declare q uuid;
+begin
+  set local session_replication_role = replica;
+  insert into public.quotations (id, quotation_number, account_id, currency, valid_until, status, subtotal, total)
+    values (gen_random_uuid(), 'QT-TEST-EXPIRED', tests.id('acc2'), 'XXX', current_date - 1, 'issued', 10, 10)
+    returning id into q;
+  insert into public.quotation_items (quotation_id, line_no, description, quantity, unit_price)
+    values (q, 1, 'Old offer', 10, 1);
+  perform tests.put('q20x', q);
+end $$;
+:as_c2
+do $$ begin
+  perform tests.throws(format($q$ select public.accept_quotation(%L) $q$, tests.id('q20x')),
+    'expired', '§20 an expired quotation cannot be accepted');
 end $$;
