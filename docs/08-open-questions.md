@@ -13,13 +13,18 @@ each answer is listed.
 | Q5 | Which payment methods do you accept, and which bank details should customers see? | M7 | Generic method list; no bank details shown |
 | Q6 | Which customers get credit terms, and who approves? | M7 | Admin-only flag per account |
 | Q7 | For each of the six categories: real products, materials, finishes, sizes, minimum quantities, certifications you actually hold | M3 | One `[DEV SAMPLE]` product per category, in the development seed only |
-| Q8 | Accepted artwork file formats and maximum file size? | M4 | No bucket limits set |
+| Q8 | Accepted artwork file formats and maximum file size? | M4 | No bucket limits on the artwork bucket. The website quote form uses a placeholder: up to 3 files, 25 MB each, PDF/AI/EPS/CDR/PSD/SVG/PNG/JPG/WEBP/TIFF/ZIP |
 | Q9 | Do you prepare a proof for every job, or can some jobs skip proofing? | M6 | Items flagged `requires_artwork` by admin per quotation line |
 | Q10 | QC checklist items per category? | M8 | Free-form checklist |
 | Q11 | Delivery options: own vehicles, couriers (which), customer pickup? Delivery charged as a quotation line? | M9 | Generic methods; delivery charge as a normal line |
 | Q12 | Who on your team should have **admin** vs **production** access? Do you need separate sales, QC or dispatch roles? | M2 | Two roles: admin, production |
 | Q13 | Business account approvals: should some B2B customers require a specific approver for quotes above an amount? | post-MVP | Owner/approver can accept |
 | Q14 | Customer languages needed (e.g. English plus another)? | M10 | English only |
-| Q15 | Email sender domain and notification events wanted (and SMS/WhatsApp later)? | M10 | In-app only |
-| Q16 | Brand assets: logo, colours, typography, photography? | M1 | Neutral design tokens |
-| Q17 | Legal: privacy policy, terms of service, data retention period for artwork files? | M10 | None published |
+| Q15 | Email sender domain and notification events wanted (and SMS/WhatsApp later)? | M10 | In-app only. Website quote requests can email staff and the visitor through Resend once `RESEND_API_KEY` and `EMAIL_FROM` are set |
+| Q16 | Brand assets: logo, colours, typography, photography? Real photos of products and samples (a phone in daylight is fine to start) | M1 | Interim "Ink & Paper" design and a typographic wordmark; labelled photo placeholders (no stock or generated photos of production) |
+| Q17 | Legal: privacy policy, terms of service, data retention period for artwork files? | M10 | Draft privacy policy and terms pages, clearly marked "Draft for review"; must be approved before launch |
+| Q18 | Public contact details: address (and Google Maps link), phone, WhatsApp business number, email, working hours | Website | Stored in `site_settings`, all empty; the site shows "To be added" and hides the WhatsApp button |
+| Q19 | Year founded and a short company story you are happy to publish (the brief says around 30 years in business) | Website | "Around 30 years"; story marked "To be added" |
+| Q20 | Which industries you actually serve; any client names you have written permission to show | Website | Industries page lists apparel, perfume, pharmaceutical, consumer products and retail, marked for confirmation; no client names |
+| Q21 | Should customers be told which products are made in-house and which by a partner? (The original website brief said yes; docs/01 §1 says partner routing is internal.) | Website | Not shown anywhere on the public site |
+| Q22 | Who manages the `offsetimpression.com` domain, where it is registered, and any existing email on it? | Launch | Not connected |

@@ -5,8 +5,9 @@ pass in CI and on the staging deployment. Nothing is reported complete before th
 
 | # | Milestone | Status |
 |---|---|---|
-| 0 | Specification, schema design, implementation plan | **Done** — docs + migrations; 123 database checks passing on PostgreSQL 16 |
+| 0 | Specification, schema design, implementation plan | **Done** — docs + migrations; 123 database checks passing on PostgreSQL 16 (150 with the website) |
 | 1 | Project foundation | **Built and verified locally; staging database live** — CI green on GitHub; waiting on Vercel staging |
+| W | Public website (pages P1–P4, W1–W3; visitor quote requests) | **Built and verified locally** — 150 database checks, unit and end-to-end tests pass; needs migration 6 on staging |
 | 2 | Authentication, accounts, admin shell | Next |
 | 3 | Catalogue & enquiry form builder | |
 | 4 | Enquiries & artwork upload | |
@@ -38,6 +39,15 @@ Status (2026-12-08):
 
 Planned scope: Next.js + TypeScript (strict) + Tailwind + ESLint/Prettier; Supabase CLI project; migrations applied to local Supabase; generated DB types; `lib/env.ts`; `lib/supabase/*`; middleware session refresh; base layout & design tokens; Vitest + Playwright set up; GitHub Actions CI (lint, typecheck, unit, DB tests, build); Vercel project with staging environment; database tests converted to pgTAP under `supabase test db`.
 Exit tests: CI green; `supabase db reset` + `supabase test db` pass on the real Supabase stack; Supabase security advisors show no errors; staging URL serves a health page.
+
+### W — Public website (added 2026-12-09)
+Built ahead of M3 so the business has a public presence while the portal is built.
+- ✅ Pages: home, services, category, product, about, capabilities, industries, process, bulk orders, contact, privacy (draft), terms (draft), 404, robots.txt, sitemap.xml. Catalogue read from `service_categories` / `products`; `[DEV SAMPLE]` products are labelled "Sample" and kept out of the sitemap.
+- ✅ Website quote requests for visitors without an account: migration 6 (`site_settings`, `quote_requests`, `submit_quote_request()`, `quote-request-files` bucket). No secret key in the request path (AD-6): the form calls the RPC with the visitor's own session; files go straight to storage into the request's folder (3 files, 30 minutes).
+- ✅ Spam protection: honeypot, minimum fill time, optional Cloudflare Turnstile, per-phone and global throttles in the database.
+- ✅ 27 new database checks (§16), 12 new unit tests, 17 new end-to-end tests (on phone and desktop), including a real upload to local Supabase Storage.
+- ⏳ Apply migration 6 to the staging project; enter contact details (Q18).
+- Staff can read quote requests in the Supabase dashboard until the admin inbox arrives (M2/M4).
 
 ### M2 — Authentication, accounts, admin shell
 Build: A1–A4, C1 (skeleton), C2, C3, D1 (skeleton), D16 (basic), D18; route guards; staff invite (server-only admin client); dev user seeding script.

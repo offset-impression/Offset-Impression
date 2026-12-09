@@ -1,0 +1,14 @@
+/**
+ * Facts about the business that the owner has confirmed. Everything else is
+ * read from the database (company settings, catalogue) or shown as "to be added".
+ * Do not add claims here without the owner's confirmation.
+ */
+export const CONFIRMED = {
+  businessName: "Offset Impression",
+  city: "Karachi",
+  countryCode: "PK",
+  countryName: "Pakistan",
+  /** From the owner's brief: "approximately 30 years". */
+  experience: "around 30 years",
+  website: "https://offsetimpression.com",
+} as const;

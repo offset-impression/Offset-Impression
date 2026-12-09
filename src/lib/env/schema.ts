@@ -18,6 +18,8 @@ export const publicEnvSchema = z.object({
       message: "a secret key must never be used as the public key",
     }),
   NEXT_PUBLIC_SITE_URL: httpUrl,
+  /** Cloudflare Turnstile site key (spam check on the quote form). Optional. */
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().trim().min(1).optional(),
 });
 
 export const serverEnvSchema = z.object({
@@ -30,6 +32,13 @@ export const serverEnvSchema = z.object({
       message: "SUPABASE_SECRET_KEY must be a secret key, not the publishable key",
     })
     .optional(),
+  /** Cloudflare Turnstile secret. When unset, the quote form skips the robot check. */
+  TURNSTILE_SECRET_KEY: z.string().trim().min(1).optional(),
+  /** Resend API key and sender for email notifications. When unset, no email is sent. */
+  RESEND_API_KEY: z.string().trim().min(1).optional(),
+  EMAIL_FROM: z.string().trim().min(3).optional(),
+  /** Where new website quote requests are announced. Falls back to the public contact email. */
+  ENQUIRY_NOTIFY_EMAIL: z.email().optional(),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;
@@ -46,6 +55,7 @@ export function parsePublicEnv(source: Record<string, string | undefined>): Publ
     NEXT_PUBLIC_SUPABASE_URL: source.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: source.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     NEXT_PUBLIC_SITE_URL: source.NEXT_PUBLIC_SITE_URL,
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY: source.NEXT_PUBLIC_TURNSTILE_SITE_KEY || undefined,
   });
   if (!result.success) {
     throw new Error(`Invalid public environment variables:\n${formatIssues(result.error)}`);
@@ -56,6 +66,10 @@ export function parsePublicEnv(source: Record<string, string | undefined>): Publ
 export function parseServerEnv(source: Record<string, string | undefined>): ServerEnv {
   const result = serverEnvSchema.safeParse({
     SUPABASE_SECRET_KEY: source.SUPABASE_SECRET_KEY || undefined,
+    TURNSTILE_SECRET_KEY: source.TURNSTILE_SECRET_KEY || undefined,
+    RESEND_API_KEY: source.RESEND_API_KEY || undefined,
+    EMAIL_FROM: source.EMAIL_FROM || undefined,
+    ENQUIRY_NOTIFY_EMAIL: source.ENQUIRY_NOTIFY_EMAIL || undefined,
   });
   if (!result.success) {
     throw new Error(`Invalid server environment variables:\n${formatIssues(result.error)}`);

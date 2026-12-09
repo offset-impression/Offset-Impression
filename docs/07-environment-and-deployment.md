@@ -10,8 +10,11 @@ Keep this page updated in every milestone that adds a variable or a deployment s
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | browser + server | M1 | no (RLS-protected) | Supabase **publishable** key (`sb_publishable_…`). A secret key here is rejected at start-up. |
 | `NEXT_PUBLIC_SITE_URL` | browser + server | M1 | no | Canonical site URL (metadata, auth email redirects) |
 | `SUPABASE_SECRET_KEY` | **server only** | M2 | **yes** | Supabase **secret** key (`sb_secret_…`). Bypasses RLS. Used only by `src/lib/supabase/admin.ts` (staff invites) and scripts. Never prefix with `NEXT_PUBLIC_`. |
-| `EMAIL_PROVIDER_API_KEY` | server only | M10 | **yes** | Transactional email (provider to be chosen) |
-| `EMAIL_FROM` | server only | M10 | no | Sender address on a verified domain |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | browser + server | optional | no | Cloudflare Turnstile site key: robot check on the website quote form. Set together with `TURNSTILE_SECRET_KEY`, or leave both empty (the form then relies on the honeypot, timing check and database throttle) |
+| `TURNSTILE_SECRET_KEY` | **server only** | optional | **yes** | Cloudflare Turnstile secret |
+| `RESEND_API_KEY` | **server only** | optional | **yes** | Resend API key for email. While empty, no email is sent and the thank-you page does not promise one |
+| `EMAIL_FROM` | server only | optional | no | Sender, e.g. `Offset Impression <quotes@your-domain>`, on a domain verified in Resend |
+| `ENQUIRY_NOTIFY_EMAIL` | server only | optional | no | Who is emailed about new website quote requests (defaults to the public contact email in `site_settings`) |
 
 Validation lives in `src/lib/env/schema.ts` (unit-tested). `next.config.ts` validates the public variables, so
 `next dev`, `next build` and `next typegen` stop immediately with a message naming any missing or malformed variable.
@@ -46,7 +49,7 @@ visible in Mailpit at http://127.0.0.1:54324.
 |---|---|
 | `npm run check` | format check, lint, typecheck, unit tests |
 | `npm run db:reset` | rebuild the local database from migrations + seed |
-| `npm run db:test` | 123 lifecycle & security checks (pgTAP) on the local stack |
+| `npm run db:test` | 150 lifecycle & security checks (pgTAP) on the local stack |
 | `npm run db:test:pg` | same checks on a throwaway plain PostgreSQL (no Docker) |
 | `npm run db:lint` | Supabase database linter; fails on warnings |
 | `npm run db:types` / `db:types:check` | regenerate / verify `src/types/database.ts` |
@@ -106,6 +109,13 @@ scripts/build-bootstrap-sql.sh --with-seed > dist/staging-bootstrap.sql
 It applies every migration, records each one in `supabase_migrations.schema_migrations` (so a later
 `supabase db push` only applies newer migrations), and with `--with-seed` loads the development seed.
 Omit `--with-seed` for production. Verified on an empty Supabase database: migrations recorded, 123/123 pgTAP checks pass.
+
+To **upgrade** a project set up this way, build a script with only the newer migrations and run it the same way
+(it fails as a whole, changing nothing, if anything goes wrong):
+
+```bash
+scripts/build-bootstrap-sql.sh --since 20261208000500 > dist/upgrade.sql
+```
 
 ## Deployment procedure
 
