@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Inter_Tight, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 
+import { Connectivity } from "@/components/app/connectivity";
 import { publicEnv } from "@/lib/env/public";
 
 import "./globals.css";
@@ -33,6 +34,8 @@ export const metadata: Metadata = {
   description:
     "Offset Impression is a printing and packaging business in Karachi: packaging, cartons, labels, stickers, commercial print and panaflex.",
   applicationName: "Offset Impression",
+  appleWebApp: { capable: true, title: "Offset Impression", statusBarStyle: "default" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
@@ -47,7 +50,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${inter.variable} ${interTight.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        {children}
+        <Connectivity />
+      </body>
     </html>
   );
 }

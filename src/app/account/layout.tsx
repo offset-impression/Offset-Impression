@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { AppShell, Loading } from "@/components/app/shell";
+import { NotificationBell } from "@/features/notifications/components/bell";
 import { switchAccount } from "@/features/accounts/actions";
 import { requireAccount } from "@/lib/auth/session";
 
@@ -66,6 +67,11 @@ async function AccountFrame({ children }: { children: React.ReactNode }) {
         ...(viewer.staffRole ? [{ href: "/admin", label: "Staff dashboard →" }] : []),
       ]}
       user={{ name: viewer.fullName, email: viewer.email }}
+      bell={
+        <Suspense fallback={null}>
+          <NotificationBell href="/account/notifications" />
+        </Suspense>
+      }
       switcher={switcher}
     >
       {children}

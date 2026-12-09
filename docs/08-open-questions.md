@@ -20,7 +20,7 @@ each answer is listed.
 | Q12 | Who on your team should have **admin** vs **production** access? Do you need separate sales, QC or dispatch roles? | M2 | Two roles: admin, production |
 | Q13 | Business account approvals: should some B2B customers require a specific approver for quotes above an amount? | post-MVP | Owner/approver can accept |
 | Q14 | Customer languages needed (e.g. English plus another)? | M10 | English only |
-| Q15 | Email sender domain and notification events wanted (and SMS/WhatsApp later)? | M10 | In-app only. Website quote requests can email staff and the visitor through Resend once `RESEND_API_KEY` and `EMAIL_FROM` are set |
+| Q15 | Email sender domain and notification events wanted (and SMS/WhatsApp later)? | M10 | In-app notifications for every event. Emails (website requests; customers: quotation ready, proof ready, payment received, order dispatched) are sent through Resend once `RESEND_API_KEY` and `EMAIL_FROM` are set |
 | Q16 | Brand assets: logo, colours, typography, photography? Real photos of products and samples (a phone in daylight is fine to start) | M1 | Interim "Ink & Paper" design and a typographic wordmark; labelled photo placeholders (no stock or generated photos of production) |
 | Q17 | Legal: privacy policy, terms of service, data retention period for artwork files? | M10 | Draft privacy policy and terms pages, clearly marked "Draft for review"; must be approved before launch |
 | Q18 | Public contact details: address (and Google Maps link), phone, WhatsApp business number, email, working hours | Website | Stored in `site_settings`, all empty; the site shows "To be added" and hides the WhatsApp button |

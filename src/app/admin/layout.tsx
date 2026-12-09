@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { AppShell, Loading } from "@/components/app/shell";
+import { NotificationBell } from "@/features/notifications/components/bell";
 import { adminNav } from "@/features/admin/nav";
 import { requireStaff } from "@/lib/auth/session";
 
@@ -29,6 +30,11 @@ async function AdminFrame({ children }: { children: React.ReactNode }) {
         ...(viewer.accounts.length ? [{ href: "/account", label: "My customer account →" }] : []),
       ]}
       user={{ name: viewer.fullName, email: viewer.email }}
+      bell={
+        <Suspense fallback={null}>
+          <NotificationBell href="/admin/notifications" />
+        </Suspense>
+      }
     >
       {children}
     </AppShell>

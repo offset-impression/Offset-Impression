@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { emailAccount } from "@/lib/email/customer";
 import { answerRows, reorderItems } from "@/features/enquiries/answers";
 import { type ActionState, formValues, invalid } from "@/lib/action";
 import { requireAccount, requireAdmin } from "@/lib/auth/session";
@@ -235,7 +236,7 @@ export async function issueQuotation(_: ActionState, formData: FormData): Promis
   const supabase = await createClient();
   const { data: q } = await supabase
     .from("quotations")
-    .select("total, quotation_items(unit_price)")
+    .select("total, account_id, quotation_number, quotation_items(unit_price)")
     .eq("id", id)
     .maybeSingle();
   if (!q) return { ok: false, message: "Quotation not found." };
@@ -244,6 +245,13 @@ export async function issueQuotation(_: ActionState, formData: FormData): Promis
   }
   const { error } = await supabase.from("quotations").update({ status: "issued" }).eq("id", id);
   if (error) return { ok: false, message: friendlyError(error) };
+  emailAccount(supabase, q.account_id, {
+    subject: `Your quotation ${q.quotation_number} is ready`,
+    lines: [
+      `Your quotation ${q.quotation_number} is ready. Please review it and accept or decline.`,
+    ],
+    path: `/account/quotes/${id}`,
+  });
   refresh(id);
   return { ok: true, message: "Quotation sent to the customer." };
 }

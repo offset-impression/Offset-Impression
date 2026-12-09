@@ -12,6 +12,8 @@ export function friendlyError(
   if (!error) return fallback;
   const message = error.message ?? "";
   if (error.code === "23505") return "That already exists.";
+  if (error.code === "54000")
+    return "You are doing that too often. Please wait a few minutes and try again.";
   if (error.code === "23514" || error.code === "22P02" || error.code === "22023")
     return "Some details are not in the right format. Please check and try again.";
   if (error.code === "42501" || error.code === "P0001") {
