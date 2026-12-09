@@ -29,7 +29,7 @@ export function AppShell({
       >
         Skip to content
       </a>
-      <header className="border-b border-rule bg-card">
+      <header className="border-b border-rule bg-card print:hidden">
         <Container className="flex h-16 w-full items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">
             <Logo href={home} />
@@ -50,7 +50,7 @@ export function AppShell({
         </Container>
       </header>
       <Container className="flex w-full flex-1 flex-col gap-6 py-6 lg:flex-row lg:gap-10 lg:py-10">
-        <nav aria-label={label} className="lg:w-52 lg:shrink-0">
+        <nav aria-label={label} className="lg:w-52 lg:shrink-0 print:hidden">
           <NavLinks items={nav} />
         </nav>
         <main id="main" className="min-w-0 flex-1">

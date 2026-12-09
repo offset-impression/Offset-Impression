@@ -90,3 +90,13 @@ export async function acceptQuote(page: Page, quoteId: string) {
   await expect(page.getByRole("heading", { name: /^Order ORD-/ })).toBeVisible();
   return page.url().split("/").pop()!;
 }
+
+/** Staff: move an order to the next status from its page; checks it moved unless `fails`. */
+export async function moveOrder(page: Page, orderId: string, to: string, fails = false) {
+  await page.goto(`/admin/orders/${orderId}`);
+  await expect(page.getByRole("heading", { name: /^ORD-/ })).toBeVisible();
+  const select = page.getByLabel("Next step");
+  await select.selectOption(to);
+  await page.getByRole("button", { name: "Update status" }).click();
+  if (!fails) await expect(select.locator(`option[value="${to}"]`)).toHaveCount(0);
+}

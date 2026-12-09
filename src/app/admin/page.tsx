@@ -82,9 +82,24 @@ async function Queues() {
       href: "/admin/orders?status=confirmed",
       hint: "Waiting for artwork and payment",
     },
-    { label: "In production", count: inProduction, hint: "Being made" },
-    { label: "Quality check", count: qc, hint: "Waiting for QC" },
-    { label: "Ready to dispatch", count: ready, hint: "Passed QC" },
+    {
+      label: "In production",
+      count: inProduction,
+      href: "/admin/production",
+      hint: "Being made",
+    },
+    {
+      label: "Quality check",
+      count: qc,
+      href: "/admin/orders?status=quality_check",
+      hint: "Waiting for QC",
+    },
+    {
+      label: "Ready to dispatch",
+      count: ready,
+      href: "/admin/dispatch",
+      hint: "Passed QC",
+    },
   ];
 
   return (

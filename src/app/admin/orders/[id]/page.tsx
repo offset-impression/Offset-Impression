@@ -6,6 +6,8 @@ import { Suspense } from "react";
 import { Card, Loading, PageTitle } from "@/components/app/shell";
 import { NoteForm } from "@/features/admin/components/notes";
 import { NotesList } from "@/features/admin/components/notes-list";
+import { StaffShipments, SHIPMENT_COLUMNS } from "@/features/dispatch/components/shipments";
+import { OrderProduction } from "@/features/production/components/order-production";
 import { StaffPayments } from "@/features/payments/components/panels";
 import { ArtworkPanel } from "@/features/orders/components/artwork-panel";
 import { DispatchDateForm, StatusForm, UpdateForm } from "@/features/orders/components/forms";
@@ -35,7 +37,7 @@ async function Detail({ params }: { params: PageProps<"/admin/orders/[id]">["par
   const { data: o } = await supabase
     .from("orders")
     .select(
-      `${ORDER_COLUMNS}, customer_accounts(id, display_name, phone, billing_email, credit_terms_approved)`,
+      `${ORDER_COLUMNS}, shipments(${SHIPMENT_COLUMNS}), customer_accounts(id, display_name, phone, billing_email, credit_terms_approved)`,
     )
     .eq("id", id)
     .maybeSingle();
@@ -97,6 +99,31 @@ async function Detail({ params }: { params: PageProps<"/admin/orders/[id]">["par
               canDecide={isAdmin}
             />
           </Card>
+          {["ready_for_dispatch", "dispatched", "delivered", "completed"].includes(o.status) && (
+            <section id="dispatch" className="scroll-mt-6">
+              <Card>
+                <h2 className="mb-4 font-semibold">Dispatch</h2>
+                <StaffShipments
+                  orderId={o.id}
+                  orderStatus={o.status}
+                  shipments={[...o.shipments].sort((a, b) =>
+                    a.created_at.localeCompare(b.created_at),
+                  )}
+                />
+              </Card>
+            </section>
+          )}
+          <section id="production" className="scroll-mt-6">
+            <Card>
+              <h2 className="mb-4 font-semibold">Production</h2>
+              <OrderProduction
+                supabase={supabase}
+                orderId={o.id}
+                orderStatus={o.status}
+                items={o.order_items}
+              />
+            </Card>
+          </section>
           <Card>
             <h2 className="mb-4 font-semibold">Payments</h2>
             <StaffPayments

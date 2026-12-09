@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { answerRows } from "@/features/enquiries/answers";
+import { answerRows, reorderItems } from "@/features/enquiries/answers";
 import { type ActionState, formValues, invalid } from "@/lib/action";
 import { requireAccount, requireAdmin } from "@/lib/auth/session";
 import { friendlyError } from "@/lib/errors";
@@ -34,12 +34,13 @@ export async function createQuotation(formData: FormData) {
   const supabase = await createClient();
   const enquiryId = str(formData, "enquiryId");
   let accountId = str(formData, "accountId");
-  let firstLine: {
+  let lines: {
     description: string;
     details: string;
     quantity: number;
+    unit: string;
     productId: string | null;
-  } | null = null;
+  }[] = [];
 
   if (enquiryId) {
     const { data: e } = await supabase
@@ -51,15 +52,27 @@ export async function createQuotation(formData: FormData) {
     accountId = e.account_id;
     const spec = (e.specifications ?? {}) as Record<string, unknown>;
     const qty = Number(spec.quantity);
-    firstLine = {
-      description: e.title,
-      details: answerRows(e.enquiry_type, e.form_snapshot, e.specifications)
-        .filter(([label]) => !/^quantity/i.test(label))
-        .map(([label, value]) => `${label}: ${value}`)
-        .join("\n"),
-      quantity: Number.isFinite(qty) && qty > 0 ? qty : 1,
-      productId: e.product_id,
-    };
+    lines =
+      e.enquiry_type === "reorder"
+        ? reorderItems(spec).map((i) => ({
+            description: i.description,
+            details: i.details,
+            quantity: i.quantity,
+            unit: i.unit,
+            productId: i.productId,
+          }))
+        : [
+            {
+              description: e.title,
+              details: answerRows(e.enquiry_type, e.form_snapshot, e.specifications)
+                .filter(([label]) => !/^quantity/i.test(label))
+                .map(([label, value]) => `${label}: ${value}`)
+                .join("\n"),
+              quantity: Number.isFinite(qty) && qty > 0 ? qty : 1,
+              unit: "pcs",
+              productId: e.product_id,
+            },
+          ];
   }
   if (!accountId) redirect("/admin/quotes");
 
@@ -75,17 +88,19 @@ export async function createQuotation(formData: FormData) {
     .single();
   if (error || !q) throw new Error(friendlyError(error));
 
-  if (firstLine) {
-    await supabase.from("quotation_items").insert({
-      quotation_id: q.id,
-      line_no: 1,
-      product_id: firstLine.productId,
-      description: firstLine.description.slice(0, 1000),
-      specifications: { details: firstLine.details.slice(0, 4000) },
-      quantity: firstLine.quantity,
-      unit: "pcs",
-      unit_price: 0,
-    });
+  if (lines.length) {
+    await supabase.from("quotation_items").insert(
+      lines.slice(0, 50).map((l, i) => ({
+        quotation_id: q.id,
+        line_no: i + 1,
+        product_id: l.productId,
+        description: l.description.slice(0, 1000),
+        specifications: { details: l.details.slice(0, 4000) },
+        quantity: l.quantity,
+        unit: l.unit.slice(0, 20) || "pcs",
+        unit_price: 0,
+      })),
+    );
   }
   refresh(q.id);
   redirect(`/admin/quotes/${q.id}`);
