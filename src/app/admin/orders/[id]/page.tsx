@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { Card, Loading, PageTitle } from "@/components/app/shell";
 import { NoteForm } from "@/features/admin/components/notes";
 import { NotesList } from "@/features/admin/components/notes-list";
+import { OrderProduction } from "@/features/production/components/order-production";
 import { StaffPayments } from "@/features/payments/components/panels";
 import { ArtworkPanel } from "@/features/orders/components/artwork-panel";
 import { DispatchDateForm, StatusForm, UpdateForm } from "@/features/orders/components/forms";
@@ -97,6 +98,17 @@ async function Detail({ params }: { params: PageProps<"/admin/orders/[id]">["par
               canDecide={isAdmin}
             />
           </Card>
+          <section id="production" className="scroll-mt-6">
+            <Card>
+              <h2 className="mb-4 font-semibold">Production</h2>
+              <OrderProduction
+                supabase={supabase}
+                orderId={o.id}
+                orderStatus={o.status}
+                items={o.order_items}
+              />
+            </Card>
+          </section>
           <Card>
             <h2 className="mb-4 font-semibold">Payments</h2>
             <StaffPayments

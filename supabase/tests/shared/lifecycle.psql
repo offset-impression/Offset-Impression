@@ -1065,3 +1065,30 @@ do $$ begin
   perform tests.ok((select file_size_limit from storage.buckets where id = 'payment-proofs') = 10485760,
     '§21 payment proofs up to 10 MB');
 end $$;
+
+-- ===========================================================================
+-- §22 Production and dispatch files (migration 11)
+-- ===========================================================================
+:as_prod
+do $$
+declare q uuid := (select id from public.quality_checks where production_job_id = tests.id('job1') order by seq desc limit 1);
+        p text := tests.id('job1') || '/' || gen_random_uuid() || '-photo.jpg';
+begin
+  perform tests.throws(format($q$ insert into public.quality_check_photos (quality_check_id, storage_path) values (%L, %L) $q$,
+    q, tests.id('job1') || '/missing.jpg'), 'not found in storage', '§22 a QC photo must exist in storage');
+  perform tests.throws(format($q$ insert into public.quality_check_photos (quality_check_id, storage_path) values (%L, %L) $q$,
+    q, gen_random_uuid() || '/x.jpg'), 'must start with', '§22 a QC photo must sit in its job''s folder');
+  insert into storage.objects (bucket_id, name, owner, metadata) values ('qc-photos', p, auth.uid(), '{"size": 1}');
+  insert into public.quality_check_photos (quality_check_id, storage_path) values (q, p);
+  perform tests.ok(true, '§22 staff attach a QC photo');
+end $$;
+:as_c1
+do $$ begin
+  perform tests.ok((select count(*) from public.quality_check_photos) = 0, '§22 customers cannot see QC photos');
+end $$;
+:as_system
+do $$ begin
+  perform tests.ok((select file_size_limit from storage.buckets where id = 'qc-photos') = 10485760
+                   and (select file_size_limit from storage.buckets where id = 'delivery-proofs') = 10485760,
+    '§22 QC photos and delivery proofs up to 10 MB');
+end $$;
