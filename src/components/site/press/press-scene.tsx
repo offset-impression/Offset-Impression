@@ -293,6 +293,11 @@ function Machine({ state }: { state: RefObject<PressState> }) {
   );
 }
 
+/** The shared state lives in a ref owned by the hero; frames update it outside render. */
+function markStart(state: RefObject<PressState>, at: number) {
+  state.current.start = at;
+}
+
 /** Camera: a slow turn around the press as you scroll, plus a little pointer parallax. */
 function Rig({ state }: { state: RefObject<PressState> }) {
   const { camera, pointer, size } = useThree();
@@ -303,7 +308,7 @@ function Rig({ state }: { state: RefObject<PressState> }) {
     // the 3D first; otherwise the animation would be over before anything showed).
     frames.current += 1;
     if (frames.current < 3 || (frames.current < 30 && dt > 0.25))
-      state.current.start = clock.elapsedTime + 0.15;
+      markStart(state, clock.elapsedTime + 0.15);
     p.current += (state.current.progress - p.current) * Math.min(1, dt * 3);
     // Fit the press (about 11 units wide) to the canvas width, whatever the screen.
     const aspect = size.width / Math.max(1, size.height);
