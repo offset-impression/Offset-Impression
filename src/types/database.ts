@@ -1570,6 +1570,7 @@ export type Database = {
       _quote_request_accepts_file: { Args: { p_name: string }; Returns: boolean };
       _refresh_artwork_gate: { Args: { p_order_id: string }; Returns: undefined };
       _try_uuid: { Args: { p: string }; Returns: string };
+      _valid_enquiry_form: { Args: { p_form: Json }; Returns: boolean };
       accept_quotation: {
         Args: {
           p_customer_po_reference?: string;

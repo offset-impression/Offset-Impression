@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, updateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 import { siteSettingsSchema, staffSchema, orNull } from "@/features/accounts/schemas";
 import { formValues, invalid, type ActionState } from "@/lib/action";
@@ -79,8 +79,8 @@ export async function updateSiteSettings(_: ActionState, formData: FormData): Pr
     })
     .eq("id", true);
   if (error) return { ok: false, message: friendlyError(error), values };
-  updateTag("site-settings");
-  return { ok: true, message: "Saved. The website now shows the new details." };
+  revalidateTag("site-settings", "max");
+  return { ok: true, message: "Saved. The website shows the new details within a minute." };
 }
 
 // ---------------------------------------------------------------------------
