@@ -9,7 +9,7 @@ Keep this page updated in every milestone that adds a variable or a deployment s
 | `NEXT_PUBLIC_SUPABASE_URL` | browser + server | M1 | no | Supabase project API URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | browser + server | M1 | no (RLS-protected) | Supabase **publishable** key (`sb_publishable_…`). A secret key here is rejected at start-up. |
 | `NEXT_PUBLIC_SITE_URL` | browser + server | M1 | no | Canonical site URL (metadata, auth email redirects) |
-| `SUPABASE_SECRET_KEY` | **server only** | M2 | **yes** | Supabase **secret** key (`sb_secret_…`). Bypasses RLS. Used only by `src/lib/supabase/admin.ts` (staff invites) and scripts. Never prefix with `NEXT_PUBLIC_`. |
+| `SUPABASE_SECRET_KEY` | **server only** | local tests only (so far) | **yes** | Supabase **secret** key (`sb_secret_…`). Bypasses RLS. Not used by the running app: staff are added by email after they sign up. Only local end-to-end tests use the *local* key to create test users. Do not add it to Vercel until a feature needs it. Never prefix with `NEXT_PUBLIC_`. |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | browser + server | optional | no | Cloudflare Turnstile site key: robot check on the website quote form. Set together with `TURNSTILE_SECRET_KEY`, or leave both empty (the form then relies on the honeypot, timing check and database throttle) |
 | `TURNSTILE_SECRET_KEY` | **server only** | optional | **yes** | Cloudflare Turnstile secret |
 | `RESEND_API_KEY` | **server only** | optional | **yes** | Resend API key for email. While empty, no email is sent and the thank-you page does not promise one |
@@ -83,7 +83,7 @@ No secrets are needed in CI: it uses the local Supabase stack's development keys
 
 1. **Supabase**: create a project for staging (choose the region closest to customers).
    In *Authentication → URL configuration* set the site URL to the staging URL and add `https://<staging-domain>/**` as a redirect URL.
-   Turn on *Confirm email* and leaked-password protection; minimum password length 8.
+   Turn on *Confirm email* and leaked-password protection; minimum password length 10 with *letters and digits* required (matches the app's own rule).
 2. Link and push the schema, then load the development seed (staging only):
    ```bash
    npx supabase link --project-ref <staging-project-ref>
@@ -93,7 +93,7 @@ No secrets are needed in CI: it uses the local Supabase stack's development keys
    ```
 3. **Vercel**: import the GitHub repository (framework preset Next.js; build command `npm run build`; Node.js 22).
    Add the three `NEXT_PUBLIC_*` variables for the staging environment (from Supabase *Project settings → API keys*).
-   `SUPABASE_SECRET_KEY` is added from Milestone 2, marked *Sensitive*.
+   No secret key is needed on Vercel so far: every page and action acts as the signed-in person, checked by RLS.
 4. Deploy, then verify: `https://<staging-domain>/api/health` returns `{"status":"ok","database":"ok"}`,
    and run the E2E suite against it: `E2E_BASE_URL=https://<staging-domain> npm run test:e2e`.
 
@@ -117,6 +117,20 @@ To **upgrade** a project set up this way, build a script with only the newer mig
 scripts/build-bootstrap-sql.sh --since 20261208000500 > dist/upgrade.sql
 ```
 
+### Creating the first admin (one-time, per environment)
+
+Staff are people who have signed up on the website and been given a role. The very first admin has to be
+given that role in the database, because there is no admin yet to do it in the dashboard:
+
+1. Sign up on the website with the owner's email and confirm it from the email link.
+2. In Supabase *SQL Editor*, run (with that email):
+   ```sql
+   insert into public.staff_members (user_id, role)
+   select id, 'admin' from auth.users where email = 'owner@example.com';
+   ```
+3. Sign in again: you land on the staff dashboard (`/admin`). Add every other staff member from *Staff*
+   after they have signed up themselves.
+
 ## Deployment procedure
 
 1. Merge to `main` only after CI is green.
@@ -126,7 +140,7 @@ scripts/build-bootstrap-sql.sh --since 20261208000500 > dist/upgrade.sql
 
 ## Supabase project settings checklist
 
-- Auth: email confirmation on; site URL and redirect URLs set per environment; leaked-password protection on; minimum password length 8 (matches `supabase/config.jsonc`).
+- Auth: email confirmation on; site URL and redirect URLs set per environment; leaked-password protection on; minimum password length 10 with letters and digits (matches `supabase/config.jsonc` and the sign-up form).
 - API: only the `public` schema exposed (GraphQL not used).
 - Storage: bucket size limits and MIME types once confirmed (open question Q8); resumable uploads enabled.
 - Database: point-in-time recovery on production; daily backups verified by a restore drill before launch.

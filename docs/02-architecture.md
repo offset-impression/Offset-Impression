@@ -54,7 +54,7 @@ Status columns that drive the workflow (`orders.status`, gate fields, quotation 
 Quotation line prices are entered by an admin. Acceptance copies them into the order. Line totals are generated columns and quotation totals are recalculated by the database, so totals cannot disagree with lines. Reorders never copy prices.
 
 **AD-6 — No secret (service-role) key in request paths.**
-All user requests use the user's own JWT, so RLS always applies. The secret key (`SUPABASE_SECRET_KEY`) is used only by trusted server-only code (staff invitation, seeding scripts) in `src/lib/supabase/admin.ts`, which cannot be imported by client code (`server-only`).
+All user requests use the user's own JWT, so RLS always applies. The secret key (`SUPABASE_SECRET_KEY`) is not used by the running app (staff are added by email after they sign up, through RLS-checked writes). If a future feature needs it, it lives only in `src/lib/supabase/admin.ts`, which cannot be imported by client code (`server-only`).
 
 **AD-7 — Direct-to-storage uploads, then registration.**
 Artwork files can be large. The browser uploads straight to Supabase Storage (resumable/TUS for large files) into a path the storage policies allow (`{account_id}/{artwork_id}/{uuid}-{filename}`). A server action then registers the version; the database checks that the object really exists and takes size and MIME type from the stored object rather than trusting the client. No update/delete storage policies exist for private buckets, so files are never replaced.

@@ -68,6 +68,13 @@ export function MobileMenu() {
             >
               Request a quote
             </Link>
+            <Link
+              href="/account"
+              onClick={() => setOpen(false)}
+              className={buttonClass("secondary", "lg", "mt-3 w-full")}
+            >
+              Sign in to your account
+            </Link>
           </div>,
           document.body,
         )}

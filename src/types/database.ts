@@ -993,6 +993,7 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string;
+          email: string | null;
           full_name: string;
           id: string;
           phone: string | null;
@@ -1001,6 +1002,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          email?: string | null;
           full_name?: string;
           id: string;
           phone?: string | null;
@@ -1008,6 +1010,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          email?: string | null;
           full_name?: string;
           id?: string;
           phone?: string | null;
@@ -1614,6 +1617,7 @@ export type Database = {
       is_account_member: { Args: { p_account_id: string }; Returns: boolean };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean };
+      my_context: { Args: Record<PropertyKey, never>; Returns: Json };
       next_document_number: { Args: { p_prefix: string }; Returns: string };
       revoke_payment_authorization: {
         Args: { p_order_id: string; p_reason: string };
