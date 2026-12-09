@@ -167,7 +167,9 @@ A JSON array of fields. The same definition drives the form renderer and the ser
 | `options` | select, multiselect | allowed values |
 | `unit_options` | dimensions | allowed units |
 
-The definition is validated when an admin saves a product (Milestone 3), and copied to `enquiries.form_snapshot` on submission.
+The definition is validated when an admin saves a product: first by the app (`src/features/catalogue/form-definition.ts`), then by the database (`products_enquiry_form_valid` check using `public._valid_enquiry_form`, migration 8). It is copied to `enquiries.form_snapshot` on submission. Extra properties used by the builder: `depth` (dimensions: also ask for depth). Allowed units: mm, cm, in, ft, m. At most 30 questions and 50 options per question.
+
+Product pictures (`products.image_paths`): at most 8, each stored as `{product_id}/{file}` in the public `catalogue` bucket (JPEG, PNG or WebP, 5 MB each).
 
 ## 6. Conventions for future migrations
 

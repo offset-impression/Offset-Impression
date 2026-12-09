@@ -61,8 +61,16 @@ Built ahead of M3 so the business has a public presence while the portal is buil
 Original plan — Build: A1–A4, C1 (skeleton), C2, C3, D1 (skeleton), D16 (basic), D18; route guards; staff invite (server-only admin client); dev user seeding script.
 Exit tests: E2E — sign up → verify → onboarding (individual and business) → add address; staff sign-in reaches `/admin`, customer is redirected away from `/admin`; unit tests for account/address schemas.
 
-### M3 — Catalogue & enquiry form builder
-Build: P1–P4, D14, D15; form-definition Zod schema (validates admin input); form renderer; Zod builder (validates customer input); catalogue images via `catalogue` bucket.
+### M3 — Catalogue & enquiry form builder ✅ (2026-12-11)
+- ✅ *Catalogue* (admins): add and edit services and products, web addresses, order, show/hide. New items start hidden; a product in a hidden service stays hidden.
+- ✅ Product pictures: uploaded from the admin's browser straight to the public `catalogue` bucket (JPEG/PNG/WebP, 5 MB, 8 per product), first picture is the main one, remove or change the main picture.
+- ✅ Enquiry question builder with live preview: 8 answer types (short/long answer, number with limits, choose one, choose several, size with units and optional depth, date, yes/no); reorder, required, help text. Saved keys never change, so older enquiries still match.
+- ✅ One definition drives the admin check, the customer form and the server-side check of answers (`src/features/catalogue/form-definition.ts`); the database checks forms again (`_valid_enquiry_form`, migration 8).
+- ✅ Website pages refresh in the background after a change (`revalidateTag(…, "max")`): the first visit right after a change may still show the previous version. `updateTag` was tried and made service/product pages fail with a server error, because an instantly expired cache counts as request data when Next.js rebuilds those pages.
+- ✅ Tests: 15 database checks (§18, 174 total), 10 unit tests for forms and answers, 6 end-to-end tests (create → picture → questions → show → visible on website → hide → 404; duplicate web address; production staff blocked).
+- Submit buttons stay disabled until the page has loaded, so a quick tap on a slow phone cannot send a half-ready form.
+
+Original plan — Build: P1–P4, D14, D15; form-definition Zod schema (validates admin input); form renderer; Zod builder (validates customer input); catalogue images via `catalogue` bucket.
 Exit tests: unit tests for the definition validator and builder (each field type, required/min/max/options); E2E — admin creates & activates a product, visitor sees it on mobile; inactive product returns 404.
 **Requires business input**: real category descriptions and product content.
 

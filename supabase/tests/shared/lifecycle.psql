@@ -143,7 +143,7 @@ end $$;
 :as_anon
 do $$ begin
   perform tests.ok((select count(*) from public.service_categories) = 6, '§2 anonymous visitors see the 6 categories');
-  perform tests.ok((select count(*) from public.products) = 6, '§2 anonymous visitors see active products');
+  perform tests.ok((select count(*) from public.products where slug like 'sample-%') = 6, '§2 anonymous visitors see active products');
   perform tests.throws($q$ select count(*) from public.orders $q$, 'permission denied', '§2 anonymous cannot query orders');
   perform tests.throws($q$ select count(*) from public.customer_accounts $q$, 'permission denied', '§2 anonymous cannot query accounts');
 end $$;
@@ -151,7 +151,7 @@ end $$;
 update public.products set is_active = false where slug = 'sample-panaflex-printing';
 :as_anon
 do $$ begin
-  perform tests.ok((select count(*) from public.products) = 5, '§2 inactive products are hidden from the public');
+  perform tests.ok((select count(*) from public.products where slug like 'sample-%') = 5, '§2 inactive products are hidden from the public');
 end $$;
 :as_system
 update public.products set is_active = true where slug = 'sample-panaflex-printing';
@@ -847,4 +847,63 @@ insert into auth.users (id, email, raw_user_meta_data) values (gen_random_uuid()
 do $$ begin
   perform tests.ok((select phone from public.profiles where email = 'new@example.test') = '0300 1234567',
     '§17 phone from sign-up is kept');
+end $$;
+
+-- ===========================================================================
+-- §18 Catalogue management (migration 8)
+-- ===========================================================================
+:as_admin
+do $$
+declare c uuid; p public.products;
+begin
+  insert into public.service_categories (slug, name, sort_order, is_active)
+  values ('test-category', 'Test category', 99, false) returning id into c;
+  perform tests.put('cat18', c);
+  insert into public.products (category_id, slug, name, enquiry_form)
+  values (c, 'test-product', 'Test product',
+          '[{"key":"qty","label":"Quantity","type":"number","required":true,"min":1,"max":10},
+            {"key":"stock","label":"Stock","type":"select","options":["Art card","Kraft"]},
+            {"key":"size","label":"Size","type":"dimensions","unit_options":["mm"],"depth":true},
+            {"key":"ok","label":"Final artwork","type":"boolean"}]')
+  returning * into p;
+  perform tests.put('prod18', p.id);
+  perform tests.ok(not p.is_active, '§18 new products start hidden');
+  perform tests.throws(format($q$ update public.products set enquiry_form = '[{"key":"a","label":"A","type":"text"},{"key":"a","label":"B","type":"text"}]' where id = %L $q$, p.id),
+    'products_enquiry_form_valid', '§18 duplicate question keys are refused');
+  perform tests.throws(format($q$ update public.products set enquiry_form = '[{"key":"a","label":"A","type":"select","options":[]}]' where id = %L $q$, p.id),
+    'products_enquiry_form_valid', '§18 a choice question needs options');
+  perform tests.throws(format($q$ update public.products set enquiry_form = '[{"key":"a","label":"A","type":"colour"}]' where id = %L $q$, p.id),
+    'products_enquiry_form_valid', '§18 unknown question types are refused');
+  perform tests.throws(format($q$ update public.products set enquiry_form = '[{"key":"a","label":"A","type":"number","min":5,"max":1}]' where id = %L $q$, p.id),
+    'products_enquiry_form_valid', '§18 number range must make sense');
+  perform tests.throws(format($q$ update public.products set enquiry_form = '[{"key":"a","label":"A","type":"dimensions","unit_options":["km"]}]' where id = %L $q$, p.id),
+    'products_enquiry_form_valid', '§18 only known size units');
+  perform tests.throws(format($q$ update public.products set image_paths = array['someone-else/x.jpg'] where id = %L $q$, p.id),
+    'own folder', '§18 product images must be in the product''s own folder');
+  update public.products set image_paths = array[p.id::text || '/front.jpg', p.id::text || '/back.webp'] where id = p.id;
+  perform tests.ok(cardinality((select image_paths from public.products where id = p.id)) = 2,
+    '§18 admins can set product images');
+  update public.products set is_active = true where id = p.id;
+end $$;
+:as_anon
+do $$ begin
+  perform tests.ok(not exists (select 1 from public.products where slug = 'test-product'),
+    '§18 an active product in a hidden category stays hidden');
+  perform tests.ok(not exists (select 1 from public.service_categories where slug = 'test-category'),
+    '§18 hidden categories stay hidden');
+end $$;
+:as_prod
+do $$ begin
+  perform tests.ok(exists (select 1 from public.products where slug = 'test-product'), '§18 staff see hidden products');
+  perform tests.ok(tests.affected(format($q$ update public.products set name = 'X' where id = %L $q$, tests.id('prod18'))) = 0,
+    '§18 production staff cannot edit products');
+  perform tests.throws($q$ insert into public.service_categories (slug, name) values ('x', 'X') $q$,
+    'row-level security', '§18 production staff cannot add categories');
+end $$;
+:as_system
+do $$ begin
+  perform tests.ok((select file_size_limit = 5242880 and allowed_mime_types = array['image/jpeg','image/png','image/webp']
+                    from storage.buckets where id = 'catalogue'), '§18 catalogue bucket takes images up to 5 MB');
+  perform tests.ok((select bool_and(public._valid_enquiry_form(enquiry_form)) from public.products),
+    '§18 every existing product form is valid');
 end $$;
