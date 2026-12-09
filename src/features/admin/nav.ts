@@ -9,6 +9,7 @@ const ITEMS: Item[] = [
   { href: "/admin/quotes", label: "Quotations", adminOnly: true },
   { href: "/admin/orders", label: "Orders" },
   { href: "/admin/production", label: "Production" },
+  { href: "/admin/dispatch", label: "Dispatch" },
   { href: "/admin/payments", label: "Payments", adminOnly: true },
   { href: "/admin/quote-requests", label: "Website requests" },
   { href: "/admin/customers", label: "Customers" },

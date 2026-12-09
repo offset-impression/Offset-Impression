@@ -8,15 +8,15 @@ pass in CI and on the staging deployment. Nothing is reported complete before th
 | 0 | Specification, schema design, implementation plan | **Done** — docs + migrations; 123 database checks passing on PostgreSQL 16 (150 with the website) |
 | 1 | Project foundation | **Built and verified locally; staging database live** — CI green on GitHub; waiting on Vercel staging |
 | W | Public website (pages P1–P4, W1–W3; visitor quote requests) | **Built and verified locally** — 150 database checks, unit and end-to-end tests pass; needs migration 6 on staging |
-| 2 | Authentication, accounts, admin shell | Next |
-| 3 | Catalogue & enquiry form builder | |
-| 4 | Enquiries & artwork upload | |
-| 5 | Quotations | |
-| 6 | Orders, proofs & approvals | |
-| 7 | Payments & payment authorization | |
-| 8 | Production job cards & quality checks | |
-| 9 | Dispatch, delivery tracking & reorder | |
-| 10 | PWA, notifications, hardening, production launch | |
+| 2 | Authentication, accounts, admin shell | **Done** — merged, CI green |
+| 3 | Catalogue & enquiry form builder | **Done** — merged, CI green |
+| 4 | Enquiries & artwork upload | **Done** — merged, CI green |
+| 5 | Quotations | **Done** — merged, CI green |
+| 6 | Orders, proofs & approvals | **Done** — merged, CI green |
+| 7 | Payments & payment authorization | **Done** — merged, CI green |
+| 8 | Production job cards & quality checks | **Built and verified locally** — needs migration 11 on staging |
+| 9 | Dispatch, delivery tracking & reorder | **Built and verified locally** |
+| 10 | PWA, notifications, hardening, production launch | Next |
 
 ---
 
@@ -122,13 +122,26 @@ Original plan — Build: O4, D8; payment-proof upload; verify/reject/refund; aut
 Exit tests: E2E — customer reports payment → admin verifies → authorizes (deposit) → staff can start production; production staff cannot see D8 actions.
 **Requires business input**: payment methods offered, deposit policy, bank details shown to customers.
 
-### M8 — Production job cards & quality checks
-Build: D9–D12, D17; QC photos; rework loop.
+### M8 — Production job cards & quality checks ✅ (2026-12-15)
+- ✅ Production board (`/admin/production`): orders that still need job cards, then jobs grouped as planned, in progress, on hold, and completed-waiting-for-QC, with late due dates marked.
+- ✅ Job cards per order item from the order page: our team or a partner, assignee, planned start and due dates, instructions. A job can be planned early but only *starts* once the order is in production (artwork approved and payment confirmed); the approved proof is pinned to the job when it starts.
+- ✅ Printable A4 job card (no prices).
+- ✅ Quality checks on completed jobs: pass / needs rework / fail, checklist (one per line, kept for the next check), quantities inspected and rejected, notes (required unless it passed), up to 10 private photos. A failed or rework check blocks "ready to dispatch" until a later check passes; rework reopens the job.
+- ✅ Partners page (admin only). Work-queue cards now link to production and dispatch.
+- ✅ Database (migration 11): QC photo and delivery-proof size/type limits; a QC photo must be in its job's folder and exist in storage.
+- ✅ Tests: 5 database checks (§22, 210 total); 2 end-to-end runs (desktop and mobile) covering the whole exit test below plus "production staff cannot open partners".
+
+Original plan — Build: D9–D12, D17; QC photos; rework loop.
 Exit tests: E2E — create jobs per item, start (artwork pinned), complete, QC fail → rework → pass → ready for dispatch; print view renders on A4; job cannot start before the gate.
 **Requires business input**: QC checklist items per category.
 
-### M9 — Dispatch, delivery tracking & reorder
-Build: D13, O5, O6; dashboard "needs your action" completed (C1, D1).
+### M9 — Dispatch, delivery tracking & reorder ✅ (2026-12-15)
+- ✅ Dispatch page (`/admin/dispatch`): orders ready to dispatch, and open shipments.
+- ✅ Shipments on the order page: method (courier, our vehicle, customer pickup, other), courier or driver, tracking number and https tracking link, a note the customer sees. Steps: being packed → dispatched → on the way → delivered (with who received it and a signed slip or photo), or failed / returned. The first dispatched shipment moves the order to *Dispatched*; when every shipment is delivered the order moves to *Delivered* automatically.
+- ✅ Customers see each shipment, the tracking link and the delivery proof on their order page, and an **Order again** button once it is delivered. A reorder creates a new enquiry with the same items (and a note such as a new quantity); the quotation created from it copies every item.
+- ✅ Tests: unit tests for the new rules (69 in total) and a full-lifecycle end-to-end run on desktop and on a phone viewport: enquiry → quotation → order → payment → job card → QC → dispatch → delivery → reorder → new quotation.
+
+Original plan — Build: D13, O5, O6; dashboard "needs your action" completed (C1, D1).
 Exit tests: full-lifecycle E2E from enquiry to completed order to reorder on a mobile viewport.
 
 ### M10 — PWA, notifications, hardening, launch

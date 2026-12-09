@@ -97,7 +97,7 @@ async function Queues() {
     {
       label: "Ready to dispatch",
       count: ready,
-      href: "/admin/orders?status=ready_for_dispatch",
+      href: "/admin/dispatch",
       hint: "Passed QC",
     },
   ];

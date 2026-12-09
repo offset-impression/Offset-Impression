@@ -5,6 +5,8 @@ import { Suspense } from "react";
 
 import { Card, Loading, PageTitle } from "@/components/app/shell";
 import { Notice } from "@/components/ui/notice";
+import { ReorderForm } from "@/features/dispatch/components/forms";
+import { CustomerShipments, SHIPMENT_COLUMNS } from "@/features/dispatch/components/shipments";
 import { CustomerPayments } from "@/features/payments/components/panels";
 import { ArtworkPanel } from "@/features/orders/components/artwork-panel";
 import { Gates, OrderStatusBadge, Timeline, Tracker } from "@/features/orders/components/view";
@@ -31,7 +33,7 @@ async function Detail({ params }: { params: PageProps<"/account/orders/[id]">["p
   const supabase = await createClient();
   const { data: o } = await supabase
     .from("orders")
-    .select(ORDER_COLUMNS)
+    .select(`${ORDER_COLUMNS}, shipments(${SHIPMENT_COLUMNS})`)
     .eq("id", id)
     .eq("account_id", viewer.account.id)
     .maybeSingle();
@@ -86,6 +88,25 @@ async function Detail({ params }: { params: PageProps<"/account/orders/[id]">["p
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
+          {(status === "delivered" || status === "completed") && (
+            <Card>
+              <h2 className="mb-1 font-semibold">Need this again?</h2>
+              <p className="mb-4 text-sm text-graphite">
+                Send us a reorder request with the same items and we will send a new quotation.
+              </p>
+              <ReorderForm orderId={o.id} />
+            </Card>
+          )}
+          {o.shipments.length > 0 && (
+            <Card>
+              <h2 className="mb-4 font-semibold">Delivery</h2>
+              <CustomerShipments
+                shipments={[...o.shipments].sort((a, b) =>
+                  a.created_at.localeCompare(b.created_at),
+                )}
+              />
+            </Card>
+          )}
           <Card>
             <h2 className="mb-1 font-semibold">Artwork and proofs</h2>
             <p className="mb-5 text-sm text-graphite">

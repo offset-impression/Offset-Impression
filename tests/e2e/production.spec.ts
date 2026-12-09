@@ -1,9 +1,10 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 import {
   acceptQuote,
   customer,
   inDays,
+  moveOrder,
   PDF,
   quoteEnquiry,
   sendProductEnquiry,
@@ -14,13 +15,6 @@ const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==",
   "base64",
 );
-
-async function moveOrder(page: Page, orderId: string, to: string) {
-  await page.goto(`/admin/orders/${orderId}`);
-  await expect(page.getByRole("heading", { name: /^ORD-/ })).toBeVisible();
-  await page.getByLabel("Next step").selectOption(to);
-  await page.getByRole("button", { name: "Update status" }).click();
-}
 
 test.describe("production and quality checks", () => {
   test("job card → gate → start (artwork pinned) → QC fail → rework → pass → ready for dispatch", async ({
@@ -135,7 +129,7 @@ test.describe("production and quality checks", () => {
     // The order cannot be ready for dispatch with a failed check.
     await moveOrder(floor, orderId, "quality_check");
     await expect(floor.getByText("Quality check", { exact: true }).first()).toBeVisible();
-    await moveOrder(floor, orderId, "ready_for_dispatch");
+    await moveOrder(floor, orderId, "ready_for_dispatch", true);
     await expect(floor.getByText(/passed quality check before dispatch/i)).toBeVisible();
 
     // Rework: order back into production, job reopened and completed again, then a pass.
@@ -163,8 +157,8 @@ test.describe("production and quality checks", () => {
     await floorCtx.close();
 
     await admin.goto("/admin/partners");
-    await admin.getByLabel("Name").fill(`E2E Foil Works ${Date.now()}`);
-    await admin.getByLabel("Phone").fill("+92 300 0000000");
+    await admin.locator("#pt-new-name").fill(`E2E Foil Works ${Date.now()}`);
+    await admin.locator("#pt-new-phone").fill("+92 300 0000000");
     await admin.getByRole("button", { name: "Add partner" }).click();
     await expect(admin.getByText("Partner added.")).toBeVisible();
     await adminCtx.close();
