@@ -1,0 +1,235 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Container, Eyebrow } from "@/components/ui/container";
+import { LinkButton } from "@/components/ui/button";
+import { PhotoPlaceholder } from "@/components/ui/photo-placeholder";
+import { ProductCard } from "@/components/site/product-card";
+import { Accent, Section } from "@/components/site/section";
+import { QuoteCta } from "@/components/site/cta";
+import { WhatsAppButton } from "@/components/site/whatsapp";
+import { Missing } from "@/components/site/missing";
+import { getCatalogue } from "@/features/catalogue/queries";
+import { getCompanyProfile, whatsappLink } from "@/lib/site/company";
+import { CONFIRMED } from "@/lib/site/facts";
+
+export const metadata: Metadata = {
+  title: { absolute: "Offset Impression | Printing & Packaging Company in Karachi" },
+  description:
+    "Packaging, commercial print, panaflex, medical and pharmaceutical cartons, garment labels and sticker labels from Offset Impression, Karachi. Request a quotation.",
+  alternates: { canonical: "/" },
+};
+
+const STEPS = [
+  {
+    title: "Tell us what you need",
+    text: "Product, size, quantity and artwork, or just an idea. The quote form takes two minutes.",
+  },
+  {
+    title: "Receive a clear quotation",
+    text: "We review the details and send a written quotation. Prices are only ever confirmed in writing.",
+  },
+  {
+    title: "Approve and confirm",
+    text: "Accept the quotation, approve the artwork proof and confirm your order.",
+  },
+  {
+    title: "Production and delivery",
+    text: "Follow progress from your account until your order is ready for delivery.",
+  },
+];
+
+export default async function HomePage() {
+  const [catalogue, company] = await Promise.all([getCatalogue(), getCompanyProfile()]);
+  const featured = catalogue.products.filter((p) => !p.isSample).slice(0, 4);
+  const wa = whatsappLink(
+    company.whatsapp,
+    "Hello Offset Impression, I would like to ask about a printing/packaging order.",
+  );
+
+  return (
+    <>
+      {/* Hero */}
+      <section className="border-b border-rule paper-grain">
+        <Container className="grid gap-12 pt-14 pb-16 md:pt-20 lg:grid-cols-12 lg:gap-10 lg:pt-24 lg:pb-24">
+          <div className="flex min-w-0 flex-col justify-center lg:col-span-7">
+            <Eyebrow>Printing &amp; packaging · {CONFIRMED.city}</Eyebrow>
+            <h1 className="mt-6 animate-rise text-display font-semibold">
+              Printing <br className="hidden sm:block" />
+              &amp; packaging <Accent>from Karachi.</Accent>
+            </h1>
+            <p className="mt-7 max-w-xl text-lg leading-relaxed text-graphite md:text-xl">
+              Offset Impression has worked in printing and packaging for {CONFIRMED.experience}.
+              Packaging, cartons, labels and print, quoted to your exact requirements and managed by
+              one team.
+            </p>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <LinkButton href="/quote" size="lg">
+                Request a quote
+              </LinkButton>
+              <WhatsAppButton href={wa} size="lg" />
+            </div>
+          </div>
+          <div className="min-w-0 lg:col-span-5">
+            <PhotoPlaceholder
+              label="Hero — product close-up (boxes, cartons or labels)"
+              ratio="4/3"
+              className="lg:aspect-[4/5]"
+            />
+          </div>
+        </Container>
+        <Container>
+          <dl className="grid grid-cols-1 border-t border-rule sm:grid-cols-3">
+            {[
+              [
+                "Experience",
+                `${CONFIRMED.experience.replace(/^\w/, (c) => c.toUpperCase())} in the trade`,
+              ],
+              ["Based in", `${CONFIRMED.city}, ${CONFIRMED.countryName}`],
+              ["Pricing", "Quoted to your specification"],
+            ].map(([k, v]) => (
+              <div
+                key={k}
+                className="border-rule py-6 sm:border-l sm:px-6 sm:first:border-l-0 sm:first:pl-0"
+              >
+                <dt className="font-mono text-[0.7rem] tracking-[0.14em] text-graphite uppercase">
+                  {k}
+                </dt>
+                <dd className="mt-1.5 font-display text-lg font-semibold">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </Container>
+      </section>
+
+      {/* What we make */}
+      <Section
+        eyebrow="What we do"
+        title={
+          <>
+            Six services, <Accent>one team.</Accent>
+          </>
+        }
+        intro="From packaging and cartons to labels, stickers, print and panaflex. You deal with us from enquiry to delivery."
+      >
+        <div className="grid gap-px overflow-hidden rounded-sm border border-rule bg-rule sm:grid-cols-2 lg:grid-cols-3">
+          {catalogue.categories.map((cat, i) => {
+            const items = catalogue.products.filter((p) => p.categorySlug === cat.slug);
+            return (
+              <Link
+                key={cat.slug}
+                href={`/services/${cat.slug}`}
+                className="group flex flex-col bg-paper p-7 transition-colors hover:bg-card md:p-9"
+              >
+                <span className="font-mono text-xs text-graphite">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <h3 className="mt-10 text-title font-semibold group-hover:text-copper">
+                  {cat.name}
+                </h3>
+                {cat.description && <p className="mt-3 text-graphite">{cat.description}</p>}
+                <ul className="mt-6 flex-1 space-y-1.5 text-sm text-ink-2">
+                  {items.slice(0, 4).map((p) => (
+                    <li key={p.slug}>— {p.name}</li>
+                  ))}
+                </ul>
+                <span className="mt-8 text-sm font-medium text-copper">View {cat.name} →</span>
+              </Link>
+            );
+          })}
+        </div>
+      </Section>
+
+      {/* Featured products */}
+      {featured.length > 0 && (
+        <Section eyebrow="Featured" title="Popular products" className="bg-paper-2/60">
+          <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+            {featured.map((p, i) => (
+              <ProductCard key={p.slug} product={p} priority={i < 2} />
+            ))}
+          </div>
+          <div className="mt-12">
+            <LinkButton href="/services" variant="secondary">
+              See all services
+            </LinkButton>
+          </div>
+        </Section>
+      )}
+
+      {/* Company introduction */}
+      <Section>
+        <div className="grid gap-12 md:grid-cols-12">
+          <div className="md:col-span-6">
+            <Eyebrow>About us</Eyebrow>
+            <p className="mt-5 text-headline font-semibold">
+              {CONFIRMED.experience.replace(/^\w/, (c) => c.toUpperCase())} of printing{" "}
+              <Accent>&amp; packaging.</Accent>
+            </p>
+          </div>
+          <div className="space-y-5 text-lg leading-relaxed text-graphite md:col-span-5 md:col-start-8">
+            <p>
+              Offset Impression is an established printing and packaging business in{" "}
+              {CONFIRMED.city}, working with brands and manufacturers that need their products to
+              look right.
+            </p>
+            <p>
+              <Missing what="short company story from the owner (founding year, people, what makes you different)" />
+            </p>
+            <Link
+              href="/about"
+              className="inline-block font-medium text-copper underline-offset-4 hover:underline"
+            >
+              More about us →
+            </Link>
+          </div>
+        </div>
+      </Section>
+
+      {/* Process */}
+      <Section eyebrow="How it works" title="From enquiry to delivery" dark>
+        <ol className="grid gap-px overflow-hidden rounded-sm bg-paper/15 sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map((s, i) => (
+            <li key={s.title} className="bg-ink p-7 md:p-8">
+              <span className="font-mono text-sm text-copper">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h3 className="mt-8 text-lg font-semibold">{s.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-paper/60">{s.text}</p>
+            </li>
+          ))}
+        </ol>
+        <Link
+          href="/process"
+          className="mt-10 inline-block font-medium text-copper underline-offset-4 hover:underline"
+        >
+          How we work, in detail →
+        </Link>
+      </Section>
+
+      {/* Selected work */}
+      <Section
+        eyebrow="Selected work"
+        title="Recent projects"
+        intro={
+          <>
+            Real examples of our work will appear here.{" "}
+            <Missing what="portfolio photos (with client permission where a brand is visible)" />
+          </>
+        }
+      >
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
+          <PhotoPlaceholder
+            label="Portfolio — packaging"
+            ratio="1/1"
+            className="md:row-span-2 md:aspect-auto md:h-full"
+          />
+          <PhotoPlaceholder label="Portfolio — garment labels" ratio="1/1" />
+          <PhotoPlaceholder label="Portfolio — pharma cartons" ratio="1/1" tone="dark" />
+          <PhotoPlaceholder label="Portfolio — stickers & labels" ratio="1/1" />
+          <PhotoPlaceholder label="Portfolio — print or panaflex" ratio="1/1" />
+        </div>
+      </Section>
+
+      <QuoteCta />
+    </>
+  );
+}

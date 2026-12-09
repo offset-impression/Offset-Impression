@@ -10,8 +10,11 @@ admin uses a sidebar on desktop and a drawer on mobile. "M#" = milestone that de
 | P1 | Home | `/` | What OFFSET IMPRESSION does, six service categories, "Request a quote" and "Custom request" calls to action | 3 |
 | P2 | Services | `/services` | All categories | 3 |
 | P3 | Category | `/services/[category]` | Category intro + product cards | 3 |
-| P4 | Product detail | `/products/[slug]` | Images, description, "Request a quote" (sign-in if needed, then E2) | 3 |
+| P4 | Product detail | `/products/[slug]` | Images, description, "Request a quote" (website quote form now; signed-in product enquiry E2 from M4) | 3 |
 | P5 | Custom request entry | `/custom-quote` | Explains custom requests; leads to E3 | 4 |
+| W1 | Website quote request | `/quote`, `/quote/thank-you` | 3-step form for visitors without an account → `quote_requests` (QR-YYYY-#####), optional artwork upload | built |
+| W2 | Company pages | `/about`, `/capabilities`, `/industries`, `/process`, `/bulk-orders`, `/contact` | Static content; every unconfirmed fact shows "To be added" | built |
+| W3 | Legal drafts | `/privacy`, `/terms` | Marked "Draft for review" until approved (Q17) | built |
 | P6 | Offline | `/offline` | Shown by service worker when offline | 10 |
 
 ## B. Authentication & onboarding

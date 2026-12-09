@@ -14,7 +14,7 @@ offset-impression/
 │   ├── migrations/                  schema — source of truth
 │   ├── seed.sql                     development seed (never production)
 │   └── tests/
-│       ├── shared/lifecycle.psql    the 123 lifecycle & security checks (shared body)
+│       ├── shared/lifecycle.psql    the 150 lifecycle & security checks (shared body)
 │       ├── database/lifecycle.test.sql   pgTAP wrapper → `npm run db:test`
 │       └── local-pg/*.psql          plain-PostgreSQL wrapper + Supabase stand-in → `npm run db:test:pg`
 ├── scripts/
@@ -28,10 +28,13 @@ offset-impression/
 │   ├── app/
 │   │   ├── layout.tsx               root layout: skip link, header, footer, metadata
 │   │   ├── globals.css              Tailwind + design tokens
-│   │   ├── page.tsx                 home (placeholder until M3)
+│   │   ├── (public)/                public website: home, services/[category],
+│   │   │                            products/[slug], quote (+ thank-you), about, capabilities,
+│   │   │                            industries, process, bulk-orders, contact, privacy, terms
+│   │   ├── sitemap.ts, robots.ts, not-found.tsx, error.tsx
 │   │   ├── api/health/route.ts      health check: app + database reachability
 │   │   ├── manifest.ts, sw.ts, offline/                                               (M10)
-│   │   ├── (public)/services/…, products/[slug]/…, custom-quote/                      (M3–M4)
+│   │   ├── (public)/custom-quote/                                                     (M4)
 │   │   ├── (auth)/sign-in, sign-up, forgot-password, auth/callback                    (M2)
 │   │   ├── onboarding/                                                                 (M2)
 │   │   ├── account/…                customer area                                     (M2–M9)
@@ -39,9 +42,11 @@ offset-impression/
 │   ├── features/                    accounts, catalogue, enquiries, artwork, quotations,
 │   │                                orders, payments, production, quality, delivery   (M2+)
 │   │                                each: queries.ts, actions.ts, schemas.ts, components/
+│   ├── features/catalogue/          public catalogue queries (cached, anonymous client)
+│   ├── features/quote-requests/     visitor quote form, schema, server action
 │   ├── components/
-│   │   ├── layout/                  site-header, site-footer
-│   │   └── ui/                      accessible primitives                             (M2+)
+│   │   ├── site/                    website header, footer, sections, cards, WhatsApp
+│   │   └── ui/                      accessible primitives (button, field, badge, notice)
 │   ├── lib/
 │   │   ├── env/
 │   │   │   ├── schema.ts            Zod schemas for env vars (unit-tested; used by next.config.ts)
@@ -54,6 +59,7 @@ offset-impression/
 │   │   │   ├── proxy.ts             session refresh used by src/proxy.ts
 │   │   │   └── admin.ts             secret-key client — bypasses RLS; staff invites/scripts only
 │   │   ├── money.ts                 decimal-string money formatting (no floats)
+│   │   ├── site/                    confirmed facts, contact details, email, Turnstile, WhatsApp links
 │   │   ├── auth/guards.ts           requireUser, requireAccount, requireStaff, requireAdmin (M2)
 │   │   ├── errors.ts, action.ts     DB error mapping; typed server-action wrapper      (M2)
 │   └── types/database.ts            generated: `npm run db:types`

@@ -1310,6 +1310,101 @@ export type Database = {
           },
         ];
       };
+      quote_requests: {
+        Row: {
+          category_id: string | null;
+          city: string | null;
+          company_name: string | null;
+          contact_name: string;
+          converted_enquiry_id: string | null;
+          country_code: string;
+          created_at: string;
+          delivery_city: string | null;
+          email: string | null;
+          id: string;
+          notes: string | null;
+          phone: string;
+          product_id: string | null;
+          quantity: number;
+          request_number: string;
+          request_type: string;
+          required_by: string | null;
+          specifications: NonNullable<Json>;
+          status: Database["public"]["Enums"]["quote_request_status"];
+          submitted_by: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category_id?: string | null;
+          city?: string | null;
+          company_name?: string | null;
+          contact_name: string;
+          converted_enquiry_id?: string | null;
+          country_code?: string;
+          created_at?: string;
+          delivery_city?: string | null;
+          email?: string | null;
+          id?: string;
+          notes?: string | null;
+          phone: string;
+          product_id?: string | null;
+          quantity: number;
+          request_number: string;
+          request_type: string;
+          required_by?: string | null;
+          specifications?: NonNullable<Json>;
+          status?: Database["public"]["Enums"]["quote_request_status"];
+          submitted_by?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          category_id?: string | null;
+          city?: string | null;
+          company_name?: string | null;
+          contact_name?: string;
+          converted_enquiry_id?: string | null;
+          country_code?: string;
+          created_at?: string;
+          delivery_city?: string | null;
+          email?: string | null;
+          id?: string;
+          notes?: string | null;
+          phone?: string;
+          product_id?: string | null;
+          quantity?: number;
+          request_number?: string;
+          request_type?: string;
+          required_by?: string | null;
+          specifications?: NonNullable<Json>;
+          status?: Database["public"]["Enums"]["quote_request_status"];
+          submitted_by?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "quote_requests_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "service_categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quote_requests_converted_enquiry_id_fkey";
+            columns: ["converted_enquiry_id"];
+            isOneToOne: false;
+            referencedRelation: "enquiries";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "quote_requests_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       service_categories: {
         Row: {
           created_at: string;
@@ -1407,6 +1502,37 @@ export type Database = {
           },
         ];
       };
+      site_settings: {
+        Row: {
+          address: string | null;
+          business_hours: string | null;
+          email: string | null;
+          id: boolean;
+          phone: string | null;
+          updated_at: string;
+          whatsapp: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          address?: string | null;
+          business_hours?: string | null;
+          email?: string | null;
+          id?: boolean;
+          phone?: string | null;
+          updated_at?: string;
+          whatsapp?: string | null;
+        };
+        Update: {
+          address?: string | null;
+          business_hours?: string | null;
+          email?: string | null;
+          id?: boolean;
+          phone?: string | null;
+          updated_at?: string;
+          whatsapp?: string | null;
+        };
+        Relationships: [];
+      };
       staff_members: {
         Row: {
           created_at: string;
@@ -1438,6 +1564,7 @@ export type Database = {
     };
     Functions: {
       _is_trusted_context: { Args: Record<PropertyKey, never>; Returns: boolean };
+      _quote_request_accepts_file: { Args: { p_name: string }; Returns: boolean };
       _refresh_artwork_gate: { Args: { p_order_id: string }; Returns: undefined };
       _try_uuid: { Args: { p: string }; Returns: string };
       accept_quotation: {
@@ -1492,6 +1619,27 @@ export type Database = {
         Args: { p_order_id: string; p_reason: string };
         Returns: undefined;
       };
+      submit_quote_request: {
+        Args: {
+          p_city?: string;
+          p_company_name?: string;
+          p_contact_name: string;
+          p_country_code?: string;
+          p_delivery_city?: string;
+          p_email?: string;
+          p_notes?: string;
+          p_phone: string;
+          p_product_slug?: string;
+          p_quantity: number;
+          p_request_type: string;
+          p_required_by?: string;
+          p_specifications?: Json;
+        };
+        Returns: {
+          id: string;
+          request_number: string;
+        }[];
+      };
       transition_order_status: {
         Args: {
           p_note?: string;
@@ -1541,6 +1689,7 @@ export type Database = {
       qc_result: "pass" | "fail" | "rework";
       quotation_status:
         "draft" | "issued" | "accepted" | "declined" | "expired" | "superseded" | "withdrawn";
+      quote_request_status: "new" | "contacted" | "converted" | "closed" | "spam";
       shipment_status:
         "preparing" | "dispatched" | "in_transit" | "delivered" | "failed" | "returned";
       staff_role: "admin" | "production";
@@ -1703,6 +1852,7 @@ export const Constants = {
         "superseded",
         "withdrawn",
       ],
+      quote_request_status: ["new", "contacted", "converted", "closed", "spam"],
       shipment_status: ["preparing", "dispatched", "in_transit", "delivered", "failed", "returned"],
       staff_role: ["admin", "production"],
     },

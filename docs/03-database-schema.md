@@ -2,7 +2,7 @@
 
 The schema is implemented as Supabase migrations in [`supabase/migrations/`](../supabase/migrations) and is verified by
 [`supabase/tests/shared/lifecycle.psql`](../supabase/tests/shared/lifecycle.psql)
-(123 checks covering the whole order lifecycle; run on the local Supabase stack with `npm run db:test`,
+(150 checks covering the whole order lifecycle and the website; run on the local Supabase stack with `npm run db:test`,
 or on plain PostgreSQL with `npm run db:test:pg`).
 The SQL is the source of truth; this page explains it.
 
@@ -13,6 +13,7 @@ The SQL is the source of truth; this page explains it.
 | `…0300_fulfilment.sql` | payments & authorization, production jobs, QC, shipments, order status machine |
 | `…0400_audit_notifications.sql` | audit log, notifications, privilege tightening |
 | `…0500_storage.sql` | storage buckets and path-scoped policies |
+| `…20261209000100_website.sql` | public website: contact details, visitor quote requests, their file bucket |
 
 ## 1. Entity relationship overview
 
@@ -102,6 +103,12 @@ Legend for **Who can read**: 🌐 public · 👤 account members · 🛠 all sta
 | `notifications` | In-app notifications (from Milestone 10) | self | system; self may set `read_at` only |
 | `document_counters` | Per-prefix, per-year number sequence | — | system |
 
+### Website
+| Table | Purpose | Who can read | Who can write |
+|---|---|---|---|
+| `site_settings` | One row of public contact details (phone, WhatsApp, email, address, hours); all empty until the business enters them | 🌐 | 🔑 (audited) |
+| `quote_requests` | Quote requests from website visitors **without an account**. `QR-YYYY-#####`. Answers stored under their question labels. Staff follow up and may link a proper enquiry (`converted_enquiry_id`) | 🛠 | visitors only via `submit_quote_request()`; 🛠 may change `status` and `converted_enquiry_id` only (audited) |
+
 ## 3. Workflow functions (RPC)
 
 | Function | Caller | Effect |
@@ -115,6 +122,7 @@ Legend for **Who can read**: 🌐 public · 👤 account members · 🛠 all sta
 | `transition_order_status(order_id, to, note?)` | staff; cancel = admin; note required for hold/cancel | validated by status machine + gates |
 | `cancel_enquiry(enquiry_id)` | account member | while submitted / under review |
 | `create_reorder_enquiry(order_id, notes?)` | account member | from delivered/completed order; no prices |
+| `submit_quote_request(type, quantity, name, phone, …)` | anyone (anon or signed in) | validates type (active category or `other`), answers (plain text), date; throttles 5/hour per phone and 30/minute overall; returns id + number only |
 
 Database-enforced rules (summary): production gate; QC-before-dispatch gate; shipment-backed dispatch/delivery;
 quotation lock after issue; order and line price immutability; append-only versions/approvals/QC/timeline/audit;
@@ -130,6 +138,7 @@ derived from the order.
 | `payment-proofs` | no | `{account_id}/{order_id}/{uuid}-{name}` | 👤 🛠 | 👤 own orders, 🔑 |
 | `delivery-proofs` | no | `{account_id}/{shipment_id}/{uuid}-{name}` | 👤 🛠 | 🛠 |
 | `qc-photos` | no | `{production_job_id}/{uuid}-{name}` | 🛠 | 🛠 |
+| `quote-request-files` | no | `{quote_request_id}/{uuid}-{name}` | 🛠 | anyone, into a request created in the last 30 minutes, max 3 files, artwork extensions only, 25 MB (placeholder, Q8) |
 
 No update/delete policies on private buckets. Size limits and accepted MIME types are set once the business confirms them.
 

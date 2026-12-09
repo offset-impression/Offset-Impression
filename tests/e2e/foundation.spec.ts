@@ -3,11 +3,11 @@ import { expect, test } from "@playwright/test";
 test.describe("Milestone 1 foundation", () => {
   test("home page renders the six service lines", async ({ page }) => {
     await page.goto("/");
-    await expect(page).toHaveTitle("OFFSET IMPRESSION");
+    await expect(page).toHaveTitle(/Offset Impression/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    const services = page.getByRole("region", { name: "Our services" }).getByRole("listitem");
+    const services = page.locator("section", { hasText: "Six services" }).getByRole("link");
     await expect(services).toHaveCount(6);
-    await expect(services.first()).toHaveText("Packaging Studio");
+    await expect(services.first()).toContainText("Packaging Studio");
   });
 
   test("home page has no horizontal scrolling", async ({ page }) => {

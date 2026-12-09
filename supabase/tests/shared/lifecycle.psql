@@ -702,3 +702,109 @@ do $$ begin
 end $$;
 
 :as_system
+
+-- ===========================================================================
+-- §16 Website: contact details and visitor quote requests
+-- ===========================================================================
+:as_anon
+do $$
+declare r record;
+begin
+  perform tests.ok((select count(*) from public.site_settings) = 1, '§16 visitors can read the public contact details');
+  perform tests.throws($q$ update public.site_settings set phone = '0300 0000000' $q$, 'permission denied',
+    '§16 visitors cannot change contact details');
+
+  select * into r from public.submit_quote_request('garment-labels', 5000, 'Visitor One', '0300 1234567',
+    '{"Label type": "Woven"}', 'sample-garment-labels', null, 'Lahore', 'Please call after 5', 'Acme Apparel',
+    'Buyer@Example.com', 'Karachi', 'pk');
+  perform tests.ok(r.request_number ~ '^QR-\d{4}-\d{5}$', '§16 a visitor can send a quote request and gets a number');
+  perform tests.put('qr1', r.id);
+
+  perform tests.throws($q$ select count(*) from public.quote_requests $q$, 'permission denied',
+    '§16 visitors cannot read quote requests back');
+  perform tests.throws($q$ insert into public.quote_requests (request_number, request_type, quantity, contact_name, phone)
+    values ('QR-X', 'other', 1, 'Direct', '0300 1111111') $q$, 'permission denied',
+    '§16 visitors cannot insert quote requests directly');
+  perform tests.throws($q$ select public.submit_quote_request('made-up-type', 1, 'Visitor', '0300 1111111') $q$,
+    'unknown request type', '§16 request type must be a real category or "other"');
+  perform tests.throws($q$ select public.submit_quote_request('other', 1, 'Visitor', '0300 1111111', '{"x": {"nested": 1}}') $q$,
+    'invalid specifications', '§16 specifications must be plain text answers');
+  perform tests.throws($q$ select public.submit_quote_request('other', 1, 'Visitor', '0300 1111111', '{}', null, date '2000-01-01') $q$,
+    'in the past', '§16 required-by date cannot be in the past');
+  perform tests.throws($q$ select public.submit_quote_request('other', 0, 'Visitor', '0300 1111111') $q$,
+    'check constraint', '§16 quantity must be positive');
+  perform tests.throws($q$ select public.submit_quote_request('other', 1, 'Visitor', 'call me') $q$,
+    'check constraint', '§16 phone must look like a phone number');
+
+  -- Files: up to 3 per new request, accepted types only, only into that request's folder.
+  insert into storage.objects (bucket_id, name) values ('quote-request-files', tests.id('qr1') || '/a-1-artwork.pdf');
+  insert into storage.objects (bucket_id, name) values ('quote-request-files', tests.id('qr1') || '/a-2-logo.ai');
+  insert into storage.objects (bucket_id, name) values ('quote-request-files', tests.id('qr1') || '/a-3-photo.jpg');
+  perform tests.ok(true, '§16 a visitor can attach artwork to their new request');
+  perform tests.throws(format($q$ insert into storage.objects (bucket_id, name) values ('quote-request-files', %L) $q$,
+    tests.id('qr1') || '/a-4-more.pdf'), 'row-level security', '§16 at most 3 files per request');
+  perform tests.throws(format($q$ insert into storage.objects (bucket_id, name) values ('quote-request-files', %L) $q$,
+    gen_random_uuid() || '/x.pdf'), 'row-level security', '§16 cannot upload to a request that does not exist');
+  perform tests.throws($q$ insert into storage.objects (bucket_id, name) values ('quote-request-files', 'loose.pdf') $q$,
+    'row-level security', '§16 files must sit in a request folder');
+  perform tests.ok(not exists (select 1 from storage.objects where bucket_id = 'quote-request-files'),
+    '§16 visitors cannot list uploaded files');
+end $$;
+:as_system
+do $$
+declare v_id uuid;
+begin
+  select id into v_id from public.submit_quote_request('other', 1, 'Second', '0300 7654321', '{}');
+  perform tests.put('qr2', v_id);
+  update public.quote_requests set created_at = now() - interval '31 minutes' where id = v_id;
+end $$;
+:as_anon
+do $$ begin
+  perform tests.throws(format($q$ insert into storage.objects (bucket_id, name) values ('quote-request-files', %L) $q$,
+    tests.id('qr2') || '/late.pdf'), 'row-level security', '§16 files only within 30 minutes of submitting');
+  perform tests.throws(format($q$ insert into storage.objects (bucket_id, name) values ('quote-request-files', %L) $q$,
+    tests.id('qr1') || '/b-script.exe'), 'row-level security', '§16 only accepted artwork file types');
+end $$;
+:as_c1
+do $$ begin
+  perform tests.ok((select count(*) from public.quote_requests) = 0, '§16 customers cannot see quote requests');
+  perform tests.ok(not exists (select 1 from storage.objects where bucket_id = 'quote-request-files'),
+    '§16 customers cannot see quote request files');
+end $$;
+:as_prod
+do $$
+declare q public.quote_requests;
+begin
+  select * into q from public.quote_requests where id = tests.id('qr1');
+  perform tests.ok(q.contact_name = 'Visitor One' and q.email = 'buyer@example.com' and q.country_code = 'PK'
+    and q.category_id is not null and q.product_id is not null and q.specifications ->> 'Label type' = 'Woven',
+    '§16 staff see the full request, cleaned up and linked to category and product');
+  perform tests.ok((select count(*) from storage.objects where bucket_id = 'quote-request-files') = 3,
+    '§16 staff can see the attached files');
+  update public.quote_requests set status = 'contacted' where id = tests.id('qr1');
+  perform tests.ok((select status from public.quote_requests where id = tests.id('qr1')) = 'contacted',
+    '§16 staff can record follow-up');
+  perform tests.throws(format($q$ update public.quote_requests set quantity = 1 where id = %L $q$, tests.id('qr1')),
+    'permission denied', '§16 staff cannot change what the visitor sent');
+  perform tests.ok(tests.affected($q$ update public.site_settings set phone = '0300 0000000' $q$) = 0,
+    '§16 production staff cannot change contact details');
+end $$;
+:as_admin
+do $$ begin
+  update public.site_settings set whatsapp = '0300 1234567';
+  perform tests.ok((select whatsapp from public.site_settings) = '0300 1234567', '§16 admins can update contact details');
+  perform tests.ok(exists (select 1 from public.audit_log where table_name = 'site_settings'),
+    '§16 contact detail changes are audited');
+end $$;
+:as_anon
+do $$
+declare i int;
+begin
+  for i in 1..5 loop
+    perform public.submit_quote_request('other', 1, 'Flood', '0311 5555555', '{}');
+  end loop;
+  perform tests.throws($q$ select public.submit_quote_request('other', 1, 'Flood', '0311 5555555', '{}') $q$,
+    'too many requests', '§16 repeated requests from one phone number are throttled');
+end $$;
+
+:as_system

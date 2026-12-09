@@ -3,7 +3,7 @@
 A mobile-first printing, packaging and production platform. Customers discover products, request quotations,
 upload artwork, approve proofs, pay, and track production and delivery through one managed service.
 
-**Status:** Milestone 1 (project foundation) built and verified locally. Next: Milestone 2 (authentication & accounts).
+**Status:** Milestone 1 (project foundation) and the public website built and verified locally. Next: Milestone 2 (authentication & accounts).
 See [docs/06-milestones.md](docs/06-milestones.md).
 
 ## Quick start
@@ -45,7 +45,7 @@ All commands, CI and deployment: [docs/07-environment-and-deployment.md](docs/07
 ## Database
 
 Migrations: [`supabase/migrations/`](supabase/migrations). Development seed: [`supabase/seed.sql`](supabase/seed.sql).
-Lifecycle & security tests (123 checks): `npm run db:test` (local Supabase, pgTAP) or `npm run db:test:pg` (plain PostgreSQL).
+Lifecycle & security tests (150 checks): `npm run db:test` (local Supabase, pgTAP) or `npm run db:test:pg` (plain PostgreSQL).
 
 ## Stack
 
