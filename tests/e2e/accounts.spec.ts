@@ -53,6 +53,13 @@ test.describe("signed-in areas", () => {
     expect(res?.status()).not.toBe(500);
   });
 
+  test("an email link that lands on the home page still finishes", async ({ page }) => {
+    // Supabase falls back to the home page when the redirect URL is not allowed.
+    await page.goto("/?code=not-a-real-code");
+    await expect(page).toHaveURL(/\/sign-in\?confirmed=1/);
+    await expect(page.getByText("Email confirmed. Please sign in.")).toBeVisible();
+  });
+
   test("a wrong password shows a clear message", async ({ page }) => {
     const email = uniqueEmail("wrong");
     await createUser(email);
