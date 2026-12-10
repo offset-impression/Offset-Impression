@@ -158,3 +158,93 @@
     animation: page-in 0.35s var(--ease-out-soft) both;
   }
 }
+
+/* Ink bar across the top of the website: fills in cyan, magenta, yellow and black as
+   you scroll down the page. */
+@keyframes ink-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@utility scroll-ink {
+  display: none;
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 60;
+      height: 3px;
+      transform-origin: left;
+      pointer-events: none;
+      background: linear-gradient(
+        to right,
+        #00a3e0 0 25%,
+        #e6007e 25% 50%,
+        #ffd400 50% 75%,
+        #1a1a1a 75% 100%
+      );
+      animation: ink-fill linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+/* A strip of words that slides sideways forever (paused on hover; still when motion
+   is reduced). */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@utility marquee {
+  display: flex;
+  width: max-content;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: marquee 40s linear infinite;
+    &:hover {
+      animation-play-state: paused;
+    }
+  }
+}
+
+/* Printer's halftone dots that wash over a card when you point at it. */
+@utility halftone {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(
+      circle at center,
+      rgb(180 83 42 / 0.22) 0 1.6px,
+      transparent 2px
+    );
+    background-size: 9px 9px;
+    mask-image: radial-gradient(circle at 100% 100%, black, transparent 70%);
+    opacity: 0;
+    transform: scale(1.08);
+    transition:
+      opacity 0.5s var(--ease-out-soft),
+      transform 0.8s var(--ease-out-soft);
+  }
+  @media (hover: hover) {
+    &:hover::before {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
+
+/* Like reveal, but items in a row come in one after another (set --i on each). */
+@utility reveal-step {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 8%) entry calc(40% + var(--i, 0) * 8%);
+    }
+  }
+}

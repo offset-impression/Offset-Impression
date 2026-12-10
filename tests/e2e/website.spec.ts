@@ -57,6 +57,21 @@ test.describe("public website", () => {
       .toBeGreaterThan(3);
   });
 
+  test("the carton story steps follow the scroll", async ({ page }) => {
+    await page.goto("/");
+    const section = page.locator("section[aria-labelledby=sheet-to-box]");
+    await expect(
+      page.getByRole("heading", { name: "From printed sheet to finished box." }),
+    ).toBeVisible();
+    const steps = section.getByTestId("carton-step");
+    await expect(steps).toHaveCount(3);
+    await section.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      window.scrollTo(0, r.top + window.scrollY + (r.height - window.innerHeight) * 0.95);
+    });
+    await expect(steps.nth(2)).toHaveAttribute("aria-current", "step");
+  });
+
   test("capabilities shows real workshop photos", async ({ page }) => {
     await page.goto("/capabilities");
     await expect(page.getByRole("img", { name: /offset press, in our workshop/ })).toBeVisible();

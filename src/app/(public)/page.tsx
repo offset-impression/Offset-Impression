@@ -5,9 +5,11 @@ import { LinkButton } from "@/components/ui/button";
 import { PhotoPlaceholder } from "@/components/ui/photo-placeholder";
 import { PressHero } from "@/components/site/press/press-hero";
 import { MachineReel } from "@/components/site/machine-reel";
+import { DieCutStory } from "@/components/site/press/diecut-story";
 import { ProductCard } from "@/components/site/product-card";
 import { Accent, Section } from "@/components/site/section";
 import { QuoteCta } from "@/components/site/cta";
+import { Marquee } from "@/components/site/marquee";
 import { WhatsAppButton } from "@/components/site/whatsapp";
 import { Missing } from "@/components/site/missing";
 import { getCatalogue } from "@/features/catalogue/queries";
@@ -99,6 +101,8 @@ export default async function HomePage() {
         </Container>
       </section>
 
+      <Marquee items={catalogue.categories.map((c) => c.name)} />
+
       {/* What we make */}
       <Section
         eyebrow="What we do"
@@ -116,7 +120,7 @@ export default async function HomePage() {
               <Link
                 key={cat.slug}
                 href={`/services/${cat.slug}`}
-                className="group flex flex-col bg-paper p-7 transition-colors hover:bg-card md:p-9"
+                className="group halftone flex flex-col bg-paper p-7 transition-colors hover:bg-card md:p-9"
               >
                 <span className="font-mono text-xs text-graphite">
                   {String(i + 1).padStart(2, "0")}
@@ -136,6 +140,8 @@ export default async function HomePage() {
           })}
         </div>
       </Section>
+
+      <DieCutStory />
 
       <MachineReel machines={MACHINES} />
 
@@ -188,7 +194,11 @@ export default async function HomePage() {
       <Section eyebrow="How it works" title="From enquiry to delivery" dark>
         <ol className="grid gap-px overflow-hidden rounded-sm bg-paper/15 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s, i) => (
-            <li key={s.title} className="bg-ink p-7 md:p-8">
+            <li
+              key={s.title}
+              className="reveal-step bg-ink p-7 md:p-8"
+              style={{ "--i": i } as React.CSSProperties}
+            >
               <span className="font-mono text-sm text-copper">
                 {String(i + 1).padStart(2, "0")}
               </span>
