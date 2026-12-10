@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import { Accent, PageHero, Section } from "@/components/site/section";
 import { QuoteCta } from "@/components/site/cta";
@@ -33,8 +34,22 @@ export default function CapabilitiesPage() {
       >
         <div className="grid gap-4 sm:grid-cols-3">
           <PhotoPlaceholder label="Production area (real photo only)" ratio="4/3" />
-          <PhotoPlaceholder label="Printing (real photo only)" ratio="4/3" />
-          <PhotoPlaceholder label="Finishing (real photo only)" ratio="4/3" />
+          {[
+            ["offset-press", "Printing: our single-colour offset press"],
+            ["die-cutter", "Finishing: die-cutting and creasing"],
+          ].map(([file, label]) => (
+            <figure key={file}>
+              <Image
+                src={`/machines/${file}.jpg`}
+                alt={`${label}, in our workshop`}
+                width={450}
+                height={800}
+                sizes="(min-width: 640px) 33vw, 100vw"
+                className="aspect-[4/3] w-full rounded-sm object-cover"
+              />
+              <figcaption className="mt-2 text-sm text-graphite">{label}</figcaption>
+            </figure>
+          ))}
         </div>
       </Section>
 

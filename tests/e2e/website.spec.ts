@@ -40,6 +40,31 @@ test.describe("public website", () => {
     });
   }
 
+  test("workshop footage plays as you scroll", async ({ page }) => {
+    await page.goto("/");
+    const machines = page.getByTestId("machine");
+    await expect(machines).toHaveCount(2);
+    await expect(page.getByRole("heading", { name: "Offset printing" })).toBeVisible();
+    const video = machines.first().locator("video");
+    await expect(video).toHaveAttribute("src", "/machines/offset-press.mp4");
+    // Scroll to the middle of the first machine: its clip should have moved forward.
+    await machines.first().evaluate((el) => {
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo(0, top + (el.getBoundingClientRect().height - window.innerHeight) / 2);
+    });
+    await expect
+      .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
+      .toBeGreaterThan(3);
+  });
+
+  test("capabilities shows real workshop photos", async ({ page }) => {
+    await page.goto("/capabilities");
+    await expect(page.getByRole("img", { name: /offset press, in our workshop/ })).toBeVisible();
+    await expect(
+      page.getByRole("img", { name: /die-cutting and creasing, in our workshop/ }),
+    ).toBeVisible();
+  });
+
   test("sample products are labelled as samples", async ({ page }) => {
     await page.goto("/products/sample-garment-labels");
     await expect(page.getByText("Sample product for testing")).toBeVisible();
