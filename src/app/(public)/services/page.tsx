@@ -20,6 +20,7 @@ export default async function ServicesPage() {
   return (
     <>
       <PageHero
+        art="carton"
         eyebrow="Services"
         title={
           <>

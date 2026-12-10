@@ -248,3 +248,249 @@
     }
   }
 }
+
+/* ---------- Page art: small looping print motion graphics in page headers ---------- */
+/* Every loop stops when the phone or computer is set to reduce motion. */
+
+@keyframes art-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes art-spin-back {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes art-carton {
+  from {
+    transform: rotateX(-14deg) rotateY(0deg);
+  }
+  to {
+    transform: rotateX(-14deg) rotateY(360deg);
+  }
+}
+@keyframes art-feed {
+  0% {
+    transform: translateX(-190px);
+  }
+  100% {
+    transform: translateX(190px);
+  }
+}
+@keyframes art-draw {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  45%,
+  85% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes art-crease {
+  0%,
+  45% {
+    opacity: 0;
+  }
+  55%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes art-drop {
+  0% {
+    transform: translateY(-140px);
+    opacity: 0;
+  }
+  10% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  85% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+@keyframes art-fan {
+  0%,
+  15% {
+    transform: rotate(0deg);
+  }
+  45%,
+  70% {
+    transform: rotate(var(--fan, 0deg));
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+@keyframes art-register {
+  0%,
+  20% {
+    transform: translate(var(--dx, 0), var(--dy, 0));
+  }
+  45%,
+  80% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(var(--dx, 0), var(--dy, 0));
+  }
+}
+@keyframes art-drift {
+  to {
+    transform: translateY(-60px) rotate(-4deg);
+  }
+}
+
+@utility art {
+  & .a-spin,
+  & .a-spin-back,
+  & .a-orbit {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  & .a-orbit {
+    transform-box: view-box;
+    transform-origin: 200px 160px;
+  }
+  & .a-fan,
+  & .a-register,
+  & .a-drop {
+    transform-box: fill-box;
+  }
+  & .a-fan {
+    transform-origin: 50% 100%;
+  }
+  & .a-draw {
+    stroke-dasharray: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .a-spin {
+      animation: art-spin var(--t, 6s) linear infinite;
+    }
+    & .a-spin-back {
+      animation: art-spin-back var(--t, 6s) linear infinite;
+    }
+    & .a-orbit {
+      animation: art-spin var(--t, 14s) linear infinite;
+    }
+    & .a-carton {
+      animation: art-carton 12s linear infinite;
+    }
+    & .a-feed {
+      animation: art-feed 3.2s linear infinite;
+    }
+    & .a-draw {
+      animation: art-draw 6s var(--ease-out-soft) infinite;
+    }
+    & .a-crease {
+      animation: art-crease 6s linear infinite;
+    }
+    & .a-drop {
+      animation: art-drop 4.8s var(--ease-out-soft) infinite;
+      animation-delay: calc(var(--i, 0) * 0.45s);
+    }
+    & .a-fan {
+      animation: art-fan 5s var(--ease-out-soft) infinite;
+    }
+    & .a-register {
+      animation: art-register 5s var(--ease-out-soft) infinite;
+    }
+    /* The whole drawing drifts up a little as the page scrolls. */
+    @supports (animation-timeline: scroll()) {
+      animation: art-drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 600px;
+    }
+  }
+}
+
+/* A copper ink line that draws itself down a list as you scroll through it. */
+@keyframes ink-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+@utility ink-line {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -1.25rem;
+    width: 2px;
+    background: var(--color-copper);
+    transform-origin: top;
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+    @supports (animation-timeline: view()) {
+      &::before {
+        display: block;
+        animation: ink-down linear both;
+        animation-timeline: view();
+        animation-range: entry 30% exit 70%;
+      }
+    }
+  }
+}
+
+/* Photos ease from slightly zoomed in to normal as they scroll into view. */
+@keyframes settle {
+  from {
+    transform: scale(1.12);
+  }
+}
+@utility zoom-settle {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+  }
+}
+
+/* Cards in a grid appear one after another when a page opens. */
+@keyframes stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@utility stagger {
+  @media (prefers-reduced-motion: no-preference) {
+    & > * {
+      animation: stagger-in 0.45s var(--ease-out-soft) both;
+    }
+    & > *:nth-child(2) {
+      animation-delay: 60ms;
+    }
+    & > *:nth-child(3) {
+      animation-delay: 120ms;
+    }
+    & > *:nth-child(4) {
+      animation-delay: 180ms;
+    }
+    & > *:nth-child(5) {
+      animation-delay: 240ms;
+    }
+    & > *:nth-child(n + 6) {
+      animation-delay: 300ms;
+    }
+  }
+}

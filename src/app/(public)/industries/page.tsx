@@ -44,6 +44,7 @@ export default function IndustriesPage() {
   return (
     <>
       <PageHero
+        art="fan"
         eyebrow="Industries"
         title={
           <>

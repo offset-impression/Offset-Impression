@@ -39,6 +39,7 @@ export default async function CategoryPage({ params }: PageProps<"/services/[cat
   return (
     <>
       <PageHero
+        art="carton"
         eyebrow="Services"
         title={cat.name}
         intro={cat.description ?? <Missing what={`a short introduction to ${cat.name}`} />}

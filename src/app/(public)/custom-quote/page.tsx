@@ -27,6 +27,7 @@ export default function CustomQuotePage() {
   return (
     <>
       <PageHero
+        art="dieline"
         eyebrow="Custom requests"
         title={
           <>

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Container, Eyebrow } from "@/components/ui/container";
 import { cn } from "@/lib/utils";
+import { PageArt, type ArtKind } from "@/components/site/page-art";
 
 /** Standard page section: eyebrow + heading on the left, content on the right/below. */
 export function Section({
@@ -55,19 +56,42 @@ export function PageHero({
   title,
   intro,
   children,
+  art,
 }: {
   eyebrow: string;
   title: ReactNode;
   intro?: ReactNode;
   children?: ReactNode;
+  /** A small looping motion graphic beside the heading. */
+  art?: ArtKind;
 }) {
   return (
-    <div className="border-b border-rule paper-grain">
-      <Container className="pt-16 pb-14 md:pt-24 md:pb-20">
+    <div className="overflow-hidden border-b border-rule paper-grain">
+      <Container className="relative pt-16 pb-14 md:pt-24 md:pb-20">
+        {art && (
+          <PageArt
+            kind={art}
+            className="mx-auto mb-8 h-44 w-56 md:absolute md:top-1/2 md:right-8 md:mb-0 md:h-64 md:w-80 md:-translate-y-1/2 lg:right-12 lg:h-80 lg:w-[25rem]"
+          />
+        )}
         <Eyebrow>{eyebrow}</Eyebrow>
-        <h1 className="mt-5 max-w-4xl animate-rise text-display font-semibold">{title}</h1>
+        <h1
+          className={cn(
+            "mt-5 max-w-4xl animate-rise text-display font-semibold",
+            art && "md:max-w-[55%]",
+          )}
+        >
+          {title}
+        </h1>
         {intro && (
-          <div className="mt-6 max-w-2xl text-lg leading-relaxed text-graphite">{intro}</div>
+          <div
+            className={cn(
+              "mt-6 max-w-2xl text-lg leading-relaxed text-graphite",
+              art && "md:max-w-[50%]",
+            )}
+          >
+            {intro}
+          </div>
         )}
         {children && <div className="mt-8">{children}</div>}
       </Container>

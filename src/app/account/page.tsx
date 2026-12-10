@@ -33,7 +33,7 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/account">[
           Your password has been changed.
         </Notice>
       )}
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid stagger gap-5 md:grid-cols-2">
         <Card>
           <h2 className="font-semibold">Need something printed?</h2>
           <p className="mt-2 text-sm text-graphite">

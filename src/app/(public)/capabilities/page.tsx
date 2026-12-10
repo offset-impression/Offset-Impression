@@ -16,6 +16,7 @@ export default function CapabilitiesPage() {
   return (
     <>
       <PageHero
+        art="flywheel"
         eyebrow="Capabilities"
         title={
           <>
@@ -39,14 +40,16 @@ export default function CapabilitiesPage() {
             ["die-cutter", "Finishing: die-cutting and creasing"],
           ].map(([file, label]) => (
             <figure key={file}>
-              <Image
-                src={`/machines/${file}.jpg`}
-                alt={`${label}, in our workshop`}
-                width={450}
-                height={800}
-                sizes="(min-width: 640px) 33vw, 100vw"
-                className="aspect-[4/3] w-full rounded-sm object-cover"
-              />
+              <div className="overflow-hidden rounded-sm">
+                <Image
+                  src={`/machines/${file}.jpg`}
+                  alt={`${label}, in our workshop`}
+                  width={450}
+                  height={800}
+                  sizes="(min-width: 640px) 33vw, 100vw"
+                  className="aspect-[4/3] w-full zoom-settle object-cover"
+                />
+              </div>
               <figcaption className="mt-2 text-sm text-graphite">{label}</figcaption>
             </figure>
           ))}
