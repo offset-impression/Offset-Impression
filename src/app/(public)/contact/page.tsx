@@ -1,3 +1,4 @@
+import { CONFIRMED } from "@/lib/site/facts";
 import type { Metadata } from "next";
 import { Container, Eyebrow } from "@/components/ui/container";
 import { LinkButton } from "@/components/ui/button";
@@ -47,6 +48,18 @@ export default async function ContactPage() {
       ) : (
         <Missing what="email address" />
       ),
+    ],
+    [
+      "Instagram",
+      <a
+        key="ig"
+        href={CONFIRMED.instagram.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="hover:text-copper"
+      >
+        {CONFIRMED.instagram.handle}
+      </a>,
     ],
     [
       "Address",

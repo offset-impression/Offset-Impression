@@ -80,6 +80,15 @@ test.describe("public website", () => {
     await expect(steps.nth(2)).toHaveAttribute("aria-current", "step");
   });
 
+  test("the Instagram page is linked", async ({ page }) => {
+    await page.goto("/contact");
+    const link = page.getByRole("main").getByRole("link", { name: "@offset.impression" });
+    await expect(link).toHaveAttribute("href", "https://www.instagram.com/offset.impression/");
+    await expect(
+      page.getByRole("contentinfo").getByRole("link", { name: /Instagram @offset\.impression/ }),
+    ).toBeVisible();
+  });
+
   test("capabilities shows real workshop photos", async ({ page }) => {
     await page.goto("/capabilities");
     await expect(page.getByRole("img", { name: /offset press, in our workshop/ })).toBeVisible();

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Container, Eyebrow } from "@/components/ui/container";
 import { Missing } from "@/components/site/missing";
+import { CONFIRMED } from "@/lib/site/facts";
 
 export type Machine = {
   /** File name in public/machines, without extension (.mp4 and .jpg poster). */
@@ -37,7 +38,16 @@ export function MachineReel({ machines }: { machines: Machine[] }) {
           </div>
           <p className="self-end text-lg leading-relaxed text-paper/65 md:col-span-5">
             Real footage from our workshop in Karachi.{" "}
-            {reduced ? "Press play to watch." : "Scroll to run each machine."}
+            {reduced ? "Press play to watch." : "Scroll to run each machine."} More on{" "}
+            <a
+              href={CONFIRMED.instagram.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-copper underline-offset-4 hover:underline"
+            >
+              our Instagram
+            </a>
+            .
           </p>
         </div>
       </Container>
