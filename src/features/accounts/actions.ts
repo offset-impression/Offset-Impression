@@ -51,7 +51,19 @@ export async function signIn(_: ActionState, formData: FormData): Promise<Action
     };
   }
   const viewer = await getViewer();
-  const fallback = viewer?.staffRole ? "/admin" : "/account";
+  if (!viewer) {
+    // Signed in, but the database could not return the person's details (for example a
+    // database update that has not been applied). Say so instead of looping to sign-in.
+    console.error("Sign-in succeeded but my_context returned nothing");
+    await supabase.auth.signOut();
+    return {
+      ok: false,
+      message:
+        "Your password is correct, but we could not load your account. Please tell the website team (code: CONTEXT).",
+      values: { email: values.email },
+    };
+  }
+  const fallback = viewer.staffRole ? "/admin" : "/account";
   redirect(safeNext(formData.get("next"), fallback));
 }
 
