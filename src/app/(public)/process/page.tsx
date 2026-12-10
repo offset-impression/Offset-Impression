@@ -57,6 +57,7 @@ export default function ProcessPage() {
   return (
     <>
       <PageHero
+        art="rollers"
         eyebrow="How we work"
         title={
           <>
@@ -66,9 +67,9 @@ export default function ProcessPage() {
         intro="Seven clear steps. Registered customers can follow each one from their account."
       />
       <Section>
-        <ol className="divide-y divide-rule border-y border-rule">
+        <ol className="ink-line divide-y divide-rule border-y border-rule">
           {STEPS.map((s, i) => (
-            <li key={s.title} className="grid gap-3 py-8 md:grid-cols-12 md:py-10">
+            <li key={s.title} className="grid reveal gap-3 py-8 md:grid-cols-12 md:py-10">
               <span className="font-mono text-sm text-copper md:col-span-1">
                 {String(i + 1).padStart(2, "0")}
               </span>

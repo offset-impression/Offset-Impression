@@ -23,6 +23,7 @@ export default function BulkOrdersPage() {
   return (
     <>
       <PageHero
+        art="pile"
         eyebrow="Bulk orders"
         title={
           <>

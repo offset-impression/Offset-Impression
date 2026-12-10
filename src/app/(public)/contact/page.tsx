@@ -62,6 +62,7 @@ export default async function ContactPage() {
   return (
     <>
       <PageHero
+        art="register"
         eyebrow="Contact"
         title={
           <>

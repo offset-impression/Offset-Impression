@@ -35,6 +35,7 @@ export default async function AboutPage() {
   return (
     <>
       <PageHero
+        art="rosette"
         eyebrow="About us"
         title={
           <>
