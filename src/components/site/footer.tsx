@@ -79,6 +79,19 @@ export async function SiteFooter() {
                   )}
                 </dd>
               </div>
+              <div>
+                <dt className="sr-only">Instagram</dt>
+                <dd>
+                  <a
+                    href={CONFIRMED.instagram.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-copper"
+                  >
+                    Instagram {CONFIRMED.instagram.handle}
+                  </a>
+                </dd>
+              </div>
             </dl>
           </div>
           <FooterColumn

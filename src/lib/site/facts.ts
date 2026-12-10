@@ -11,4 +11,6 @@ export const CONFIRMED = {
   /** From the owner's brief: "approximately 30 years". */
   experience: "around 30 years",
   website: "https://offsetimpression.com",
+  /** Given by the owner on 10 Dec 2026. */
+  instagram: { handle: "@offset.impression", url: "https://www.instagram.com/offset.impression/" },
 } as const;
