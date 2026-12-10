@@ -4,23 +4,15 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { PressState } from "./press-scene";
+import { webglAvailable } from "./webgl";
 
 const PressScene = dynamic(() => import("./press-scene"), { ssr: false });
 
 const STEPS = ["Cyan", "Magenta", "Yellow", "Black"];
 
-function webglAvailable() {
-  try {
-    const c = document.createElement("canvas");
-    return Boolean(c.getContext("webgl2") || c.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
-
 /**
- * Homepage hero: a 3D offset press that builds itself when the page opens. Scrolling feeds
- * the sheet through the four colour units. The text stays readable on top; without WebGL
+ * Homepage hero: our single-colour offset press in 3D, building itself when the page opens.
+ * Scrolling runs the four passes of a full-colour job. The text stays readable on top; without WebGL
  * the hero is just the text.
  */
 export function PressHero({ children }: { children: ReactNode }) {
@@ -44,7 +36,7 @@ export function PressHero({ children }: { children: ReactNode }) {
       const total = Math.max(1, r.height - window.innerHeight);
       const p = Math.min(1, Math.max(0, -r.top / total));
       state.current.progress = p;
-      const s = p < 0.08 ? -1 : Math.min(3, Math.floor((p - 0.08) / 0.2));
+      const s = Math.min(3, Math.floor(p * 4 + 1e-6));
       setStep((prev) => (prev === s ? prev : s));
     };
     onScroll();
@@ -78,7 +70,7 @@ export function PressHero({ children }: { children: ReactNode }) {
                       : "border-rule bg-paper/70 text-graphite"
                   }`}
                 >
-                  {String(i + 1).padStart(2, "0")} {s}
+                  Pass {i + 1} · {s}
                 </span>
               ))}
             </div>
@@ -88,8 +80,8 @@ export function PressHero({ children }: { children: ReactNode }) {
       </div>
       {ready && (
         <p className="sr-only">
-          Illustration: an offset press printing a sheet in cyan, magenta, yellow and black as you
-          scroll.
+          Illustration based on our single-colour offset press. It prints one ink per pass, so as
+          you scroll a sheet goes through four times: cyan, magenta, yellow and black.
         </p>
       )}
     </section>

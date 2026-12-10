@@ -47,14 +47,37 @@ test.describe("public website", () => {
     await expect(page.getByRole("heading", { name: "Offset printing" })).toBeVisible();
     const video = machines.first().locator("video");
     await expect(video).toHaveAttribute("src", "/machines/offset-press.mp4");
-    // Scroll to the middle of the first machine: its clip should have moved forward.
-    await machines.first().evaluate((el) => {
-      const top = el.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo(0, top + (el.getBoundingClientRect().height - window.innerHeight) / 2);
-    });
+    // Scroll to the middle of the first machine: its clip should have moved forward. The
+    // page is heavy with 3D on slow test machines, so keep scrolling there until it loads.
+    const toMiddle = () =>
+      machines.first().evaluate((el) => {
+        const top = el.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo(0, top + (el.getBoundingClientRect().height - window.innerHeight) / 2);
+      });
     await expect
-      .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
+      .poll(
+        async () => {
+          await toMiddle();
+          return video.evaluate((v: HTMLVideoElement) => v.currentTime);
+        },
+        { timeout: 30_000 },
+      )
       .toBeGreaterThan(3);
+  });
+
+  test("the carton story steps follow the scroll", async ({ page }) => {
+    await page.goto("/");
+    const section = page.locator("section[aria-labelledby=sheet-to-box]");
+    await expect(
+      page.getByRole("heading", { name: "From printed sheet to finished box." }),
+    ).toBeVisible();
+    const steps = section.getByTestId("carton-step");
+    await expect(steps).toHaveCount(3);
+    await section.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      window.scrollTo(0, r.top + window.scrollY + (r.height - window.innerHeight) * 0.95);
+    });
+    await expect(steps.nth(2)).toHaveAttribute("aria-current", "step");
   });
 
   test("capabilities shows real workshop photos", async ({ page }) => {

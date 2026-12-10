@@ -33,6 +33,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
       >
         Skip to content
       </a>
+      <div aria-hidden className="scroll-ink" />
       <SiteHeader />
       <main id="main" className="flex-1">
         {children}
