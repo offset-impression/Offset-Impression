@@ -4,6 +4,7 @@ import { Container, Eyebrow } from "@/components/ui/container";
 import { LinkButton } from "@/components/ui/button";
 import { PhotoPlaceholder } from "@/components/ui/photo-placeholder";
 import { PressHero } from "@/components/site/press/press-hero";
+import { MachineReel } from "@/components/site/machine-reel";
 import { ProductCard } from "@/components/site/product-card";
 import { Accent, Section } from "@/components/site/section";
 import { QuoteCta } from "@/components/site/cta";
@@ -12,6 +13,7 @@ import { Missing } from "@/components/site/missing";
 import { getCatalogue } from "@/features/catalogue/queries";
 import { getCompanyProfile, whatsappLink } from "@/lib/site/company";
 import { CONFIRMED } from "@/lib/site/facts";
+import { MACHINES } from "@/lib/site/machines";
 
 export const metadata: Metadata = {
   title: { absolute: "Offset Impression | Printing & Packaging Company in Karachi" },
@@ -134,6 +136,8 @@ export default async function HomePage() {
           })}
         </div>
       </Section>
+
+      <MachineReel machines={MACHINES} />
 
       {/* Featured products */}
       {featured.length > 0 && (
