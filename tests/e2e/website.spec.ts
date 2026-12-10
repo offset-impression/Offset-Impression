@@ -50,7 +50,7 @@ test.describe("public website", () => {
     // Scroll to the middle of the first machine: its clip should have moved forward.
     await machines.first().evaluate((el) => {
       const top = el.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo(0, top + (el.offsetHeight - window.innerHeight) / 2);
+      window.scrollTo(0, top + (el.getBoundingClientRect().height - window.innerHeight) / 2);
     });
     await expect
       .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
