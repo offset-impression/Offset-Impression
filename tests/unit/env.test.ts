@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parsePublicEnv, parseServerEnv } from "@/lib/env/schema";
+import { parsePublicEnv, parseServerEnv, siteUrlFrom } from "@/lib/env/schema";
 
 const valid = {
   NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321/",
@@ -47,5 +47,24 @@ describe("parseServerEnv", () => {
     expect(() =>
       parseServerEnv({ SUPABASE_SECRET_KEY: "sb_publishable_abcdefghijklmnopqrstuvwxyz" }),
     ).toThrowError(/must be a secret key/);
+  });
+});
+
+describe("siteUrlFrom", () => {
+  it("uses NEXT_PUBLIC_SITE_URL when it is set", () => {
+    expect(
+      siteUrlFrom({
+        NEXT_PUBLIC_SITE_URL: "https://offsetimpression.com",
+        VERCEL_PROJECT_PRODUCTION_URL: "offset-impression.vercel.app",
+      }),
+    ).toBe("https://offsetimpression.com");
+  });
+  it("falls back to the Vercel production address", () => {
+    expect(siteUrlFrom({ VERCEL_PROJECT_PRODUCTION_URL: "offset-impression.vercel.app" })).toBe(
+      "https://offset-impression.vercel.app",
+    );
+  });
+  it("returns nothing when neither is set", () => {
+    expect(siteUrlFrom({})).toBeUndefined();
   });
 });

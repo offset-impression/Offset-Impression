@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
-import { parsePublicEnv } from "./src/lib/env/schema";
+import { parsePublicEnv, siteUrlFrom } from "./src/lib/env/schema";
+
+// On Vercel, fill in the site address from the project's production domain if it was not set.
+const siteUrl = siteUrlFrom(process.env);
+if (siteUrl) process.env.NEXT_PUBLIC_SITE_URL = siteUrl;
 
 // Fail fast (dev server and build) when required public environment variables are missing.
 const publicEnv = parsePublicEnv(process.env);
@@ -45,6 +49,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Make the (possibly filled-in) site address available to the browser and server code.
+  env: { NEXT_PUBLIC_SITE_URL: publicEnv.NEXT_PUBLIC_SITE_URL },
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,

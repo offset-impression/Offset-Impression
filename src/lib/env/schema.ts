@@ -42,6 +42,18 @@ export const serverEnvSchema = z.object({
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;
+
+/**
+ * The website's own address. Uses NEXT_PUBLIC_SITE_URL when set; on Vercel it falls back
+ * to the project's production address (VERCEL_PROJECT_PRODUCTION_URL), so a missing
+ * setting does not stop the site from building.
+ */
+export function siteUrlFrom(source: Record<string, string | undefined>): string | undefined {
+  const explicit = source.NEXT_PUBLIC_SITE_URL?.trim();
+  if (explicit) return explicit;
+  const vercel = source.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  return vercel ? `https://${vercel.replace(/^https?:\/\//, "")}` : undefined;
+}
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
 function formatIssues(error: z.ZodError): string {
