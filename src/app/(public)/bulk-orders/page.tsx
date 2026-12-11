@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Accent, PageHero, Section } from "@/components/site/section";
 import { QuoteCta } from "@/components/site/cta";
-import { Missing } from "@/components/site/missing";
 import { LinkButton } from "@/components/ui/button";
 
 export const metadata: Metadata = {
@@ -59,18 +58,12 @@ export default function BulkOrdersPage() {
               Bulk orders are confirmed with an advance payment, with the balance before or on
               delivery.
             </p>
-            <p className="mt-3 text-sm">
-              <Missing what="standard advance % and terms for bulk / repeat customers" />
-            </p>
           </div>
           <div className="rounded-sm border border-rule bg-card p-7">
             <h3 className="text-lg font-semibold">Outside Karachi</h3>
             <p className="mt-2 text-graphite">
               Ordering from another city? Tell us where, and we will include delivery in the
               quotation.
-            </p>
-            <p className="mt-3 text-sm">
-              <Missing what="cities you deliver to" />
             </p>
           </div>
         </div>

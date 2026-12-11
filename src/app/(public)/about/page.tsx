@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Eyebrow } from "@/components/ui/container";
-import { PhotoPlaceholder } from "@/components/ui/photo-placeholder";
+import Image from "next/image";
 import { Accent, PageHero, Section } from "@/components/site/section";
 import { QuoteCta } from "@/components/site/cta";
-import { Missing } from "@/components/site/missing";
 import { getCatalogue } from "@/features/catalogue/queries";
 import { CONFIRMED } from "@/lib/site/facts";
 
@@ -48,18 +47,32 @@ export default async function AboutPage() {
       <Section>
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <PhotoPlaceholder label="Owner / team or premises photo" ratio="4/3" />
+            <div className="relative aspect-[4/3] overflow-hidden rounded-sm bg-paper-2">
+              <Image
+                src="/machines/offset-press.jpg"
+                alt="Our offset press in the Offset Impression workshop, Karachi"
+                fill
+                sizes="(min-width: 1024px) 40vw, 100vw"
+                className="zoom-settle object-cover"
+              />
+            </div>
           </div>
           <div className="space-y-6 text-lg leading-relaxed text-ink-2 lg:col-span-6 lg:col-start-7">
             <Eyebrow>Our story</Eyebrow>
             <p>
-              <Missing what="founding year and how the business started" />
+              For {CONFIRMED.experience}, Offset Impression has printed packaging, labels and
+              commercial print for businesses in {CONFIRMED.city} and across {CONFIRMED.countryName}
+              .
             </p>
             <p>
-              <Missing what="the business today: people, location, what you are known for" />
+              Today we work from our own workshop in Nazimabad, with an offset press, die-cutting
+              and finishing under one roof. That lets us control colour, cut and quality ourselves,
+              instead of passing your job between suppliers.
             </p>
             <p>
-              <Missing what="what you want customers to know about working with you" />
+              Working with us is simple: tell us what you need, approve a written quotation and an
+              artwork proof, and follow your order online until it is delivered. No surprises, and
+              one team to talk to.
             </p>
           </div>
         </div>

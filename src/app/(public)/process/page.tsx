@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Accent, PageHero, Section } from "@/components/site/section";
 import { QuoteCta } from "@/components/site/cta";
-import { Missing } from "@/components/site/missing";
 
 export const metadata: Metadata = {
   title: "How we work: from enquiry to delivery",
@@ -22,7 +21,6 @@ const STEPS = [
   {
     title: "Approval & advance",
     text: "Accept the quotation. If an advance payment is needed, your quotation shows it.",
-    missing: "your advance payment policy",
   },
   {
     title: "Artwork proof",
@@ -39,7 +37,6 @@ const STEPS = [
   {
     title: "Dispatch & delivery",
     text: "We arrange delivery and settle the final balance.",
-    missing: "delivery areas and courier arrangements",
   },
 ];
 
@@ -76,11 +73,6 @@ export default function ProcessPage() {
               <h2 className="text-title font-semibold md:col-span-4">{s.title}</h2>
               <div className="text-lg text-graphite md:col-span-7">
                 <p>{s.text}</p>
-                {s.missing && (
-                  <p className="mt-2 text-sm">
-                    <Missing what={s.missing} />
-                  </p>
-                )}
               </div>
             </li>
           ))}

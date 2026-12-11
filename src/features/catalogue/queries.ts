@@ -5,6 +5,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { publicEnv } from "@/lib/env/public";
 import { createPublicClient } from "@/lib/supabase/public";
 
+import { stockImage } from "./stock-images";
 import type { Catalogue, Product } from "./types";
 
 /**
@@ -73,10 +74,7 @@ export async function getCatalogue(): Promise<Catalogue> {
         categoryName: category.name,
         summary: row.summary,
         description: row.description,
-        images: row.image_paths.map((path) => ({
-          url: imageBase + path.split("/").map(encodeURIComponent).join("/"),
-          alt: row.name,
-        })),
+        images: productImages(row.slug, row.name, row.image_paths, imageBase),
         isSample,
       },
     ];
@@ -87,6 +85,17 @@ export async function getCatalogue(): Promise<Catalogue> {
     products,
     isFallback: false,
   };
+}
+
+function productImages(slug: string, name: string, paths: string[], imageBase: string) {
+  if (paths.length > 0) {
+    return paths.map((path) => ({
+      url: imageBase + path.split("/").map(encodeURIComponent).join("/"),
+      alt: name,
+    }));
+  }
+  const stock = stockImage(slug);
+  return stock ? [{ url: stock, alt: name }] : [];
 }
 
 export async function getCategory(slug: string) {

@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Container, Eyebrow } from "@/components/ui/container";
-import { Missing } from "@/components/site/missing";
 import { CONFIRMED } from "@/lib/site/facts";
 
 export type Machine = {
@@ -147,9 +146,7 @@ function MachineScene({
             </span>
             <h3 className="mt-3 text-2xl font-semibold md:text-4xl">{machine.name}</h3>
             <p className="mt-4 max-w-md text-lg leading-relaxed text-paper/65">{machine.text}</p>
-            <p className="mt-5 text-sm text-paper/50">
-              {machine.model ?? <Missing tone="dark" what="make and model" />}
-            </p>
+            {machine.model && <p className="mt-5 text-sm text-paper/50">{machine.model}</p>}
           </div>
           <div
             className={`flex justify-center md:col-span-6 ${flip ? "md:order-1" : "md:col-start-7"}`}
