@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/site/legal";
-import { Missing } from "@/components/site/missing";
 
 export const metadata: Metadata = {
   title: "Terms & conditions",
@@ -20,27 +19,20 @@ export default function TermsPage() {
           Prices are given in a written quotation and depend on the specification, quantity and
           finish.
         </li>
-        <li>
-          Quotations are valid for the period stated on them.{" "}
-          <Missing what="standard validity period" />
-        </li>
+        <li>Quotations are valid for the period stated on them.</li>
         <li>Prices shown on the website, if any, are indicative until confirmed in a quotation.</li>
-        <li>
-          Taxes are shown separately where applicable. <Missing what="sales tax treatment" />
-        </li>
+        <li>Taxes are shown separately where applicable.</li>
       </ul>
       <h2>Orders and payment</h2>
       <ul>
         <li>
-          An order is confirmed when the quotation is accepted and the advance payment is received
-          and verified. <Missing what="advance payment %" />
+          An order is confirmed when the quotation is accepted and any advance payment shown on it
+          is received and verified.
         </li>
         <li>
           A payment counts as received only after we confirm it, not when a receipt is uploaded.
         </li>
-        <li>
-          The remaining balance is due <Missing what="when the final balance is due" />.
-        </li>
+        <li>The remaining balance is due as stated in your quotation.</li>
       </ul>
       <h2>Artwork and approval</h2>
       <ul>
@@ -57,25 +49,27 @@ export default function TermsPage() {
       <h2>Quantities and delivery</h2>
       <ul>
         <li>
-          Printing and packaging runs can vary slightly in final quantity.{" "}
-          <Missing what="accepted over/under-run tolerance, if any" />
+          Printing and packaging runs can vary slightly in final quantity. Any tolerance is stated
+          in your quotation.
         </li>
         <li>
           Delivery dates in a quotation are estimates and depend on timely artwork approval and
           payment.
         </li>
         <li>
-          <Missing what="delivery, collection and courier terms" />
+          Delivery, collection or courier arrangements, and any charges for them, are agreed in your
+          quotation.
         </li>
       </ul>
       <h2>Problems with an order</h2>
       <p>
-        Please inspect your order on delivery and tell us about any problem within{" "}
-        <Missing what="number of days" />, with photos. We will review it and agree a fair solution.
+        Please inspect your order on delivery and tell us about any problem as soon as possible,
+        with photos. We will review it and agree a fair solution.
       </p>
       <h2>Cancellations</h2>
       <p>
-        <Missing what="cancellation terms once production has started" />
+        Please tell us as early as possible if you need to change or cancel an order. Once
+        production has started, materials and work already completed may be charged.
       </p>
       <h2>Governing law</h2>
       <p>These terms are governed by the laws of Pakistan.</p>

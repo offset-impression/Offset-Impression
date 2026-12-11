@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, Eyebrow } from "@/components/ui/container";
 import { LinkButton } from "@/components/ui/button";
-import { PhotoPlaceholder } from "@/components/ui/photo-placeholder";
 import { PressHero } from "@/components/site/press/press-hero";
 import { MachineReel } from "@/components/site/machine-reel";
 import { DieCutStory } from "@/components/site/press/diecut-story";
@@ -11,7 +10,7 @@ import { Accent, Section } from "@/components/site/section";
 import { QuoteCta } from "@/components/site/cta";
 import { Marquee } from "@/components/site/marquee";
 import { WhatsAppButton } from "@/components/site/whatsapp";
-import { Missing } from "@/components/site/missing";
+import { ShowcaseTile } from "@/components/site/showcase";
 import { getCatalogue } from "@/features/catalogue/queries";
 import { getCompanyProfile, whatsappLink } from "@/lib/site/company";
 import { CONFIRMED } from "@/lib/site/facts";
@@ -178,7 +177,9 @@ export default async function HomePage() {
               look right.
             </p>
             <p>
-              <Missing what="short company story from the owner (founding year, people, what makes you different)" />
+              From our workshop in Nazimabad we print on our own offset press, then die-cut, crease
+              and finish in-house. One team looks after your job from the first proof to the
+              finished piece, so what you approve is what you receive.
             </p>
             <Link
               href="/about"
@@ -217,25 +218,28 @@ export default async function HomePage() {
 
       {/* Selected work */}
       <Section
-        eyebrow="Selected work"
-        title="Recent projects"
-        intro={
-          <>
-            Real examples of our work will appear here.{" "}
-            <Missing what="portfolio photos (with client permission where a brand is visible)" />
-          </>
-        }
+        eyebrow="What we make"
+        title="From cartons to signboards"
+        intro="A few of the things we print and finish every week. Choose one to see the options and request a quotation."
       >
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
-          <PhotoPlaceholder
-            label="Portfolio — packaging"
-            ratio="1/1"
-            className="md:row-span-2 md:aspect-auto md:h-full"
+          <ShowcaseTile
+            slug="printed-folding-cartons"
+            label="Printed folding cartons"
+            className="aspect-square md:row-span-2 md:aspect-auto md:h-full"
           />
-          <PhotoPlaceholder label="Portfolio — garment labels" ratio="1/1" />
-          <PhotoPlaceholder label="Portfolio — pharma cartons" ratio="1/1" tone="dark" />
-          <PhotoPlaceholder label="Portfolio — stickers & labels" ratio="1/1" />
-          <PhotoPlaceholder label="Portfolio — print or panaflex" ratio="1/1" />
+          <ShowcaseTile slug="hang-tags" label="Hang tags" className="aspect-square" />
+          <ShowcaseTile
+            slug="medicine-cartons"
+            label="Medicine cartons"
+            className="aspect-square"
+          />
+          <ShowcaseTile
+            slug="custom-die-cut-stickers"
+            label="Custom stickers"
+            className="aspect-square"
+          />
+          <ShowcaseTile slug="shop-signboards" label="Shop signboards" className="aspect-square" />
         </div>
       </Section>
 

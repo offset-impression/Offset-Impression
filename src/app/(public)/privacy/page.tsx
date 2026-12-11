@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LegalPage } from "@/components/site/legal";
-import { Missing } from "@/components/site/missing";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
@@ -58,7 +58,7 @@ export default function PrivacyPage() {
       <h2>How long we keep it</h2>
       <p>
         Enquiry and order records are kept for as long as needed for business, accounting and legal
-        purposes. <Missing what="retention period (e.g. years for financial records)" />
+        purposes, and for any period the law requires.
       </p>
       <h2>Your choices</h2>
       <p>
@@ -67,7 +67,8 @@ export default function PrivacyPage() {
       </p>
       <h2>Contact</h2>
       <p>
-        Questions about this policy: <Missing what="privacy contact email" />
+        Questions about this policy? Get in touch through our{" "}
+        <Link href="/contact">contact page</Link>.
       </p>
     </LegalPage>
   );

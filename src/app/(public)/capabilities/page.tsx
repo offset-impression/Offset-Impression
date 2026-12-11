@@ -2,8 +2,7 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { Accent, PageHero, Section } from "@/components/site/section";
 import { QuoteCta } from "@/components/site/cta";
-import { Missing } from "@/components/site/missing";
-import { PhotoPlaceholder } from "@/components/ui/photo-placeholder";
+import { ShowcaseTile } from "@/components/site/showcase";
 
 export const metadata: Metadata = {
   title: "Manufacturing capabilities",
@@ -29,12 +28,19 @@ export default function CapabilitiesPage() {
       <Section
         eyebrow="Equipment & processes"
         title="Our production"
-        intro={
-          <Missing what="the printing, cutting and finishing processes you want to mention publicly (only real, current equipment)" />
-        }
+        intro="We print on our own offset press, then die-cut, crease and finish in our workshop in Karachi, so your job stays with one team from the first sheet to the finished piece."
       >
         <div className="grid gap-4 sm:grid-cols-3">
-          <PhotoPlaceholder label="Production area (real photo only)" ratio="4/3" />
+          <figure>
+            <ShowcaseTile
+              slug="printed-folding-cartons"
+              label="Printed folding cartons"
+              className="aspect-[4/3]"
+            />
+            <figcaption className="mt-2 text-sm text-graphite">
+              Finished: printed, die-cut and folded cartons
+            </figcaption>
+          </figure>
           {[
             ["offset-press", "Printing: our single-colour offset press"],
             ["die-cutter", "Finishing: die-cutting and creasing"],
@@ -63,18 +69,12 @@ export default function CapabilitiesPage() {
             <p className="mt-3 text-graphite">
               Every order passes a quality check before it is marked ready for dispatch.
             </p>
-            <p className="mt-3 text-sm">
-              <Missing what="any certifications (only real, current ones), important for pharmaceutical packaging" />
-            </p>
           </div>
           <div>
             <h2 className="text-title font-semibold">Capacity &amp; lead times</h2>
             <p className="mt-3 text-graphite">
               Lead times depend on the product, quantity and finish, and are confirmed in your
               quotation.
-            </p>
-            <p className="mt-3 text-sm">
-              <Missing what="typical lead times or capacity, if you want to publish them" />
             </p>
           </div>
         </div>
