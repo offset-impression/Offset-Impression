@@ -142,12 +142,12 @@ export async function CustomerPayments({ order }: { order: Order }) {
       )}
       {canPay && (
         <div className="rounded-md border border-rule bg-paper-2/50 p-4 text-sm">
-          <h3 className="mb-2 font-medium">Pay by bank transfer</h3>
+          <h3 className="mb-2 font-medium">How to pay</h3>
           {hasBank ? (
             <dl className="grid gap-x-4 gap-y-1 sm:grid-cols-[9rem_1fr]">
               {bank.bank_name && (
                 <>
-                  <dt className="text-graphite">Bank</dt>
+                  <dt className="text-graphite">Pay with</dt>
                   <dd>{bank.bank_name}</dd>
                 </>
               )}

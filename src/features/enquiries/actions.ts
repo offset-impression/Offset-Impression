@@ -8,6 +8,7 @@ import {
   answersFromFormData,
   answersSchema,
   formDefinitionSchema,
+  formatAnswer,
 } from "@/features/catalogue/form-definition";
 import { type ActionState, formValues, zodErrors } from "@/lib/action";
 import { requireAccount, requireStaff, requireUser } from "@/lib/auth/session";
@@ -81,6 +82,51 @@ export async function submitProductEnquiry(formData: FormData): Promise<SubmitRe
   if (error || !data) return { ok: false, message: friendlyError(error) };
   revalidatePath("/account/enquiries");
   return { ok: true, enquiryId: data.id };
+}
+
+export type CheckResult =
+  | { ok: true; summary: [string, string][] }
+  | { ok: false; message: string; fieldErrors?: Record<string, string> };
+
+/**
+ * Checks a product form without sending it, for "Add to cart". The cart sends it later
+ * through submitProductEnquiry, which checks it again.
+ */
+export async function checkProductAnswers(formData: FormData): Promise<CheckResult> {
+  await requireAccount("/account/enquiries/new");
+  const supabase = await createClient();
+  const { data: product } = await supabase
+    .from("products")
+    .select("id, enquiry_form, is_active")
+    .eq("id", String(formData.get("productId") ?? ""))
+    .maybeSingle();
+  if (!product?.is_active) return { ok: false, message: "This product is not available." };
+  const definition = formDefinitionSchema.safeParse(product.enquiry_form);
+  if (!definition.success)
+    return { ok: false, message: "This product's form could not be read. Please contact us." };
+  const answers = answersSchema(definition.data).safeParse(
+    answersFromFormData(definition.data, formData),
+  );
+  const { parsed } = common(formData);
+  if (!answers.success || !parsed.success) {
+    return {
+      ok: false,
+      message: CHECK,
+      fieldErrors: {
+        ...(answers.success
+          ? {}
+          : Object.fromEntries(
+              Object.entries(answerErrors(answers.error)).map(([k, v]) => [`f.${k}`, v]),
+            )),
+        ...(parsed.success ? {} : zodErrors(parsed.error)),
+      },
+    };
+  }
+  const values = answers.data as Record<string, unknown>;
+  const summary = definition.data
+    .filter((f) => values[f.key] !== undefined)
+    .map((f): [string, string] => [f.label, formatAnswer(f, values[f.key])]);
+  return { ok: true, summary };
 }
 
 /** A custom request: something not in the catalogue, described in the customer's words. */

@@ -7,6 +7,8 @@ import { Notice } from "@/components/ui/notice";
 import { formDefinitionSchema } from "@/features/catalogue/form-definition";
 import { EnquiryForm } from "@/features/enquiries/components/enquiry-form";
 import { requireAccount } from "@/lib/auth/session";
+import { stockImage } from "@/features/catalogue/stock-images";
+import { publicEnv } from "@/lib/env/public";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "New enquiry" };
@@ -64,7 +66,7 @@ async function NewEnquiry({
     const { data: p } = await supabase
       .from("products")
       .select(
-        "id, name, summary, enquiry_form, requires_artwork, is_active, service_categories(is_active)",
+        "id, slug, name, summary, image_paths, enquiry_form, requires_artwork, is_active, service_categories(is_active)",
       )
       .eq("slug", slug)
       .maybeSingle();
@@ -87,8 +89,13 @@ async function NewEnquiry({
           <EnquiryForm
             mode="product"
             addresses={addresses}
+            accountId={viewer.account!.id}
             product={{
               id: p.id,
+              slug: p.slug,
+              image: p.image_paths[0]
+                ? `${publicEnv.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/catalogue/${p.image_paths[0]}`
+                : stockImage(p.slug),
               name: clean(p.name),
               definition: definition.data,
               requiresArtwork: p.requires_artwork,

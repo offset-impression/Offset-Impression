@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { AppShell, Loading } from "@/components/app/shell";
+import { CartButton } from "@/features/cart/components/cart-button";
 import { NotificationBell } from "@/features/notifications/components/bell";
 import { switchAccount } from "@/features/accounts/actions";
 import { requireAccount } from "@/lib/auth/session";
@@ -12,7 +13,8 @@ export const metadata: Metadata = {
 };
 
 const ACCOUNT_NAV = [
-  { href: "/account", label: "Overview", exact: true },
+  { href: "/account", label: "Products", exact: true },
+  { href: "/account/cart", label: "Cart" },
   { href: "/account/enquiries", label: "Enquiries" },
   { href: "/account/quotes", label: "Quotations" },
   { href: "/account/orders", label: "Orders" },
@@ -68,9 +70,12 @@ async function AccountFrame({ children }: { children: React.ReactNode }) {
       ]}
       user={{ name: viewer.fullName, email: viewer.email }}
       bell={
-        <Suspense fallback={null}>
-          <NotificationBell href="/account/notifications" />
-        </Suspense>
+        <>
+          <CartButton accountId={viewer.account.id} />
+          <Suspense fallback={null}>
+            <NotificationBell href="/account/notifications" />
+          </Suspense>
+        </>
       }
       switcher={switcher}
     >
