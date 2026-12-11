@@ -142,7 +142,7 @@ export function Loading() {
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <section
-      className={`reveal rounded-md border border-rule bg-card p-5 transition-shadow duration-300 hover:shadow-[0_14px_34px_-26px_rgb(22_21_19/0.5)] md:p-6 ${className ?? ""}`}
+      className={`reveal rounded-md border border-rule bg-card p-5 transition-shadow duration-300 hover:shadow-[0_14px_34px_-26px_rgb(0_0_0/0.75)] md:p-6 ${className ?? ""}`}
     >
       {children}
     </section>

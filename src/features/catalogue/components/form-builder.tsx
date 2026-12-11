@@ -216,7 +216,7 @@ export function FormBuilder({
             type="button"
             onClick={save}
             disabled={saving || Boolean(problem)}
-            className="rounded-full bg-copper px-5 py-2 text-sm font-medium text-paper hover:bg-copper-dark disabled:opacity-50"
+            className="rounded-full bg-copper px-5 py-2 text-sm font-medium text-on-copper hover:bg-copper-dark disabled:opacity-50"
           >
             {saving ? "Saving…" : "Save form"}
           </button>

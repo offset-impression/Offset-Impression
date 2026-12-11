@@ -20,7 +20,7 @@ export async function QuoteCta({
 }) {
   const company = await getCompanyProfile();
   return (
-    <section className="bg-ink text-paper">
+    <section className="stage">
       <Container className="grid gap-10 py-20 md:grid-cols-12 md:py-28">
         <div className="md:col-span-8">
           <Eyebrow className="text-paper/50">Request a quote</Eyebrow>

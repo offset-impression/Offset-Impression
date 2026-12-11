@@ -11,10 +11,10 @@ const base =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-copper text-paper hover:bg-copper-dark",
+  primary: "bg-copper text-on-copper hover:bg-copper-dark",
   secondary: "border border-ink/80 text-ink hover:bg-ink hover:text-paper",
   ghost: "text-ink hover:bg-paper-2",
-  inverse: "bg-paper text-ink hover:bg-copper hover:text-paper",
+  inverse: "bg-paper text-ink hover:bg-copper hover:text-on-copper",
 };
 
 const sizes: Record<Size, string> = {

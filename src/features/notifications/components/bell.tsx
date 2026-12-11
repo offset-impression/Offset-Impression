@@ -29,7 +29,7 @@ export async function NotificationBell({ href }: { href: string }) {
         <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
       </svg>
       {n > 0 && (
-        <span className="min-w-5 rounded-full bg-copper px-1.5 text-center font-mono text-xs text-paper">
+        <span className="min-w-5 rounded-full bg-copper px-1.5 text-center font-mono text-xs text-on-copper">
           {n > 99 ? "99+" : n}
         </span>
       )}

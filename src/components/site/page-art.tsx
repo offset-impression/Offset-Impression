@@ -15,7 +15,7 @@ const Y = "#ffd400";
 const K = "#1a1a1a";
 const COPPER = "#b4532a";
 const PAPER = "#fbfaf6";
-const RULE = "#d9d3c7";
+const RULE = "#3b3733";
 
 const v = (vars: Record<string, string | number>) => vars as CSSProperties;
 
