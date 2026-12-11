@@ -494,3 +494,86 @@
     }
   }
 }
+
+/* ---------- Customer area, staff dashboard and sign-in pages ---------- */
+
+/* Cyan, magenta, yellow and black bars slide in under the header when a page opens. */
+@keyframes cmyk-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+@utility cmyk-strip {
+  & > span {
+    flex: 1;
+    transform-origin: left;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & > span {
+      animation: cmyk-in 0.7s var(--ease-out-soft) both;
+    }
+    & > span:nth-child(2) {
+      animation-delay: 90ms;
+    }
+    & > span:nth-child(3) {
+      animation-delay: 180ms;
+    }
+    & > span:nth-child(4) {
+      animation-delay: 270ms;
+    }
+  }
+}
+
+/* Table rows come in one after another when a list opens. */
+@utility rows-in {
+  @media (prefers-reduced-motion: no-preference) {
+    & tbody tr {
+      animation: stagger-in 0.4s var(--ease-out-soft) both;
+    }
+    & tbody tr:nth-child(2) {
+      animation-delay: 40ms;
+    }
+    & tbody tr:nth-child(3) {
+      animation-delay: 80ms;
+    }
+    & tbody tr:nth-child(4) {
+      animation-delay: 120ms;
+    }
+    & tbody tr:nth-child(5) {
+      animation-delay: 160ms;
+    }
+    & tbody tr:nth-child(n + 6) {
+      animation-delay: 200ms;
+    }
+  }
+}
+
+/* While a section loads, a band of ink sweeps across it. */
+@keyframes ink-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@utility ink-loading {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      transparent 20%,
+      rgb(0 163 224 / 0.1) 40%,
+      rgb(230 0 126 / 0.1) 50%,
+      rgb(255 212 0 / 0.14) 60%,
+      transparent 80%
+    );
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &::after {
+      animation: ink-sweep 1.4s linear infinite;
+    }
+  }
+}

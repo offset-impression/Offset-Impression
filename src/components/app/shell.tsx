@@ -2,8 +2,10 @@ import type { ReactNode } from "react";
 
 import { Container } from "@/components/ui/container";
 import { Logo } from "@/components/ui/logo";
+import type { ArtKind } from "@/components/site/page-art";
 
 import { NavLinks, type NavItem } from "./nav-links";
+import { SectionArt } from "./section-art";
 
 /** Frame for the customer area and the staff dashboard. */
 export function AppShell({
@@ -25,13 +27,15 @@ export function AppShell({
 }) {
   return (
     <div className="flex min-h-dvh flex-col bg-paper">
+      <div aria-hidden className="scroll-ink print:hidden" />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
       >
         Skip to content
       </a>
-      <header className="border-b border-rule bg-card print:hidden">
+      <header className="relative border-b border-rule bg-card print:hidden">
+        <CmykStrip />
         <Container className="flex h-16 w-full items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">
             <Logo href={home} />
@@ -77,33 +81,64 @@ export function SignOutButton() {
   );
 }
 
+/** Four process-colour bars along the bottom of the header that slide in when a page opens. */
+function CmykStrip() {
+  return (
+    <div aria-hidden className="absolute inset-x-0 bottom-0 flex h-[3px] cmyk-strip">
+      <span className="bg-[#00a3e0]" />
+      <span className="bg-[#e6007e]" />
+      <span className="bg-[#ffd400]" />
+      <span className="bg-[#1a1a1a]" />
+    </div>
+  );
+}
+
 export function PageTitle({
   title,
   intro,
   actions,
+  art,
 }: {
   title: ReactNode;
   intro?: ReactNode;
   actions?: ReactNode;
+  /** A small looping print motion graphic beside the heading (chosen by section if left out). */
+  art?: ArtKind;
 }) {
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0">
-        <h1 className="text-title font-semibold">{title}</h1>
-        {intro && <p className="mt-2 max-w-2xl text-graphite">{intro}</p>}
+      <div className="flex min-w-0 items-center gap-4">
+        <SectionArt kind={art} className="hidden h-14 w-[4.4rem] shrink-0 sm:block print:hidden" />
+        <div className="min-w-0">
+          <h1 className="animate-rise text-title font-semibold">{title}</h1>
+          {intro && (
+            <p className="mt-2 max-w-2xl animate-rise text-graphite [animation-delay:80ms]">
+              {intro}
+            </p>
+          )}
+        </div>
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && (
+        <div className="flex animate-rise flex-wrap gap-2 [animation-delay:140ms]">{actions}</div>
+      )}
     </div>
   );
 }
 
 export function Loading() {
-  return <div className="h-48 animate-pulse rounded-md bg-paper-2" aria-label="Loading" />;
+  return (
+    <div
+      className="ink-loading relative h-48 overflow-hidden rounded-md bg-paper-2"
+      aria-label="Loading"
+    />
+  );
 }
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-md border border-rule bg-card p-5 md:p-6 ${className ?? ""}`}>
+    <section
+      className={`reveal rounded-md border border-rule bg-card p-5 transition-shadow duration-300 hover:shadow-[0_14px_34px_-26px_rgb(22_21_19/0.5)] md:p-6 ${className ?? ""}`}
+    >
       {children}
     </section>
   );
@@ -111,7 +146,7 @@ export function Card({ children, className }: { children: ReactNode; className?:
 
 export function EmptyState({ children }: { children: ReactNode }) {
   return (
-    <p className="rounded-md border border-dashed border-rule px-5 py-8 text-center text-sm text-graphite">
+    <p className="halftone animate-rise overflow-hidden rounded-md border border-dashed border-rule px-5 py-8 text-center text-sm text-graphite">
       {children}
     </p>
   );
@@ -120,8 +155,8 @@ export function EmptyState({ children }: { children: ReactNode }) {
 /** Simple responsive table wrapper. */
 export function Table({ children }: { children: ReactNode }) {
   return (
-    <div className="relative overflow-x-auto rounded-md border border-rule bg-card">
-      <table className="w-full text-left text-sm [&_tbody_tr]:border-t [&_tbody_tr]:border-rule [&_td]:px-4 [&_td]:py-3 [&_th]:px-4 [&_th]:py-2.5 [&_th]:font-mono [&_th]:text-[0.7rem] [&_th]:font-medium [&_th]:tracking-wide [&_th]:text-graphite [&_th]:uppercase">
+    <div className="relative reveal overflow-x-auto rounded-md border border-rule bg-card">
+      <table className="w-full rows-in text-left text-sm [&_tbody_tr]:border-t [&_tbody_tr]:border-rule [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-paper-2/60 [&_td]:px-4 [&_td]:py-3 [&_th]:px-4 [&_th]:py-2.5 [&_th]:font-mono [&_th]:text-[0.7rem] [&_th]:font-medium [&_th]:tracking-wide [&_th]:text-graphite [&_th]:uppercase">
         {children}
       </table>
     </div>
