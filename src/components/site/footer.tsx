@@ -104,6 +104,19 @@ export async function SiteFooter() {
                   </a>
                 </dd>
               </div>
+              <div>
+                <dt className="sr-only">Facebook</dt>
+                <dd>
+                  <a
+                    href={CONFIRMED.facebook.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-copper"
+                  >
+                    Facebook
+                  </a>
+                </dd>
+              </div>
             </dl>
           </div>
           <FooterColumn

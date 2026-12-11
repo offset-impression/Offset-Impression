@@ -62,6 +62,18 @@ export default async function ContactPage() {
       </a>,
     ],
     [
+      "Facebook",
+      <a
+        key="fb"
+        href={CONFIRMED.facebook.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="hover:text-copper"
+      >
+        {CONFIRMED.facebook.label}
+      </a>,
+    ],
+    [
       "Address",
       c.address ? (
         <span className="whitespace-pre-line">{c.address}</span>
