@@ -69,7 +69,14 @@ export default async function ContactPage() {
         <Missing what="full address" />
       ),
     ],
-    ["Hours", <Missing key="h" what="working hours" />],
+    [
+      "Hours",
+      c.businessHours ? (
+        <span className="whitespace-pre-line">{c.businessHours}</span>
+      ) : (
+        <Missing what="working hours" />
+      ),
+    ],
   ];
 
   return (
