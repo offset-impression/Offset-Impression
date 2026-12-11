@@ -5,7 +5,9 @@ import { Suspense } from "react";
 import { Card, Loading, PageTitle } from "@/components/app/shell";
 import { LinkButton } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
+import { formDefinitionSchema } from "@/features/catalogue/form-definition";
 import { getCatalogue } from "@/features/catalogue/queries";
+import { QuickAdd } from "@/features/cart/components/quick-add";
 import { requireAccount } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
@@ -25,15 +27,26 @@ const STEPS = [
 ] as const;
 
 async function Overview({ searchParams }: { searchParams: PageProps<"/account">["searchParams"] }) {
-  const [viewer, params] = await Promise.all([requireAccount(), searchParams]);
+  const params = await searchParams;
+  const viewer = await requireAccount(
+    typeof params.add === "string" ? `/account?add=${encodeURIComponent(params.add)}` : "/account",
+  );
   const supabase = await createClient();
-  const [catalogue, { data: pay }] = await Promise.all([
+  const [catalogue, { data: pay }, { data: forms }] = await Promise.all([
     getCatalogue(),
     supabase
       .from("payment_settings")
       .select("bank_name, account_title, account_number")
       .maybeSingle(),
+    supabase.from("products").select("id, slug, enquiry_form").eq("is_active", true),
   ]);
+  const formBySlug = new Map(
+    (forms ?? []).map((f) => [
+      f.slug,
+      { id: f.id, definition: formDefinitionSchema.safeParse(f.enquiry_form).data ?? [] },
+    ]),
+  );
+  const addSlug = typeof params.add === "string" ? params.add : undefined;
   const firstName = viewer.fullName.split(" ")[0] || "there";
   const products = catalogue.products.filter((p) => !p.isSample);
 
@@ -41,7 +54,7 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/account">[
     <>
       <PageTitle
         title={`Hello, ${firstName}`}
-        intro="Pick what you need, add it to your cart and we will send you a quotation."
+        intro="Add what you need to your cart, then send it. We reply with prices."
         actions={
           <LinkButton href="/account/cart" variant="secondary" size="sm">
             View cart
@@ -108,9 +121,23 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/account">[
                   <p className="mt-1 line-clamp-2 text-sm text-graphite">{p.summary}</p>
                 )}
                 <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-                  <LinkButton href={`/account/enquiries/new?product=${p.slug}`} size="sm">
-                    Add to cart
-                  </LinkButton>
+                  {formBySlug.get(p.slug) ? (
+                    <QuickAdd
+                      accountId={viewer.account.id}
+                      autoOpen={addSlug === p.slug}
+                      product={{
+                        id: formBySlug.get(p.slug)!.id,
+                        slug: p.slug,
+                        name: p.name,
+                        image: p.images[0]?.url ?? null,
+                        definition: formBySlug.get(p.slug)!.definition,
+                      }}
+                    />
+                  ) : (
+                    <LinkButton href={`/account/enquiries/new?product=${p.slug}`} size="sm">
+                      Add to cart
+                    </LinkButton>
+                  )}
                   <Link
                     href={`/products/${p.slug}`}
                     className="text-sm text-graphite hover:text-ink"

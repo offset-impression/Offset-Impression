@@ -113,11 +113,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
               <LinkButton href={quoteHref} size="lg">
                 Request a quote
               </LinkButton>
-              <LinkButton
-                href={`/account/enquiries/new?product=${p.slug}`}
-                size="lg"
-                variant="secondary"
-              >
+              <LinkButton href={`/account?add=${p.slug}#products`} size="lg" variant="secondary">
                 Add to cart
               </LinkButton>
               <WhatsAppButton href={wa} size="lg" label="Ask on WhatsApp" />
