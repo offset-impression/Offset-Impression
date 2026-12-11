@@ -1,14 +1,18 @@
-import { PageArt } from "@/components/site/page-art";
 import { Logo } from "@/components/ui/logo";
+import { LogoMark } from "@/components/ui/logo-mark";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1fr_minmax(0,560px)]">
       <aside className="relative hidden overflow-hidden bg-ink text-paper lg:flex lg:flex-col lg:justify-between lg:p-12">
-        <Logo className="text-paper [&>span:first-child]:text-paper" />
-        {/* Printed sheet with the process colours turning on it. */}
-        <div className="animate-rise self-center rounded-sm bg-paper p-6 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.7)] [animation-delay:120ms]">
-          <PageArt kind="rosette" className="h-56 w-72 xl:h-64 xl:w-80" />
+        <Logo className="text-paper" />
+        {/* Our mark, large: it assembles itself, then keeps moving gently. */}
+        <div className="relative self-center">
+          <div
+            aria-hidden
+            className="absolute inset-[-18%] rounded-full bg-[radial-gradient(circle,rgb(255_241_0/0.12),transparent_62%)]"
+          />
+          <LogoMark motion="showcase" className="relative h-72 w-auto xl:h-80" />
         </div>
         <div className="max-w-xl">
           <p className="animate-rise font-display text-headline font-semibold [animation-delay:220ms]">
@@ -26,7 +30,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
       <main id="main" className="flex flex-col px-5 py-8 sm:px-10 lg:px-14 lg:py-12">
         <div className="flex items-center justify-between lg:hidden">
           <Logo />
-          <PageArt kind="register" className="h-12 w-16" />
+          <LogoMark motion="breathe" className="h-12 w-auto" />
         </div>
         <div className="mx-auto flex w-full max-w-sm flex-1 animate-rise flex-col justify-center py-10">
           {children}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { Container } from "@/components/ui/container";
+import { LogoMark } from "@/components/ui/logo-mark";
 import { getCatalogue } from "@/features/catalogue/queries";
 import { getCompanyProfile, whatsappLink } from "@/lib/site/company";
 import { CONFIRMED } from "@/lib/site/facts";
@@ -18,13 +19,18 @@ export async function SiteFooter() {
   const wa = whatsappLink(company.whatsapp);
 
   return (
-    <footer className="bg-ink text-paper">
-      <Container className="py-16 md:py-20">
+    <footer className="relative overflow-hidden bg-ink text-paper">
+      {/* Our mark, very large and faint, turning as the footer scrolls into view. */}
+      <LogoMark className="footer-mark pointer-events-none absolute -right-24 -bottom-40 h-[34rem] w-auto opacity-[0.07] md:-right-16 md:h-[44rem]" />
+      <Container className="relative py-16 md:py-20">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-4">
-            <p className="font-display text-[1.35rem] font-semibold tracking-tight">
-              Offset <span className="font-serif font-normal text-copper italic">Impression</span>
-            </p>
+            <div className="flex items-center gap-3">
+              <LogoMark motion="breathe" className="h-12 w-auto" />
+              <p className="font-display text-[1.35rem] font-semibold tracking-tight">
+                Offset <span className="font-serif font-normal text-copper italic">Impression</span>
+              </p>
+            </div>
             <p className="mt-4 max-w-xs text-paper/60">
               Printing and packaging in {CONFIRMED.city} for {CONFIRMED.experience}.
             </p>

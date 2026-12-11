@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { Container } from "@/components/ui/container";
 import { Logo } from "@/components/ui/logo";
+import { LogoMark } from "@/components/ui/logo-mark";
 import type { ArtKind } from "@/components/site/page-art";
 
 import { NavLinks, type NavItem } from "./nav-links";
@@ -81,14 +82,15 @@ export function SignOutButton() {
   );
 }
 
-/** Four process-colour bars along the bottom of the header that slide in when a page opens. */
+/** The logo's colours as bars along the bottom of the header; they slide in when a page opens. */
 function CmykStrip() {
   return (
     <div aria-hidden className="absolute inset-x-0 bottom-0 flex h-[3px] cmyk-strip">
-      <span className="bg-[#00a3e0]" />
-      <span className="bg-[#e6007e]" />
-      <span className="bg-[#ffd400]" />
-      <span className="bg-[#1a1a1a]" />
+      <span className="bg-brand-yellow" />
+      <span className="bg-brand-red" />
+      <span className="bg-brand-lilac" />
+      <span className="bg-brand-plum" />
+      <span className="bg-brand-blue" />
     </div>
   );
 }
@@ -128,9 +130,12 @@ export function PageTitle({
 export function Loading() {
   return (
     <div
-      className="ink-loading relative h-48 overflow-hidden rounded-md bg-paper-2"
+      className="ink-loading relative grid h-48 place-items-center overflow-hidden rounded-md bg-paper-2"
+      role="status"
       aria-label="Loading"
-    />
+    >
+      <LogoMark className="logo-loading h-12 w-auto opacity-80" />
+    </div>
   );
 }
 
