@@ -89,11 +89,7 @@ export function CartView({
   return (
     <div className="grid gap-8 lg:grid-cols-12">
       <div className="space-y-4 lg:col-span-7">
-        {added && !busy && (
-          <Notice tone="ok">
-            Added to your cart. Add more products, or send the cart for a quotation.
-          </Notice>
-        )}
+        {added && !busy && <Notice tone="ok">Added to your cart.</Notice>}
         {sent.length > 0 && (
           <Notice tone="ok">
             Sent {sent.length}. The items below could not be sent yet; check them and try again.
@@ -152,49 +148,60 @@ export function CartView({
 
       <aside className="lg:col-span-5">
         <div className="sticky top-24 space-y-5 rounded-md border border-rule bg-card p-5">
-          <h2 className="font-semibold">Request a quotation</h2>
+          <h2 className="font-semibold">
+            {items.length} item{items.length === 1 ? "" : "s"} in your cart
+          </h2>
           <p className="text-sm text-graphite">
-            {items.length} item{items.length === 1 ? "" : "s"}. We price each one and send you a
-            quotation. Nothing is charged now.
+            Send your cart and we reply with prices. Nothing is charged now.
           </p>
-          <Field label="Date you need it by" htmlFor="cart-date" optional>
-            <Input
-              id="cart-date"
-              type="date"
-              value={requiredBy}
-              onChange={(e) => setRequiredBy(e.target.value)}
-            />
-          </Field>
-          <Field
-            label="Deliver to"
-            htmlFor="cart-address"
-            optional
-            hint={addresses.length ? undefined : "Add addresses under Addresses in your account."}
-          >
-            <Select
-              id="cart-address"
-              value={deliveryAddressId}
-              onChange={(e) => setDeliveryAddressId(e.target.value)}
-            >
-              <option value="">Decide later</option>
-              {addresses.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.label}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label="Note for the whole order" htmlFor="cart-notes" optional>
-            <Textarea
-              id="cart-notes"
-              value={notes}
-              maxLength={2000}
-              onChange={(e) => setNotes(e.target.value)}
-            />
-          </Field>
-          <Button onClick={send} disabled={busy} className="w-full">
-            {busy ? "Sending…" : `Send ${items.length} for quotation`}
+          <Button onClick={send} disabled={busy} size="lg" className="w-full">
+            {busy ? "Sending…" : "Request quotation"}
           </Button>
+          <details className="group rounded-md border border-rule">
+            <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium select-none">
+              <span className="mr-2 inline-block transition-transform group-open:rotate-90">›</span>
+              Delivery date, address and note (optional)
+            </summary>
+            <div className="space-y-4 border-t border-rule p-4">
+              <Field label="Date you need it by" htmlFor="cart-date" optional>
+                <Input
+                  id="cart-date"
+                  type="date"
+                  value={requiredBy}
+                  onChange={(e) => setRequiredBy(e.target.value)}
+                />
+              </Field>
+              <Field
+                label="Deliver to"
+                htmlFor="cart-address"
+                optional
+                hint={
+                  addresses.length ? undefined : "Add addresses under Addresses in your account."
+                }
+              >
+                <Select
+                  id="cart-address"
+                  value={deliveryAddressId}
+                  onChange={(e) => setDeliveryAddressId(e.target.value)}
+                >
+                  <option value="">Decide later</option>
+                  {addresses.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.label}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="Note for the whole order" htmlFor="cart-notes" optional>
+                <Textarea
+                  id="cart-notes"
+                  value={notes}
+                  maxLength={2000}
+                  onChange={(e) => setNotes(e.target.value)}
+                />
+              </Field>
+            </div>
+          </details>
           <p className="text-xs text-graphite">
             Next: you accept the quotation, pay by JazzCash and upload the receipt on the order,
             then we print and deliver.
