@@ -22,7 +22,7 @@ export function Section({
   id?: string;
 }) {
   return (
-    <section id={id} className={cn("py-20 md:py-28", dark && "bg-ink text-paper", className)}>
+    <section id={id} className={cn("py-20 md:py-28", dark && "stage", className)}>
       <Container>
         {(eyebrow || title || intro) && (
           <div className="mb-12 grid reveal gap-6 md:mb-16 md:grid-cols-12">

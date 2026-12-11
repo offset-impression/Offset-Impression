@@ -95,7 +95,7 @@ async function Detail({ params, searchParams }: PageProps<"/admin/catalogue/prod
             </div>
             <Link
               href={`/admin/catalogue/products/${p.id}/form`}
-              className="rounded-full bg-copper px-4 py-2 text-sm font-medium text-paper hover:bg-copper-dark"
+              className="rounded-full bg-copper px-4 py-2 text-sm font-medium text-on-copper hover:bg-copper-dark"
             >
               Edit questions
             </Link>

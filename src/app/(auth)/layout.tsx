@@ -4,7 +4,7 @@ import { LogoMark } from "@/components/ui/logo-mark";
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1fr_minmax(0,560px)]">
-      <aside className="relative hidden overflow-hidden bg-ink text-paper lg:flex lg:flex-col lg:justify-between lg:p-12">
+      <aside className="relative hidden overflow-hidden stage lg:flex lg:flex-col lg:justify-between lg:p-12">
         <Logo className="text-paper" />
         {/* Our mark, large: it assembles itself, then keeps moving gently. */}
         <div className="relative self-center">

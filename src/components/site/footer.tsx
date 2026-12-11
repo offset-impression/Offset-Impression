@@ -19,7 +19,7 @@ export async function SiteFooter() {
   const wa = whatsappLink(company.whatsapp);
 
   return (
-    <footer className="relative overflow-hidden bg-ink text-paper">
+    <footer className="relative overflow-hidden stage">
       {/* Our mark, very large and faint, turning as the footer scrolls into view. */}
       <LogoMark className="footer-mark pointer-events-none absolute -right-24 -bottom-40 h-[34rem] w-auto opacity-[0.07] md:-right-16 md:h-[44rem]" />
       <Container className="relative py-16 md:py-20">

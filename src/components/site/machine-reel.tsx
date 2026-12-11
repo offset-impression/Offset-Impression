@@ -27,7 +27,7 @@ export function MachineReel({ machines }: { machines: Machine[] }) {
   }, []);
 
   return (
-    <section aria-labelledby="machines-title" className="bg-ink text-paper">
+    <section aria-labelledby="machines-title" className="stage">
       <Container className="pt-20 md:pt-28">
         <div className="grid reveal gap-6 md:grid-cols-12">
           <div className="md:col-span-7">

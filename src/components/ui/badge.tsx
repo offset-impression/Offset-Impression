@@ -5,7 +5,7 @@ export type BadgeTone = "neutral" | "accent" | "ok" | "warn" | "danger" | "info"
 
 const tones: Record<BadgeTone, string> = {
   neutral: "bg-paper-2 text-graphite",
-  accent: "bg-copper-soft text-copper-dark",
+  accent: "bg-copper-soft text-copper",
   ok: "bg-ok-soft text-ok",
   warn: "bg-warn-soft text-warn",
   danger: "bg-danger-soft text-danger",
