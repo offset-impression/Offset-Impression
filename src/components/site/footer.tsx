@@ -85,6 +85,12 @@ export async function SiteFooter() {
                   )}
                 </dd>
               </div>
+              {company.businessHours && (
+                <div>
+                  <dt className="sr-only">Hours</dt>
+                  <dd className="text-paper/80">{company.businessHours}</dd>
+                </div>
+              )}
               <div>
                 <dt className="sr-only">Instagram</dt>
                 <dd>
