@@ -11,7 +11,7 @@ export const PAYMENT_STATUS: Record<string, { label: string; staff: string; tone
 };
 
 export const METHOD_LABEL: Record<string, string> = {
-  bank_transfer: "Bank transfer",
+  bank_transfer: "JazzCash / bank transfer",
   cash: "Cash",
   cheque: "Cheque",
   card: "Card",
