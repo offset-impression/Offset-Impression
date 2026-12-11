@@ -9,10 +9,10 @@ export function Marquee({ items }: { items: string[] }) {
             {t}
           </span>
           <span aria-hidden className="flex gap-1">
-            <i className="size-2 rounded-full bg-[#00a3e0]" />
-            <i className="size-2 rounded-full bg-[#e6007e]" />
-            <i className="size-2 rounded-full bg-[#ffd400]" />
-            <i className="size-2 rounded-full bg-ink" />
+            <i className="size-2 rounded-full bg-brand-yellow ring-1 ring-ink/15" />
+            <i className="size-2 rounded-full bg-brand-red" />
+            <i className="size-2 rounded-full bg-brand-plum" />
+            <i className="size-2 rounded-full bg-brand-blue" />
           </span>
         </li>
       ))}
