@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useSyncExternalStore, useTransition } from "react";
+import { useRef, useState, useSyncExternalStore, useTransition } from "react";
 
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/button";
 import { EnquiryFields } from "@/features/catalogue/components/enquiry-fields";
 import type { FormDefinition } from "@/features/catalogue/form-definition";
 
-import { submitCustomRequest, submitProductEnquiry } from "../actions";
+import { useCart } from "@/features/cart/store";
+
+import { checkProductAnswers, submitCustomRequest, submitProductEnquiry } from "../actions";
 import { uploadEnquiryFiles, type UploadProgress } from "../upload";
 import { FilePicker, UploadBar } from "./file-picker";
 
@@ -18,8 +20,16 @@ type Address = { id: string; label: string };
 type Props =
   | {
       mode: "product";
-      product: { id: string; name: string; definition: FormDefinition; requiresArtwork: boolean };
+      product: {
+        id: string;
+        slug: string;
+        name: string;
+        image: string | null;
+        definition: FormDefinition;
+        requiresArtwork: boolean;
+      };
       addresses: Address[];
+      accountId: string;
     }
   | { mode: "custom"; addresses: Address[] };
 
@@ -39,6 +49,36 @@ export function EnquiryForm(props: Props) {
   const [progress, setProgress] = useState<UploadProgress | null>(null);
   const [busy, start] = useTransition();
   const askFiles = props.mode === "custom" || props.product.requiresArtwork;
+  const cart = useCart(props.mode === "product" ? props.accountId : "none");
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const addToCart = () =>
+    start(async () => {
+      const form = formRef.current;
+      if (!form || props.mode !== "product") return;
+      setMessage(undefined);
+      const data = new FormData(form);
+      const result = await checkProductAnswers(data);
+      if (!result.ok) {
+        setErrors(result.fieldErrors ?? {});
+        setMessage(result.message);
+        form.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+        return;
+      }
+      setErrors({});
+      const entries = [...data.entries()].filter(
+        (e): e is [string, string] => typeof e[1] === "string",
+      );
+      cart.add({
+        productId: props.product.id,
+        slug: props.product.slug,
+        name: props.product.name,
+        image: props.product.image,
+        entries,
+        summary: result.summary,
+      });
+      router.push("/account/cart?added=1");
+    });
   const e = (name: string) => errors[name];
   const aria = (name: string) => ({
     "aria-invalid": e(name) ? true : undefined,
@@ -77,6 +117,7 @@ export function EnquiryForm(props: Props) {
 
   return (
     <form
+      ref={formRef}
       noValidate
       className="space-y-8"
       onSubmit={(ev) => {
@@ -180,14 +221,25 @@ export function EnquiryForm(props: Props) {
 
       {progress && busy && <UploadBar {...progress} />}
 
-      <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" disabled={!ready || busy}>
-          {busy ? (progress ? "Uploading…" : "Sending…") : "Send enquiry"}
+      <div className="flex flex-wrap items-center gap-3">
+        {props.mode === "product" && (
+          <Button onClick={addToCart} disabled={!ready || busy}>
+            Add to cart
+          </Button>
+        )}
+        <Button
+          type="submit"
+          variant={props.mode === "product" ? "secondary" : "primary"}
+          disabled={!ready || busy}
+        >
+          {busy ? (progress ? "Uploading…" : "Sending…") : "Send this enquiry now"}
         </Button>
-        <p className="text-xs text-graphite">
-          We reply with a quotation. Prices are never final until you accept a quotation.
-        </p>
       </div>
+      <p className="text-xs text-graphite">
+        {props.mode === "product" &&
+          "Add to cart to request several products together. Artwork files can be added to each enquiry after it is sent. "}
+        We reply with a quotation. Prices are never final until you accept a quotation.
+      </p>
     </form>
   );
 }
