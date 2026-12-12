@@ -202,6 +202,54 @@ export const AUDIENCES: Audience[] = [
     ],
     whatsappMessage: "Hello Offset Impression, I need a signboard / banner.",
   },
+  {
+    slug: "car-showrooms",
+    name: "Car showrooms & dealers",
+    eyebrow: "Car showrooms · Khalid Bin Waleed Road",
+    title: "The D.O. books behind",
+    accent: "300+ car showrooms.",
+    description:
+      "D.O. books, invoice and receipt books, visiting cards, letterheads, flyers and showroom signboards for car showrooms and dealers in Karachi.",
+    intro:
+      "We print the D.O. books used by more than 300 car showrooms on Khalid Bin Waleed Road, plus invoice and receipt books, visiting cards, letterheads and showroom signage.",
+    quoteType: "commercial-print-studio",
+    products: [
+      "business-cards-and-letterheads",
+      "brochures-and-flyers",
+      "shop-signboards",
+      "banners-and-standees",
+      "custom-die-cut-stickers",
+    ],
+    points: [
+      {
+        title: "Trusted on Khalid Bin Waleed Road",
+        text: "More than 300 car showrooms on Khalid Bin Waleed Road use D.O. books printed by us.",
+      },
+      {
+        title: "Printed to your format",
+        text: "Send us your current D.O. book or invoice layout, or tell us what you need, and we'll print it with your showroom's name and details.",
+      },
+      {
+        title: "Everything your showroom needs",
+        text: "Visiting cards, letterheads, flyers, banners and signboards, all from one printer.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Can you copy the format of my current D.O. book?",
+        a: "Yes. Send us a photo of your current book on WhatsApp, along with the quantity, and we'll send a quotation.",
+      },
+      {
+        q: "Do you print invoice and receipt books too?",
+        a: "Yes. Tell us the size, number of copies per set and the quantity in your request.",
+      },
+      {
+        q: "How much does it cost?",
+        a: "It depends on the size, pages, copies per set and quantity, so every job is quoted. Request a quote and we'll reply with a clear price.",
+      },
+    ],
+    whatsappMessage: "Hello Offset Impression, I need D.O. books for my car showroom.",
+  },
 ];
 
 export function getAudience(slug: string) {

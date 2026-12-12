@@ -8,4 +8,5 @@ export const CLIENTS: string[] = [
   "Artistic Garments",
   "Niaz Garments",
   "Pako Computers",
+  "300+ car showrooms on Khalid Bin Waleed Road",
 ];
