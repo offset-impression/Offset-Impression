@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { QuoteCta } from "@/components/site/cta";
+import { ClientsStrip } from "@/components/site/clients";
 import { ProductCard } from "@/components/site/product-card";
 import { Accent, PageHero, Section } from "@/components/site/section";
 import { WhatsAppButton } from "@/components/site/whatsapp";
@@ -138,6 +139,7 @@ export default async function AudiencePage({ params }: PageProps<"/for/[audience
         </dl>
       </Section>
 
+      <ClientsStrip />
       <QuoteCta whatsappMessage={a.whatsappMessage} />
       <script
         type="application/ld+json"

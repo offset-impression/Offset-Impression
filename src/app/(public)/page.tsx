@@ -9,6 +9,7 @@ import { ProductCard } from "@/components/site/product-card";
 import { Accent, Section } from "@/components/site/section";
 import { QuoteCta } from "@/components/site/cta";
 import { Marquee } from "@/components/site/marquee";
+import { ClientsStrip } from "@/components/site/clients";
 import { WhatsAppButton } from "@/components/site/whatsapp";
 import { ShowcaseTile } from "@/components/site/showcase";
 import { getCatalogue } from "@/features/catalogue/queries";
@@ -101,6 +102,8 @@ export default async function HomePage() {
       </section>
 
       <Marquee items={catalogue.categories.map((c) => c.name)} />
+
+      <ClientsStrip />
 
       {/* What we make */}
       <Section
