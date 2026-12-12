@@ -1,7 +1,10 @@
 import { Logo } from "@/components/ui/logo";
 import { LogoMark } from "@/components/ui/logo-mark";
+import { WhatsAppFloat } from "@/components/site/whatsapp";
+import { getCompanyProfile, whatsappLink } from "@/lib/site/company";
 
-export default function AuthLayout({ children }: LayoutProps<"/">) {
+export default async function AuthLayout({ children }: LayoutProps<"/">) {
+  const company = await getCompanyProfile();
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1fr_minmax(0,560px)]">
       <aside className="relative hidden overflow-hidden stage lg:flex lg:flex-col lg:justify-between lg:p-12">
@@ -36,6 +39,9 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
           {children}
         </div>
       </main>
+      <WhatsAppFloat
+        href={whatsappLink(company.whatsapp, "Hello Offset Impression, I need help signing in.")}
+      />
     </div>
   );
 }
