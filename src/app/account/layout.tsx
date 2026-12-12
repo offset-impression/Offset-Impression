@@ -6,6 +6,8 @@ import { CartButton } from "@/features/cart/components/cart-button";
 import { NotificationBell } from "@/features/notifications/components/bell";
 import { switchAccount } from "@/features/accounts/actions";
 import { requireAccount } from "@/lib/auth/session";
+import { WhatsAppFloat } from "@/components/site/whatsapp";
+import { getCompanyProfile, whatsappLink } from "@/lib/site/company";
 
 export const metadata: Metadata = {
   title: { default: "Your account", template: "%s · Your account" },
@@ -31,7 +33,7 @@ export default function AccountLayout({ children }: LayoutProps<"/account">) {
 }
 
 async function AccountFrame({ children }: { children: React.ReactNode }) {
-  const viewer = await requireAccount();
+  const [viewer, company] = await Promise.all([requireAccount(), getCompanyProfile()]);
   const switcher =
     viewer.accounts.length > 1 ? (
       <form action={switchAccount} className="flex items-center gap-1.5">
@@ -80,6 +82,12 @@ async function AccountFrame({ children }: { children: React.ReactNode }) {
       switcher={switcher}
     >
       {children}
+      <WhatsAppFloat
+        href={whatsappLink(
+          company.whatsapp,
+          "Hello Offset Impression, I need help with my account.",
+        )}
+      />
     </AppShell>
   );
 }
