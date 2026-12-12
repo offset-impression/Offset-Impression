@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { QuoteCta } from "@/components/site/cta";
+import { ClientsStrip } from "@/components/site/clients";
 import { Accent, PageHero, Section } from "@/components/site/section";
 import { LinkButton } from "@/components/ui/button";
 import { getCatalogue } from "@/features/catalogue/queries";
@@ -86,6 +87,7 @@ export default async function WorkPage() {
           </div>
         )}
       </Section>
+      <ClientsStrip />
       <QuoteCta />
     </>
   );
