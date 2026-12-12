@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { quoteRequestFileUrl, setQuoteRequestStatus } from "@/features/admin/actions";
 import { FileLink } from "@/features/admin/components/file-link";
 import { QR_TONE } from "@/features/admin/status";
+import { LEAD_SOURCE_LABEL } from "@/features/quote-requests/schemas";
 import { requireStaff } from "@/lib/auth/session";
 import { formatDate, formatDateTime, humanize } from "@/lib/format";
 import { whatsappLink } from "@/lib/site/whatsapp-link";
@@ -146,6 +147,12 @@ async function Detail({ params }: { params: PageProps<"/admin/quote-requests/[id
             <p className="mt-2 text-sm text-graphite">
               {[r.city, r.country_code].filter(Boolean).join(", ")}
             </p>
+            {r.lead_source && (
+              <p className="mt-2 text-sm">
+                <span className="text-graphite">Heard about us: </span>
+                {LEAD_SOURCE_LABEL[r.lead_source] ?? r.lead_source}
+              </p>
+            )}
           </Card>
           <Card>
             <h2 className="mb-4 font-semibold">Follow-up</h2>

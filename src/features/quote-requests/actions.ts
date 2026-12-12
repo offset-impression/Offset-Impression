@@ -11,6 +11,7 @@ import { verifyTurnstile } from "@/lib/site/turnstile";
 import { createClient } from "@/lib/supabase/server";
 
 import {
+  LEAD_SOURCE_LABEL,
   OTHER_TYPE,
   errorKey,
   labelledSpecs,
@@ -68,6 +69,7 @@ export async function submitQuoteRequest(
     p_email: data.email || undefined,
     p_city: data.city || undefined,
     p_country_code: data.country,
+    p_lead_source: data.leadSource || undefined,
   });
   const row = rows?.[0];
 
@@ -137,6 +139,7 @@ async function notifyByEmail(
           `Phone/WhatsApp: ${data.phone}`,
           data.email ? `Email: ${data.email}` : null,
           `City: ${[data.city, data.country].filter(Boolean).join(", ")}`,
+          data.leadSource ? `Heard about us: ${LEAD_SOURCE_LABEL[data.leadSource]}` : null,
           "",
           ...summary,
         ]
