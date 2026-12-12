@@ -22,7 +22,8 @@
     "db:types": "supabase gen types typescript --local > src/types/database.ts && prettier --write src/types/database.ts",
     "db:types:check": "scripts/check-db-types.sh",
     "env:local": "scripts/write-local-env.sh",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test",
+    "ai:example": "NODE_USE_ENV_PROXY=1 node --env-file=.env.local index.ts"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",
