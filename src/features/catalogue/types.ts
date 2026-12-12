@@ -4,7 +4,8 @@ export type Category = {
   description: string | null;
 };
 
-export type ProductImage = { url: string; alt: string };
+/** `stock` marks our illustrative render, shown until real photos are uploaded. */
+export type ProductImage = { url: string; alt: string; stock?: boolean };
 
 export type Product = {
   slug: string;

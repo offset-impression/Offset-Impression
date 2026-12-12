@@ -95,7 +95,7 @@ function productImages(slug: string, name: string, paths: string[], imageBase: s
     }));
   }
   const stock = stockImage(slug);
-  return stock ? [{ url: stock, alt: name }] : [];
+  return stock ? [{ url: stock, alt: name, stock: true }] : [];
 }
 
 export async function getCategory(slug: string) {

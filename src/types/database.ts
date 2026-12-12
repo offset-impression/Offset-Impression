@@ -1359,6 +1359,7 @@ export type Database = {
           delivery_city: string | null;
           email: string | null;
           id: string;
+          lead_source: string | null;
           notes: string | null;
           phone: string;
           product_id: string | null;
@@ -1383,6 +1384,7 @@ export type Database = {
           delivery_city?: string | null;
           email?: string | null;
           id?: string;
+          lead_source?: string | null;
           notes?: string | null;
           phone: string;
           product_id?: string | null;
@@ -1406,6 +1408,7 @@ export type Database = {
           delivery_city?: string | null;
           email?: string | null;
           id?: string;
+          lead_source?: string | null;
           notes?: string | null;
           phone?: string;
           product_id?: string | null;
@@ -1687,6 +1690,7 @@ export type Database = {
           p_country_code?: string;
           p_delivery_city?: string;
           p_email?: string;
+          p_lead_source?: string;
           p_notes?: string;
           p_phone: string;
           p_product_slug?: string;

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Accent, PageHero, Section } from "@/components/site/section";
 import { QuoteCta } from "@/components/site/cta";
 import Image from "next/image";
+import { AUDIENCES } from "@/features/marketing/audiences";
 
 export const metadata: Metadata = {
   title: "Industries we serve",
@@ -78,6 +79,30 @@ export default function IndustriesPage() {
             </Link>
           ))}
         </div>
+      </Section>
+      <Section
+        eyebrow="Made for you"
+        title={<>Who we print for.</>}
+        intro="See what we make for businesses like yours, and get a quote in minutes."
+      >
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {AUDIENCES.map((a) => (
+            <li key={a.slug}>
+              <Link
+                href={`/for/${a.slug}`}
+                className="group flex h-full items-center justify-between gap-4 rounded-sm border border-rule p-6 hover:border-copper"
+              >
+                <span>
+                  <span className="block font-semibold group-hover:text-copper">{a.name}</span>
+                  <span className="mt-1 block text-sm text-graphite">{a.intro}</span>
+                </span>
+                <span aria-hidden className="text-copper">
+                  →
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </Section>
       <QuoteCta />
     </>

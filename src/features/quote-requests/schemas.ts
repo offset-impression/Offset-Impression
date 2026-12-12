@@ -192,6 +192,20 @@ const optionalText = (max: number) =>
     .optional()
     .or(z.literal(""));
 
+/** "How did you hear about us?" answers. Values match the database check constraint. */
+export const LEAD_SOURCES = [
+  ["google", "Google search"],
+  ["google_maps", "Google Maps"],
+  ["instagram", "Instagram"],
+  ["facebook", "Facebook"],
+  ["whatsapp", "WhatsApp"],
+  ["referral", "A friend or another business"],
+  ["existing_customer", "I'm an existing customer"],
+  ["other", "Other"],
+] as const;
+
+export const LEAD_SOURCE_LABEL: Record<string, string> = Object.fromEntries(LEAD_SOURCES);
+
 export const quoteRequestSchema = z
   .object({
     requestType: z
@@ -238,6 +252,10 @@ export const quoteRequestSchema = z
       .string()
       .regex(/^[A-Z]{2}$/)
       .default("PK"),
+    leadSource: z
+      .enum(LEAD_SOURCES.map(([value]) => value) as [string, ...string[]])
+      .optional()
+      .or(z.literal("")),
     files: z.array(fileMeta).max(MAX_FILES, `You can attach up to ${MAX_FILES} files.`).default([]),
   })
   .superRefine((v, ctx) => {
@@ -294,7 +312,12 @@ export function labelledSpecs(data: Pick<QuoteRequestData, "requestType" | "spec
 /** Which form step each field belongs to (to show errors on the right step). */
 export function stepOfField(field: string): 1 | 2 | 3 {
   if (field === "requestType") return 1;
-  if (["contactName", "companyName", "phone", "email", "city", "country"].includes(field)) return 3;
+  if (
+    ["contactName", "companyName", "phone", "email", "city", "country", "leadSource"].includes(
+      field,
+    )
+  )
+    return 3;
   return 2;
 }
 

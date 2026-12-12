@@ -12,6 +12,7 @@ import { submitQuoteRequest } from "../actions";
 import {
   ARTWORK_EXTENSIONS,
   COUNTRIES,
+  LEAD_SOURCES,
   FILES_BUCKET,
   MAX_FILE_BYTES,
   MAX_FILES,
@@ -83,6 +84,7 @@ export function QuoteForm({
       email: values.email ?? "",
       city: values.city ?? "",
       country: values.country ?? "PK",
+      leadSource: values.leadSource ?? "",
       files: files.map((f) => ({ name: f.name, size: f.size })),
     };
   }
@@ -525,6 +527,21 @@ export function QuoteForm({
                 {COUNTRIES.map(([code, name]) => (
                   <option key={code} value={code}>
                     {name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field
+              label="How did you hear about us?"
+              htmlFor="leadSource"
+              optional
+              className="sm:col-span-2"
+            >
+              <Select id="leadSource" value={values.leadSource ?? ""} onChange={set("leadSource")}>
+                <option value="">Choose one</option>
+                {LEAD_SOURCES.map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
                   </option>
                 ))}
               </Select>

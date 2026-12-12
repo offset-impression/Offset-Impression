@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getCatalogue } from "@/features/catalogue/queries";
+import { AUDIENCES } from "@/features/marketing/audiences";
 import { publicEnv } from "@/lib/env/public";
 
 const STATIC = [
@@ -8,6 +9,8 @@ const STATIC = [
   "/about",
   "/capabilities",
   "/industries",
+  "/work",
+  ...AUDIENCES.map((a) => `/for/${a.slug}`),
   "/process",
   "/bulk-orders",
   "/custom-quote",
