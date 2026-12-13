@@ -60,7 +60,7 @@ export default async function HomePage() {
             <Eyebrow>Printing &amp; packaging · {CONFIRMED.city}</Eyebrow>
             <h1 className="mt-5 animate-rise text-display font-semibold">
               Printing <br className="hidden sm:block" />
-              &amp; packaging <Accent>from Karachi.</Accent>
+              &amp; packaging <Accent className="sheen">from Karachi.</Accent>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-graphite md:mt-7 md:text-xl">
               Offset Impression has worked in printing and packaging for {CONFIRMED.experience}.
@@ -122,6 +122,7 @@ export default async function HomePage() {
               <Link
                 key={cat.slug}
                 href={`/services/${cat.slug}`}
+                data-spot
                 className="group halftone flex flex-col bg-paper p-7 transition-colors hover:bg-card md:p-9"
               >
                 <span className="font-mono text-xs text-graphite">

@@ -99,6 +99,8 @@ export function PageHero({
   );
 }
 
-export function Accent({ children }: { children: ReactNode }) {
-  return <span className="font-serif font-normal text-copper italic">{children}</span>;
+export function Accent({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <span className={cn("font-serif font-normal text-copper italic", className)}>{children}</span>
+  );
 }

@@ -50,6 +50,7 @@ export function WhatsAppButton({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      data-magnetic={size === "lg" ? "" : undefined}
       className={buttonClass(variant, size, className)}
     >
       <WhatsAppIcon /> {label}
