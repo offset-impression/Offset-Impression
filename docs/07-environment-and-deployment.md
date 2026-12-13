@@ -9,12 +9,16 @@ Keep this page updated in every milestone that adds a variable or a deployment s
 | `NEXT_PUBLIC_SUPABASE_URL` | browser + server | M1 | no | Supabase project API URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | browser + server | M1 | no (RLS-protected) | Supabase **publishable** key (`sb_publishable_…`). A secret key here is rejected at start-up. |
 | `NEXT_PUBLIC_SITE_URL` | browser + server | M1 | no | Canonical site URL (metadata, auth email redirects) |
-| `SUPABASE_SECRET_KEY` | **server only** | local tests only (so far) | **yes** | Supabase **secret** key (`sb_secret_…`). Bypasses RLS. Not used by the running app: staff are added by email after they sign up. Only local end-to-end tests use the *local* key to create test users. Do not add it to Vercel until a feature needs it. Never prefix with `NEXT_PUBLIC_`. |
+| `SUPABASE_SECRET_KEY` | **server only** | local tests only (so far) | **yes** | Supabase **secret** key (`sb_secret_…`). Bypasses RLS. Used by the running app only in the WhatsApp chatbot webhook (after Meta's signature check, see AD-6); staff are added by email after they sign up. Local end-to-end tests use the *local* key to create test users. Never prefix with `NEXT_PUBLIC_`. |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | browser + server | optional | no | Cloudflare Turnstile site key: robot check on the website quote form. Set together with `TURNSTILE_SECRET_KEY`, or leave both empty (the form then relies on the honeypot, timing check and database throttle) |
 | `TURNSTILE_SECRET_KEY` | **server only** | optional | **yes** | Cloudflare Turnstile secret |
 | `RESEND_API_KEY` | **server only** | optional | **yes** | Resend API key for email. While empty, no email is sent and the thank-you page does not promise one |
 | `EMAIL_FROM` | server only | optional | no | Sender, e.g. `Offset Impression <quotes@your-domain>`, on a domain verified in Resend |
 | `ENQUIRY_NOTIFY_EMAIL` | server only | optional | no | Who is emailed about new website quote requests (defaults to the public contact email in `site_settings`) |
+| `WHATSAPP_ACCESS_TOKEN` | server only | optional | **yes** | WhatsApp chatbot: permanent System User token with `whatsapp_business_messaging` (Meta Business Settings → System users) |
+| `WHATSAPP_PHONE_NUMBER_ID` | server only | optional | no | WhatsApp chatbot: the Phone number ID from the Meta app's WhatsApp → API Setup page (not the phone number itself) |
+| `WHATSAPP_APP_SECRET` | server only | optional | **yes** | WhatsApp chatbot: Meta app → App settings → Basic → App secret. Used to check that webhooks come from Meta |
+| `WHATSAPP_VERIFY_TOKEN` | server only | optional | **yes** | WhatsApp chatbot: any long random text; the same value is typed into the Meta app's webhook settings |
 
 Validation lives in `src/lib/env/schema.ts` (unit-tested). `next.config.ts` validates the public variables, so
 `next dev`, `next build` and `next typegen` stop immediately with a message naming any missing or malformed variable.
