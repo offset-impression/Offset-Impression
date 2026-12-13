@@ -36,7 +36,14 @@ export function Button({
   type = "button",
   ...props
 }: ButtonProps) {
-  return <button type={type} className={buttonClass(variant, size, className)} {...props} />;
+  return (
+    <button
+      type={type}
+      data-magnetic={size === "lg" ? "" : undefined}
+      className={buttonClass(variant, size, className)}
+      {...props}
+    />
+  );
 }
 
 type LinkButtonProps = ComponentProps<typeof Link> & { variant?: Variant; size?: Size };
@@ -47,5 +54,11 @@ export function LinkButton({
   className,
   ...props
 }: LinkButtonProps) {
-  return <Link className={buttonClass(variant, size, className)} {...props} />;
+  return (
+    <Link
+      data-magnetic={size === "lg" ? "" : undefined}
+      className={buttonClass(variant, size, className)}
+      {...props}
+    />
+  );
 }

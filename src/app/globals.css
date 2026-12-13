@@ -193,6 +193,92 @@
   opacity: 1;
 }
 
+/* A soft light that follows the mouse across the page (components/site/pointer-effects.tsx). */
+.cursor-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-out-soft);
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    560px circle at var(--mx, 50%) var(--my, 50%),
+    rgb(239 43 63 / 0.07),
+    rgb(255 214 170 / 0.03) 40%,
+    transparent 70%
+  );
+}
+:root[data-pointer] .cursor-glow {
+  opacity: 1;
+}
+
+/* Cards that light up where the mouse is. */
+[data-spot] {
+  position: relative;
+  isolation: isolate;
+}
+[data-spot]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out-soft);
+  background: radial-gradient(
+    380px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgb(239 43 63 / 0.13),
+    transparent 65%
+  );
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-spot]:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Main buttons are drawn slightly towards the mouse. */
+[data-magnetic] {
+  transform: translate(var(--pull-x, 0px), var(--pull-y, 0px));
+  transition:
+    transform 0.45s var(--ease-out-soft),
+    background-color 0.2s ease-out,
+    color 0.2s ease-out;
+}
+[data-magnetic]:hover {
+  transition:
+    transform 0.12s linear,
+    background-color 0.2s ease-out,
+    color 0.2s ease-out;
+}
+
+/* A light passes once across a highlighted word when the page opens. */
+@keyframes sheen {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -20% 0;
+  }
+}
+@utility sheen {
+  @media (prefers-reduced-motion: no-preference) {
+    background-image: linear-gradient(
+      100deg,
+      var(--color-copper) 40%,
+      #ffd9dd 50%,
+      var(--color-copper) 60%
+    );
+    background-size: 250% 100%;
+    background-position: 120% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: sheen 2.6s cubic-bezier(0.45, 0, 0.25, 1) 0.9s both;
+  }
+}
+
 /* Pages in the customer area and dashboard ease in when you open them. */
 @keyframes page-in {
   from {
