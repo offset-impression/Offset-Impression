@@ -79,12 +79,14 @@ export function DieCutStory() {
       aria-labelledby="sheet-to-box"
       className={`relative border-y border-rule bg-paper-2/60 ${scroll ? "h-[340vh]" : ""}`}
     >
-      <div className={scroll ? "sticky top-0 h-dvh overflow-hidden" : "py-20"}>
+      <div
+        className={scroll ? "sticky top-0 flex h-dvh flex-col overflow-hidden lg:block" : "py-20"}
+      >
         {ready && (
           <div
             className={
               scroll
-                ? "pointer-events-none absolute inset-x-0 bottom-0 h-[56%] [mask-image:linear-gradient(to_bottom,transparent,black_14%)] lg:inset-y-0 lg:right-0 lg:left-auto lg:h-full lg:w-[62%] lg:[mask-image:linear-gradient(to_right,transparent,black_22%)]"
+                ? "pointer-events-none relative order-2 min-h-0 flex-1 [mask-image:linear-gradient(to_bottom,transparent,black_14%)] lg:absolute lg:inset-y-0 lg:right-0 lg:left-auto lg:h-full lg:w-[62%] lg:[mask-image:linear-gradient(to_right,transparent,black_22%)]"
                 : "relative mx-auto aspect-[4/3] max-w-3xl"
             }
           >
@@ -92,7 +94,9 @@ export function DieCutStory() {
           </div>
         )}
         <Container
-          className={scroll ? "relative flex h-full flex-col pt-24 lg:justify-center lg:pt-0" : ""}
+          className={
+            scroll ? "relative order-1 flex flex-col pt-20 lg:h-full lg:justify-center lg:pt-0" : ""
+          }
         >
           <div className="max-w-md">
             <Eyebrow>How a carton is made</Eyebrow>

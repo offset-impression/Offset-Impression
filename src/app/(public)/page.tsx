@@ -55,7 +55,7 @@ export default async function HomePage() {
     <>
       {/* Hero: 3D press that prints a sheet as you scroll */}
       <PressHero>
-        <Container className="flex h-full flex-col pt-10 pb-8 md:pt-16 lg:justify-center lg:pt-0">
+        <Container className="flex h-full flex-col pt-8 pb-4 md:pt-16 md:pb-8 lg:justify-center lg:pt-0">
           <div className="max-w-xl min-w-0 lg:max-w-[42%]">
             <Eyebrow>Printing &amp; packaging · {CONFIRMED.city}</Eyebrow>
             <h1 className="mt-5 animate-rise text-display font-semibold">
