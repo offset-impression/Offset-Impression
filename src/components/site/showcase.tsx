@@ -17,6 +17,7 @@ export function ShowcaseTile({
   return (
     <Link
       href={`/products/${slug}`}
+      data-tilt
       className={cn("group relative block overflow-hidden rounded-sm bg-paper-2", className)}
     >
       <Image

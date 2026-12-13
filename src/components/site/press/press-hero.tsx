@@ -33,8 +33,11 @@ export function PressHero({ children }: { children: ReactNode }) {
     if (!el) return;
     const onScroll = () => {
       const r = el.getBoundingClientRect();
-      const total = Math.max(1, r.height - window.innerHeight);
-      const p = Math.min(1, Math.max(0, -r.top / total));
+      // Large screens pin the hero while it prints; on phones it scrolls normally, so the
+      // job runs while the press passes up the screen.
+      const pinned = r.height > window.innerHeight * 1.5;
+      const total = pinned ? r.height - window.innerHeight : r.height * 0.7;
+      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, total)));
       state.current.progress = p;
       const s = Math.min(3, Math.floor(p * 4 + 1e-6));
       setStep((prev) => (prev === s ? prev : s));
@@ -54,11 +57,15 @@ export function PressHero({ children }: { children: ReactNode }) {
   return (
     <section
       ref={section}
-      className={`relative border-b border-rule paper-grain ${ready ? "h-[210vh]" : ""}`}
+      className={`relative border-b border-rule paper-grain ${ready ? "lg:h-[210vh]" : ""}`}
     >
-      <div className={ready ? "sticky top-0 h-dvh overflow-hidden" : ""}>
+      <div
+        className={
+          ready ? "flex flex-col lg:sticky lg:top-0 lg:block lg:h-dvh lg:overflow-hidden" : ""
+        }
+      >
         {ready && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%] [mask-image:linear-gradient(to_bottom,transparent,black_14%)] lg:inset-y-0 lg:right-0 lg:left-auto lg:h-full lg:w-[64%] lg:[mask-image:linear-gradient(to_right,transparent,black_22%)]">
+          <div className="pointer-events-none relative order-2 -mt-6 h-[78vw] max-h-[30rem] min-h-72 [mask-image:linear-gradient(to_bottom,transparent,black_14%)] lg:absolute lg:inset-y-0 lg:right-0 lg:left-auto lg:mt-0 lg:h-full lg:max-h-none lg:w-[64%] lg:[mask-image:linear-gradient(to_right,transparent,black_22%)]">
             <PressScene state={state} active={active} />
             <div className="absolute inset-x-0 bottom-4 flex justify-center gap-2 lg:bottom-8">
               {STEPS.map((s, i) => (
@@ -76,7 +83,7 @@ export function PressHero({ children }: { children: ReactNode }) {
             </div>
           </div>
         )}
-        <div className="relative h-full">{children}</div>
+        <div className="relative order-1 lg:h-full">{children}</div>
       </div>
       {ready && (
         <p className="sr-only">

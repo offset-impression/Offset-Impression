@@ -147,7 +147,8 @@
   }
 }
 
-/* Cards lift and tilt slightly towards you on hover. */
+/* Cards lift on hover. With data-tilt (see components/site/tilt.tsx) they also lean
+   towards the mouse in 3D, with a soft light that follows it. */
 @utility lift {
   transition:
     transform 0.35s var(--ease-out-soft),
@@ -158,6 +159,38 @@
       box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.7);
     }
   }
+}
+[data-tilt] {
+  position: relative;
+  transform-style: preserve-3d;
+  transition:
+    transform 0.5s var(--ease-out-soft),
+    box-shadow 0.5s var(--ease-out-soft);
+}
+[data-tilt][data-tilting] {
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))
+    translateY(-4px) scale(1.01);
+  box-shadow: 0 24px 50px -28px rgb(0 0 0 / 0.8);
+  transition:
+    transform 0.12s linear,
+    box-shadow 0.3s var(--ease-out-soft);
+}
+[data-tilt]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out-soft);
+  background: radial-gradient(
+    circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgb(255 255 255 / 0.14),
+    transparent 55%
+  );
+}
+[data-tilt][data-tilting]::after {
+  opacity: 1;
 }
 
 /* Pages in the customer area and dashboard ease in when you open them. */
