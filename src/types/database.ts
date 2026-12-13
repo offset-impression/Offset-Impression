@@ -1600,7 +1600,7 @@ export type Database = {
       };
       whatsapp_conversations: {
         Row: {
-          answers: Json;
+          answers: NonNullable<Json>;
           created_at: string;
           last_inbound_at: string | null;
           paused_until: string | null;
@@ -1612,7 +1612,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
-          answers?: Json;
+          answers?: NonNullable<Json>;
           created_at?: string;
           last_inbound_at?: string | null;
           paused_until?: string | null;
@@ -1623,7 +1623,7 @@ export type Database = {
           wa_id: string;
         };
         Update: {
-          answers?: Json;
+          answers?: NonNullable<Json>;
           created_at?: string;
           last_inbound_at?: string | null;
           paused_until?: string | null;

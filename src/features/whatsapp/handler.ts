@@ -138,7 +138,7 @@ async function handleMessage(db: Db, m: CustomerMessage) {
     wa_id: m.from,
     profile_name: m.profileName?.slice(0, 200) ?? null,
     step: result.state.step,
-    answers: result.state.answers as unknown as Json,
+    answers: result.state.answers as unknown as NonNullable<Json>,
     last_inbound_at: new Date(now).toISOString(),
     quote_request_id: quoteRequestId,
   });
