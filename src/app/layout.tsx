@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Inter_Tight, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 
+import { Analytics } from "@vercel/analytics/next";
+
 import { Connectivity } from "@/components/app/connectivity";
 import { publicEnv } from "@/lib/env/public";
 
@@ -53,6 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         {children}
         <Connectivity />
+        <Analytics />
       </body>
     </html>
   );

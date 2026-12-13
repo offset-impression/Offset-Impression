@@ -1598,6 +1598,82 @@ export type Database = {
         };
         Relationships: [];
       };
+      whatsapp_conversations: {
+        Row: {
+          answers: NonNullable<Json>;
+          created_at: string;
+          last_inbound_at: string | null;
+          paused_until: string | null;
+          profile_name: string | null;
+          quote_request_id: string | null;
+          step: string;
+          updated_at: string;
+          wa_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          answers?: NonNullable<Json>;
+          created_at?: string;
+          last_inbound_at?: string | null;
+          paused_until?: string | null;
+          profile_name?: string | null;
+          quote_request_id?: string | null;
+          step?: string;
+          updated_at?: string;
+          wa_id: string;
+        };
+        Update: {
+          answers?: NonNullable<Json>;
+          created_at?: string;
+          last_inbound_at?: string | null;
+          paused_until?: string | null;
+          profile_name?: string | null;
+          quote_request_id?: string | null;
+          step?: string;
+          updated_at?: string;
+          wa_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_conversations_quote_request_id_fkey";
+            columns: ["quote_request_id"];
+            isOneToOne: false;
+            referencedRelation: "quote_requests";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      whatsapp_messages: {
+        Row: {
+          body: string | null;
+          created_at: string;
+          direction: string;
+          id: number;
+          kind: string;
+          wa_id: string;
+          wa_message_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          body?: string | null;
+          created_at?: string;
+          direction: string;
+          id?: never;
+          kind: string;
+          wa_id: string;
+          wa_message_id?: string | null;
+        };
+        Update: {
+          body?: string | null;
+          created_at?: string;
+          direction?: string;
+          id?: never;
+          kind?: string;
+          wa_id?: string;
+          wa_message_id?: string | null;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;

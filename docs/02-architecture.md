@@ -56,6 +56,8 @@ Quotation line prices are entered by an admin. Acceptance copies them into the o
 **AD-6 — No secret (service-role) key in request paths.**
 All user requests use the user's own JWT, so RLS always applies. The secret key (`SUPABASE_SECRET_KEY`) is not used by the running app (staff are added by email after they sign up, through RLS-checked writes). If a future feature needs it, it lives only in `src/lib/supabase/admin.ts`, which cannot be imported by client code (`server-only`).
 
+*Exception — signed webhooks.* A webhook from another service has no user session. The WhatsApp chatbot webhook (`src/app/api/whatsapp/webhook`) uses the secret key, only after checking Meta's `X-Hub-Signature-256` signature with the app secret. It writes only its own tables (`whatsapp_conversations`, `whatsapp_messages`), stores leads through `submit_quote_request()` like the website form, and copies the customer's photos into that request's folder.
+
 **AD-7 — Direct-to-storage uploads, then registration.**
 Artwork files can be large. The browser uploads straight to Supabase Storage (resumable/TUS for large files) into a path the storage policies allow (`{account_id}/{artwork_id}/{uuid}-{filename}`). A server action then registers the version; the database checks that the object really exists and takes size and MIME type from the stored object rather than trusting the client. No update/delete storage policies exist for private buckets, so files are never replaced.
 
