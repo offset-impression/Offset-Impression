@@ -17,7 +17,7 @@ test.describe("customer enquiries", () => {
       buffer: PDF,
     });
     await expect(page.getByText("label artwork.pdf")).toBeVisible();
-    await page.getByRole("button", { name: "Send enquiry" }).click();
+    await page.getByRole("button", { name: "Send this enquiry now" }).click();
 
     await expect(page).toHaveURL(/\/account\/enquiries\/[0-9a-f-]{36}\?sent=1$/, {
       timeout: 30_000,
@@ -68,7 +68,7 @@ test.describe("customer enquiries", () => {
       el.closest("form")?.setAttribute("novalidate", "");
     });
     await qty.fill("0");
-    await page.getByRole("button", { name: "Send enquiry" }).click();
+    await page.getByRole("button", { name: "Send this enquiry now" }).click();
     await expect(page.getByText("Please check the highlighted answers.")).toBeVisible();
     await expect(page).toHaveURL(/\/enquiries\/new/);
   });
@@ -84,7 +84,7 @@ test.describe("customer enquiries", () => {
     await page
       .getByLabel("Describe it")
       .fill("Rigid gift box, matte black, gold foil logo on the lid.");
-    await page.getByRole("button", { name: "Send enquiry" }).click();
+    await page.getByRole("button", { name: "Send this enquiry now" }).click();
     await expect(page.getByText("Enquiry sent.")).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
     await expect(page.getByText("1200").or(page.getByText("1,200"))).toBeVisible();
@@ -99,7 +99,7 @@ test.describe("staff enquiry handling", () => {
     await customer(page, "enq-staff");
     const description = `Care labels for review ${Date.now()}`;
     await productEnquiry(page, description);
-    await page.getByRole("button", { name: "Send enquiry" }).click();
+    await page.getByRole("button", { name: "Send this enquiry now" }).click();
     await expect(page.getByText("Enquiry sent.")).toBeVisible({ timeout: 30_000 });
     const url = page.url().replace(/\?.*$/, "");
     const id = url.split("/").pop()!;
