@@ -46,7 +46,7 @@ export async function staffPage(page: Page, role: "admin" | "production", tag: s
 /** Customer sends the sample product enquiry; returns its id. */
 export async function sendProductEnquiry(page: Page, description: string) {
   await productEnquiry(page, description);
-  await page.getByRole("button", { name: "Send enquiry" }).click();
+  await page.getByRole("button", { name: "Send this enquiry now" }).click();
   await expect(page.getByText("Enquiry sent.")).toBeVisible({ timeout: 30_000 });
   return page.url().replace(/\?.*$/, "").split("/").pop()!;
 }
