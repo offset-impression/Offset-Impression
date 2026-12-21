@@ -55,6 +55,7 @@ has a playbook in `ops/agents/`. Every run starts fresh: read `ops/README.md`
   - `ops.agent_runs` — run log, read by the Manager.
   - `ops.insights` — research findings and ideas (`kind`: market, competitor, content_idea, growth_idea, seo, ads).
 - Website data (read only): `public.quote_requests` (status enum `quote_request_status`), `public.enquiries`.
+  QR-2026-00001 and QR-2026-00002 (Ayan Shah, 12 Dec 2026) were tests by the owner: never report them.
 - Vercel project `offset-impression`, team `team_8aWgefWh0r313A7BTcAHYt6O` (Web Analytics: count_pageviews etc.).
 - Email to the owner: Resend, from `Offset Impression Team <team@offsetimpression.com>` to `usmanwaseemuw88@gmail.com`.
 - Outreach email: sent through the owner's Gmail (Gmail connector) **from info@offsetimpression.com**, which is
