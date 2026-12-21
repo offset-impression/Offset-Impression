@@ -389,7 +389,7 @@ export function QuoteForm({
               >
                 <Input
                   id="deliveryCity"
-                  placeholder="e.g. Karachi"
+                  placeholder="e.g. Karachi, Dubai or New York"
                   value={values.deliveryCity ?? ""}
                   onChange={set("deliveryCity")}
                 />
@@ -484,7 +484,9 @@ export function QuoteForm({
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel"
-                placeholder="03XX XXXXXXX"
+                placeholder={
+                  (values.country ?? "PK") === "PK" ? "03XX XXXXXXX" : "+ country code and number"
+                }
                 value={values.phone ?? ""}
                 onChange={set("phone")}
                 aria-invalid={Boolean(errors.phone)}

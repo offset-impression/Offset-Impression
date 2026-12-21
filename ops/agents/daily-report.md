@@ -8,15 +8,18 @@ Goal: one short email that tells the owner exactly what needs him today, and con
    company_name, phone, request_type, quantity, status, created_at), plus any older than 24 h still in status 'new'
    (these are waiting for a reply: list them first).
 2. **Outreach**: from `ops.outreach` and `ops.leads`: emails sent today (first / follow-up), replies today
-   (`last_reply_at`), leads now 'interested', totals since start.
+   (`last_reply_at`), leads now 'interested', totals since start. Split by market: Pakistan, Gulf, International
+   (`ops.leads.country`). For replies from abroad, draft the owner's English answer (ask for artwork, size,
+   quantity and delivery city; never a price) so he can copy it into Gmail.
 3. **WhatsApp texts to send**: today's `ops.outreach` rows with channel 'whatsapp_draft'. For each, make a link
    `https://wa.me/<number>?text=<url-encoded text>`.
 4. **WhatsApp taps on the website**: count of `public.whatsapp_clicks` yesterday and in the last 7 days, and the
    top pages they came from.
 5. **Website visitors**: Vercel Web Analytics for production, yesterday and the last 7 days (count_pageviews;
-   top pages if available).
+   top pages and top countries if available, so the owner sees visitors from abroad). Also quote requests whose
+   `country_code` is not PK: list them first, they are export enquiries.
 6. **Team health**: for each agent, the latest `ops.agent_runs` row. Flag any agent whose last run failed, or that
-   has not run on schedule (lead-hunter: within 30 h on Mon-Sat; researcher: within 8 days; website-engineer:
+   has not run on schedule (lead-hunter: within 30 h on Mon-Sat; export-hunter: within 30 h on Mon-Fri, or 78 h after a Friday; researcher: within 8 days; website-engineer:
    within 8 days). Also any row stuck in 'running' for more than 3 hours.
 7. **New ideas**: `ops.insights` created in the last 24 h (titles only).
 

@@ -20,6 +20,10 @@ export type Audience = {
   points: { title: string; text: string }[];
   faqs: { q: string; a: string }[];
   whatsappMessage: string;
+  /** Pages for buyers outside Pakistan: export ordering steps, "worldwide" titles. */
+  market?: "export";
+  /** Picture for cards that link to the page (a file in /public/products, without .webp). */
+  image?: string;
 };
 
 export const AUDIENCES: Audience[] = [
@@ -347,8 +351,202 @@ export const AUDIENCES: Audience[] = [
     ],
     whatsappMessage: "Hello Offset Impression, I need printed Ramzan / Eid gift boxes.",
   },
+  {
+    slug: "clothing-labels-hang-tags",
+    market: "export",
+    image: "hang-tags",
+    name: "Clothing labels & hang tags (worldwide)",
+    eyebrow: "Garment trims · Made in Pakistan",
+    title: "Woven labels and hang tags,",
+    accent: "made in Karachi, shipped to you.",
+    description:
+      "Woven labels, care labels, hang tags, size and barcode stickers for clothing brands in the USA, UK, Europe and the Gulf, made by an offset press in Karachi, Pakistan.",
+    intro:
+      "For clothing, streetwear and kidswear brands anywhere: woven and care labels, printed hang tags and stickers, made to your artwork in Karachi, one of the world's big garment cities, and shipped to your door or your factory.",
+    quoteType: "garment-labels",
+    products: ["woven-labels", "hang-tags", "product-labels-on-rolls", "custom-die-cut-stickers"],
+    points: [
+      {
+        title: "Inside a garment hub",
+        text: "Karachi makes clothing for brands around the world, and Offset Impression has worked in printing and packaging here for around 30 years.",
+      },
+      {
+        title: "To your exact artwork",
+        text: "Send your logo, tech pack or a photo of your current label or tag. We quote that exact size, material and finish, in writing.",
+      },
+      {
+        title: "To your door or your factory",
+        text: "We pack for export and send to you, or deliver straight to your manufacturer if they are in Pakistan.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Do you ship labels and hang tags to the USA, UK and Europe?",
+        a: "Yes. Tell us the delivery country and city in your quote request, and the shipping method and cost are included in the quotation.",
+      },
+      {
+        q: "My clothes are made in Pakistan. Can you deliver to my factory?",
+        a: "Yes. We can deliver the labels and tags to your manufacturer in Pakistan, so they arrive with your production.",
+      },
+      {
+        q: "Can I see a proof before you print?",
+        a: "Yes. You approve a digital proof before production starts. Ask in your request if you also want a physical sample.",
+      },
+      {
+        q: "What is your minimum order and price?",
+        a: "Every job is quoted for its size, material, finish and quantity. Send the details and we reply with a written quotation.",
+      },
+    ],
+    whatsappMessage:
+      "Hello Offset Impression, I'm a clothing brand and need woven labels / hang tags.",
+  },
+  {
+    slug: "perfume-boxes",
+    market: "export",
+    image: "printed-folding-cartons",
+    name: "Perfume & fragrance boxes",
+    eyebrow: "Perfume packaging · Made in Pakistan",
+    title: "Perfume boxes",
+    accent: "that look as good as the scent.",
+    description:
+      "Printed perfume, attar and fragrance boxes, labels and stickers for brands in the UAE, Saudi Arabia, the USA, UK and Pakistan, from an offset press and die-cutter in Karachi.",
+    intro:
+      "Printed boxes, labels and stickers for perfume, oud, attar and body-mist brands, in Pakistan and abroad. Made to your bottle size and your artwork on our own offset press and die-cutter.",
+    quoteType: "packaging-studio",
+    products: ["printed-folding-cartons", "product-labels-on-rolls", "custom-die-cut-stickers"],
+    points: [
+      {
+        title: "Cut to your bottle",
+        text: "Boxes are die-cut on our own machine to the size of your bottle. Send the bottle size or a sample and we work from it.",
+      },
+      {
+        title: "Box, label and sticker together",
+        text: "Outer box, bottle label and seal sticker from one press, so colours and branding match across the set.",
+      },
+      {
+        title: "Close to the Gulf",
+        text: "Karachi is a short distance from Dubai, Sharjah, Riyadh and Jeddah. We ship to the Gulf, the USA, the UK and Europe.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Can you make boxes for my bottle size?",
+        a: "Yes. Send the bottle height, width and depth (or the box size you use now) with your quote request.",
+      },
+      {
+        q: "Which finishes can I ask for?",
+        a: "Tell us the look you want, for example gold foil, embossing or a matt or gloss finish, and the quotation states exactly what we will make.",
+      },
+      {
+        q: "Do you deliver to the UAE and Saudi Arabia?",
+        a: "Yes. Tell us the delivery city and the shipping method and cost are included in the quotation.",
+      },
+      {
+        q: "How much do perfume boxes cost?",
+        a: "It depends on the size, board, finish and quantity, so every job is quoted. Request a quote and we reply in writing.",
+      },
+    ],
+    whatsappMessage: "Hello Offset Impression, I need printed perfume boxes.",
+  },
+  {
+    slug: "cosmetics-skincare-boxes",
+    market: "export",
+    image: "product-labels-on-rolls",
+    name: "Cosmetics & skincare boxes",
+    eyebrow: "Beauty packaging · Made in Pakistan",
+    title: "Boxes and labels",
+    accent: "for beauty and skincare brands.",
+    description:
+      "Printed folding cartons, product labels and stickers for cosmetics, skincare, haircare and soap brands in Pakistan, the Gulf, the USA and the UK.",
+    intro:
+      "Folding cartons, jar and bottle labels and seal stickers for skincare, haircare, soap and make-up brands, made to your size and artwork in Karachi.",
+    quoteType: "packaging-studio",
+    products: ["printed-folding-cartons", "product-labels-on-rolls", "custom-die-cut-stickers"],
+    points: [
+      {
+        title: "A carton for every product",
+        text: "Serums, creams, soaps or gift sets: each carton is die-cut to the size of your product.",
+      },
+      {
+        title: "Labels that match the box",
+        text: "Product labels on rolls and seal stickers printed with the carton, so the whole range looks consistent.",
+      },
+      {
+        title: "Proof first, then print",
+        text: "You approve a digital proof before production starts, so text, colours and codes are checked first.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Can you print the ingredients and barcode on the box?",
+        a: "Yes. We print your artwork as supplied, including ingredient lists, barcodes and batch areas. Please check that the text meets the rules of the country where you sell.",
+      },
+      {
+        q: "Do you ship outside Pakistan?",
+        a: "Yes. Tell us the delivery country and city and the shipping method and cost are included in the quotation.",
+      },
+      {
+        q: "What does it cost?",
+        a: "Every job is quoted for its size, board, finish and quantity. Request a quote and we reply in writing.",
+      },
+    ],
+    whatsappMessage: "Hello Offset Impression, I need cosmetics / skincare boxes and labels.",
+  },
+  {
+    slug: "medicine-boxes",
+    market: "export",
+    image: "medicine-cartons",
+    name: "Medicine & supplement boxes",
+    eyebrow: "Pharma packaging · Made in Pakistan",
+    title: "Medicine cartons and inserts,",
+    accent: "printed with care.",
+    description:
+      "Printed medicine cartons, package inserts, leaflets and labels for pharmaceutical, nutraceutical and supplement companies in Pakistan and abroad.",
+    intro:
+      "Medicine and supplement cartons, package inserts and leaflets, and product labels for pharmaceutical, herbal and nutraceutical companies, printed to your approved artwork.",
+    quoteType: "medical-pharmaceutical-cartons",
+    products: [
+      "medicine-cartons",
+      "package-inserts-and-leaflets",
+      "product-labels-on-rolls",
+      "printed-folding-cartons",
+    ],
+    points: [
+      {
+        title: "Your approved artwork, exactly",
+        text: "We print the artwork your regulatory team approved, and you sign off a proof before production.",
+      },
+      {
+        title: "Carton and insert together",
+        text: "Cartons, folded inserts and labels from one press, so a product's packaging arrives as a set.",
+      },
+      {
+        title: "For local and export brands",
+        text: "We supply companies in Pakistan and can ship to buyers abroad. Tell us where the packaging is going.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Do you print package inserts (leaflets)?",
+        a: "Yes. Send the size, paper and folding you need with the artwork and we include them in the quotation.",
+      },
+      {
+        q: "Can I approve the artwork before printing?",
+        a: "Yes. You approve a proof before production starts, so text and codes are checked first.",
+      },
+      {
+        q: "What does it cost?",
+        a: "Every job is quoted for its size, board, finish and quantity. Request a quote and we reply in writing.",
+      },
+    ],
+    whatsappMessage: "Hello Offset Impression, I need medicine / supplement cartons.",
+  },
 ];
 
 export function getAudience(slug: string) {
   return AUDIENCES.find((a) => a.slug === slug) ?? null;
 }
+
+/** Audiences for buyers in Pakistan (the default) and outside it. */
+export const LOCAL_AUDIENCES = AUDIENCES.filter((a) => a.market !== "export");
+export const EXPORT_AUDIENCES = AUDIENCES.filter((a) => a.market === "export");

@@ -32,7 +32,8 @@ export async function SiteFooter() {
               </p>
             </div>
             <p className="mt-4 max-w-xs text-paper/60">
-              Printing and packaging in {CONFIRMED.city} for {CONFIRMED.experience}.
+              Printing and packaging in {CONFIRMED.city} for {CONFIRMED.experience}. Shipping across
+              Pakistan and worldwide.
             </p>
             <dl className="mt-8 space-y-3 text-sm">
               <div>

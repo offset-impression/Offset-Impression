@@ -13,6 +13,7 @@ import { ClientsStrip } from "@/components/site/clients";
 import { WhatsAppButton } from "@/components/site/whatsapp";
 import { ShowcaseTile } from "@/components/site/showcase";
 import { getCatalogue } from "@/features/catalogue/queries";
+import { EXPORT_AUDIENCES } from "@/features/marketing/audiences";
 import { getCompanyProfile, whatsappLink } from "@/lib/site/company";
 import { CONFIRMED } from "@/lib/site/facts";
 import { MACHINES } from "@/lib/site/machines";
@@ -20,7 +21,7 @@ import { MACHINES } from "@/lib/site/machines";
 export const metadata: Metadata = {
   title: { absolute: "Offset Impression | Printing & Packaging Company in Karachi" },
   description:
-    "Packaging, commercial print, panaflex, medical and pharmaceutical cartons, garment labels and sticker labels from Offset Impression, Karachi. Request a quotation.",
+    "Packaging, commercial print, panaflex, medical and pharmaceutical cartons, garment labels and sticker labels from Offset Impression, Karachi, shipped across Pakistan and worldwide. Request a quotation.",
   alternates: { canonical: "/" },
 };
 
@@ -57,15 +58,15 @@ export default async function HomePage() {
       <PressHero>
         <Container className="flex h-full flex-col pt-8 pb-4 md:pt-16 md:pb-8 lg:justify-center lg:pt-0">
           <div className="max-w-xl min-w-0 lg:max-w-[42%]">
-            <Eyebrow>Printing &amp; packaging · {CONFIRMED.city}</Eyebrow>
+            <Eyebrow>Printing &amp; packaging · {CONFIRMED.city} · Ships worldwide</Eyebrow>
             <h1 className="mt-5 animate-rise text-display font-semibold">
               Printing <br className="hidden sm:block" />
-              &amp; packaging <Accent className="sheen">from Karachi.</Accent>
+              &amp; packaging <Accent className="sheen">from Karachi to the world.</Accent>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-graphite md:mt-7 md:text-xl">
               Offset Impression has worked in printing and packaging for {CONFIRMED.experience}.
-              Packaging, cartons, labels and print, quoted to your exact requirements and managed by
-              one team.
+              Packaging, cartons, labels and print for brands in Pakistan and abroad, quoted to your
+              exact requirements and managed by one team.
             </p>
             <div className="mt-7 flex flex-wrap gap-3 md:mt-10">
               <LinkButton href="/quote" size="lg">
@@ -85,7 +86,7 @@ export default async function HomePage() {
                 `${CONFIRMED.experience.replace(/^\w/, (c) => c.toUpperCase())} in the trade`,
               ],
               ["Based in", `${CONFIRMED.city}, ${CONFIRMED.countryName}`],
-              ["Pricing", "Quoted to your specification"],
+              ["Ships to", "Pakistan & worldwide"],
             ].map(([k, v]) => (
               <div
                 key={k}
@@ -98,6 +99,47 @@ export default async function HomePage() {
               </div>
             ))}
           </dl>
+        </Container>
+      </section>
+
+      <section aria-label="For brands outside Pakistan" className="border-b border-rule stage">
+        <Container className="grid gap-8 py-12 md:grid-cols-12 md:py-16">
+          <div className="md:col-span-4">
+            <Eyebrow className="text-paper/50">Worldwide</Eyebrow>
+            <h2 className="mt-4 text-title font-semibold">
+              Made in Karachi. <Accent>Shipped to your door.</Accent>
+            </h2>
+            <p className="mt-3 text-paper/65">
+              Labels, tags and boxes for brands in the USA, the UK, Europe and the Gulf.
+            </p>
+            <Link
+              href="/export"
+              className="mt-5 inline-block font-medium text-copper underline-offset-4 hover:underline"
+            >
+              How ordering from abroad works →
+            </Link>
+          </div>
+          <ul className="grid gap-px overflow-hidden rounded-sm bg-paper/15 sm:grid-cols-2 md:col-span-8">
+            {EXPORT_AUDIENCES.map((a) => (
+              <li key={a.slug}>
+                <Link
+                  href={`/for/${a.slug}`}
+                  data-spot=""
+                  className="group flex h-full items-center justify-between gap-4 bg-ink p-5 transition-colors hover:bg-ink-2"
+                >
+                  <span className="font-display text-lg font-semibold group-hover:text-copper">
+                    {a.name.replace(/ \(worldwide\)$/, "")}
+                  </span>
+                  <span
+                    aria-hidden
+                    className="text-copper transition-transform group-hover:translate-x-1"
+                  >
+                    →
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </Container>
       </section>
 

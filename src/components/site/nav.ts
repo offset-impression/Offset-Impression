@@ -1,6 +1,7 @@
 export const MAIN_NAV = [
   { href: "/", label: "Home" },
   { href: "/services", label: "Services" },
+  { href: "/export", label: "Worldwide" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ] as const;
@@ -10,6 +11,7 @@ export const FOOTER_COMPANY = [
   { href: "/capabilities", label: "Capabilities" },
   { href: "/work", label: "Our work" },
   { href: "/industries", label: "Industries" },
+  { href: "/export", label: "Worldwide shipping" },
   { href: "/process", label: "How we work" },
   { href: "/bulk-orders", label: "Bulk orders" },
 ] as const;
