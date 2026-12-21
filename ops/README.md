@@ -60,6 +60,9 @@ has a playbook in `ops/agents/`. Every run starts fresh: read `ops/README.md`
 - Outreach email: sent through the owner's Gmail (Gmail connector) **from info@offsetimpression.com**, which is
   set up in Gmail as the default "Send mail as" address; replies to info@ are forwarded into the same inbox.
   Signed "Usman Waseem, Offset Impression".
+- **Links in outreach emails**: write web addresses as plain text without "http://", "https://" or "www."
+  (for example `offsetimpression.com/export`, `wa.me/923700699564`). The Gmail connector wraps full URLs in
+  google.com/url redirects, which look odd and spammy. Never send a body that contains "http".
 - **Sender check (before the first outreach email of every run):** create a Gmail draft to
   usmanwaseemuw88@gmail.com with subject "sender check", read it back with `get_draft`, then delete it. If its
   From address is not info@offsetimpression.com, **send no outreach emails or follow-ups this run**: still check
