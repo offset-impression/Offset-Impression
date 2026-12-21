@@ -37,7 +37,7 @@ Set `country` on every lead (ISO code: PK, AE, SA, ...) and use the segments 'pe
 - Insert into `ops.leads` with `on conflict do nothing`. Fill `reason` with one line on why they need us (what
   they sell, what packaging/labels/books they must be using), and `source_url` where you found the contact.
 
-## 3. Send first emails (max 10)
+## 3. Send first emails (only if today's sender check in `ops/README.md` passed) (max 10)
 
 - Choose `status='new'` leads with an email, `fit_score >= 6`, not in `ops.suppression`, highest score first.
 - Write each email yourself, specific to the business. Plain text, English (Roman Urdu phrases are fine for small
