@@ -58,6 +58,8 @@ All user requests use the user's own JWT, so RLS always applies. The secret key 
 
 *Exception — signed webhooks.* A webhook from another service has no user session. The WhatsApp chatbot webhook (`src/app/api/whatsapp/webhook`) uses the secret key, only after checking Meta's `X-Hub-Signature-256` signature with the app secret. It writes only its own tables (`whatsapp_conversations`, `whatsapp_messages`), stores leads through `submit_quote_request()` like the website form, and copies the customer's photos into that request's folder.
 
+*Exception — anonymous counters.* `src/app/api/track/whatsapp` records a tap on a WhatsApp button of the public website. It writes one row (page path and country only, nothing about the person) to `whatsapp_clicks`, which nobody but staff can read, and only when the tapped number is the company's own.
+
 **AD-7 — Direct-to-storage uploads, then registration.**
 Artwork files can be large. The browser uploads straight to Supabase Storage (resumable/TUS for large files) into a path the storage policies allow (`{account_id}/{artwork_id}/{uuid}-{filename}`). A server action then registers the version; the database checks that the object really exists and takes size and MIME type from the stored object rather than trusting the client. No update/delete storage policies exist for private buckets, so files are never replaced.
 

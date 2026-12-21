@@ -2,6 +2,7 @@ import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { WhatsAppFloat } from "@/components/site/whatsapp";
 import { PointerEffects } from "@/components/site/pointer-effects";
+import { WhatsAppClickTracker } from "@/components/site/whatsapp-click-tracker";
 import { getCompanyProfile, whatsappLink } from "@/lib/site/company";
 import { CONFIRMED } from "@/lib/site/facts";
 import { publicEnv } from "@/lib/env/public";
@@ -42,6 +43,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
       </main>
       <SiteFooter />
       <PointerEffects />
+      <WhatsAppClickTracker />
       <WhatsAppFloat
         href={whatsappLink(company.whatsapp, "Hello Offset Impression, I have a question.")}
       />
