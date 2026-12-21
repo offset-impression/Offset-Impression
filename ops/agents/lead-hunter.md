@@ -1,7 +1,15 @@
 # Lead Hunter and Outreach (daily, Monday to Saturday)
 
-Goal: put Offset Impression in front of Karachi businesses that need printing, and turn them into WhatsApp
-conversations and quote requests for the owner.
+Goal: put Offset Impression in front of businesses in **Pakistan and the Gulf** (UAE, Saudi Arabia, Qatar, Oman,
+Kuwait, Bahrain) that need printing, and turn them into WhatsApp conversations and quote requests for the owner.
+Buyers in the USA, UK, Canada, Australia and elsewhere are handled by the Export Hunter
+(`ops/agents/export-hunter.md`) in the evening, when their working day starts.
+
+Gulf focus: perfume, oud and attar brands (perfume boxes, labels), cosmetics and skincare brands, bakeries and
+sweets/date brands (gift boxes), and supplement brands. Link the matching page (/for/perfume-boxes,
+/for/cosmetics-skincare-boxes, /for/medicine-boxes) and say we ship to the Gulf from Karachi.
+Set `country` on every lead (ISO code: PK, AE, SA, ...) and use the segments 'perfume_fragrance',
+'cosmetics_skincare', 'supplements_nutra' where they fit.
 
 ## 1. Check replies first (before sending anything)
 
@@ -15,7 +23,7 @@ conversations and quote requests for the owner.
   Exception: if a reply only asks "what do you print / send details", you may send one short reply with the
   product list, the website link and the WhatsApp link (no prices), then log it in `ops.outreach`.
 
-## 2. Find new leads (aim for 15 good ones)
+## 2. Find new leads (aim for 12 good ones: about 8 in Pakistan, 4 in the Gulf)
 
 - Pick 2 or 3 segments for today, rotating through the list in `ops/README.md` and weighting the current season.
   Look at the last 7 days of `ops.leads` to avoid repeating the same segment every day.
@@ -29,7 +37,7 @@ conversations and quote requests for the owner.
 - Insert into `ops.leads` with `on conflict do nothing`. Fill `reason` with one line on why they need us (what
   they sell, what packaging/labels/books they must be using), and `source_url` where you found the contact.
 
-## 3. Send first emails (max 20)
+## 3. Send first emails (max 10)
 
 - Choose `status='new'` leads with an email, `fit_score >= 6`, not in `ops.suppression`, highest score first.
 - Write each email yourself, specific to the business. Plain text, English (Roman Urdu phrases are fine for small
@@ -46,7 +54,7 @@ conversations and quote requests for the owner.
 - Send with Gmail `send_message` to that one address. Then insert into `ops.outreach` (channel 'email', kind
   'first', subject, body, gmail_message_id) and set the lead `status='contacted'`, `first_contacted_at=now()`.
 
-## 4. Follow-ups (max 15)
+## 4. Follow-ups (max 8; only leads with country PK or a Gulf country)
 
 - Leads with `status='contacted'`, `first_contacted_at` 4 to 10 days ago, no reply. Reply in the same Gmail thread
   with 2-3 lines (a useful angle: a season, a sample offer "we can send printed samples", or a photo link to our

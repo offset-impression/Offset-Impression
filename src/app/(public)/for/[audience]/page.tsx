@@ -13,6 +13,33 @@ import { AUDIENCES, getAudience } from "@/features/marketing/audiences";
 import { getCompanyProfile, whatsappLink } from "@/lib/site/company";
 import { CONFIRMED } from "@/lib/site/facts";
 
+const LOCAL_STEPS = [
+  [
+    "Tell us what you need",
+    "Send the product, size, quantity and your logo or artwork, online or on WhatsApp.",
+  ],
+  ["Get your quotation", "We reply with a clear price. You decide, with no obligation."],
+  [
+    "Approve and we print",
+    "Approve the proof, pay by JazzCash or bank transfer, and we start production.",
+  ],
+];
+
+const EXPORT_STEPS = [
+  [
+    "Send your artwork",
+    "Use the quote form or WhatsApp: product, size, quantity, artwork and the delivery country.",
+  ],
+  [
+    "Get a written quotation",
+    "Printing, packing and shipping to your door, in one quotation. You decide, with no obligation.",
+  ],
+  [
+    "Approve, pay, we ship",
+    "Approve the digital proof, pay by international bank transfer, and we produce and ship your order.",
+  ],
+];
+
 export function generateStaticParams() {
   return AUDIENCES.map((a) => ({ audience: a.slug }));
 }
@@ -24,7 +51,10 @@ export async function generateMetadata({
   const a = getAudience(audience);
   if (!a) return {};
   return {
-    title: `${a.name}: printing & packaging in ${CONFIRMED.city}`,
+    title:
+      a.market === "export"
+        ? `${a.name}: made in ${CONFIRMED.city}, ${CONFIRMED.countryName}, shipped worldwide`
+        : `${a.name}: printing & packaging in ${CONFIRMED.city}`,
     description: a.description,
     alternates: { canonical: `/for/${a.slug}` },
   };
@@ -73,7 +103,9 @@ export default async function AudiencePage({ params }: PageProps<"/for/[audience
           <Breadcrumbs
             items={[
               { href: "/", label: "Home" },
-              { href: "/industries", label: "Industries" },
+              a.market === "export"
+                ? { href: "/export", label: "Worldwide" }
+                : { href: "/industries", label: "Industries" },
               { href: `/for/${a.slug}`, label: a.name },
             ]}
           />
@@ -108,17 +140,7 @@ export default async function AudiencePage({ params }: PageProps<"/for/[audience
 
       <Section eyebrow="How it works" title={<>Three steps to your order.</>}>
         <ol className="grid gap-10 md:grid-cols-3">
-          {[
-            [
-              "Tell us what you need",
-              "Send the product, size, quantity and your logo or artwork, online or on WhatsApp.",
-            ],
-            ["Get your quotation", "We reply with a clear price. You decide, with no obligation."],
-            [
-              "Approve and we print",
-              "Approve the proof, pay by JazzCash or bank transfer, and we start production.",
-            ],
-          ].map(([title, text], i) => (
+          {(a.market === "export" ? EXPORT_STEPS : LOCAL_STEPS).map(([title, text], i) => (
             <li key={title} className="border-t border-rule pt-6">
               <p className="font-mono text-xs text-copper">Step {i + 1}</p>
               <h3 className="mt-3 text-lg font-semibold">{title}</h3>

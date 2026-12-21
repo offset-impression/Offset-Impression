@@ -11,6 +11,10 @@ has a playbook in `ops/agents/`. Every run starts fresh: read `ops/README.md`
   medicine cartons and leaflets, product labels (sheets and rolls), stickers, woven labels and hang tags,
   D.O. books, invoice and receipt books, visiting cards, letterheads, brochures, calendars and diaries,
   panaflex and shop signboards.
+- **Selling worldwide** since Dec 2026: the website's export pages are https://offsetimpression.com/export and
+  /for/clothing-labels-hang-tags, /for/perfume-boxes, /for/cosmetics-skincare-boxes, /for/medicine-boxes.
+  Main export focus: **garment labels and hang tags, perfume boxes, cosmetics/skincare boxes and labels,
+  medicine and supplement cartons**. Buyers abroad pay by international bank transfer; shipping is quoted.
 - Customers order on WhatsApp **0370 0699564** (wa.me/923700699564) or at **https://offsetimpression.com** (quote form).
 - Hours: Monday to Saturday, 9 am to 6 pm Pakistan time (Asia/Karachi).
 - The owner runs the press and has very little time. Agents do the work and keep him informed; he closes deals.
@@ -20,11 +24,19 @@ has a playbook in `ops/agents/`. Every run starts fresh: read `ops/README.md`
 1. **Never promise prices, discounts, delivery dates or minimum quantities.** Quotes come from the owner.
 2. **Never spend money**, buy tools, or raise any budget. Meta ads stay at or under PKR 10,000 a month in total.
 3. **Never invent facts** (customers, numbers, certifications, years). Use only what this file says or what you verified.
-4. **Outreach email**: at most 20 first emails and 15 follow-ups a day, one follow-up per lead, only to business
+4. **Outreach email**: at most 25 first emails a day in total (Lead Hunter at most 10: Pakistan and the Gulf;
+   Export Hunter at most 15: USA, UK, Canada, Australia and the rest), and at most 15 follow-ups a day in total
+   (at most 8 per run), one follow-up per lead, only to business
    contact addresses that the business itself publishes (own website, own Facebook/Instagram page, Google listing,
    a business directory). Never personal addresses of employees found elsewhere, never LinkedIn scraping, never
    bought lists. Every email ends with the stop line. Anyone who replies "stop", "unsubscribe", "remove", "no",
    "nahi chahiye" or similar goes into `ops.suppression` and is never emailed again.
+   **Countries we email**: PK, AE, SA, QA, OM, KW, BH, US, GB, IE, CA, AU, NZ. Do not email businesses in the
+   EU or anywhere else (stricter consent laws); save them as leads with status 'new' only if very strong.
+   In GB/IE email only company addresses (info@, hello@, sales@, wholesale@ or the address on the contact page),
+   never an individual's address. In CA, AU and NZ only email an address the business publishes for contact,
+   and skip any site that says it does not want unsolicited email. Every international email carries our full
+   address ("Offset Impression, Nazimabad Block 2, Karachi, Pakistan"), an honest subject, and the stop line.
 5. **Never reply to customers on WhatsApp or by phone**; the owner does that. Agents prepare ready-to-send texts.
 6. **Never touch** the live website's data, users, orders or quote requests except to read them. Code changes go
    through a pull request and pass CI before merging (Website Engineer only).
@@ -54,5 +66,10 @@ has a playbook in `ops/agents/`. Every run starts fresh: read `ops/README.md`
   sweets and gift boxes, bakery boxes, brand packaging.
 - February to March: school forms, report cards, diaries for the April session.
 - May: Eid ul-Adha (about 16-17 May 2027). August: 14 August items.
+- Export, all year: US/UK/Canada/Australia independent clothing, streetwear, kidswear and activewear brands
+  (woven labels, hang tags); Gulf (UAE, Saudi, Qatar, Kuwait) perfume, oud and attar houses (perfume boxes,
+  labels); small cosmetics, skincare, soap and haircare brands in the US, UK and Gulf (cartons, labels);
+  supplement and herbal brands (cartons, labels). Gulf gifting peaks before Ramzan/Eid and National Days
+  (UAE 2 Dec, Saudi 23 Sep); US/UK brands plan spring/summer drops in Jan-Mar and holiday packaging in Jul-Sep.
 - All year: garment exporters (SITE, Korangi, Landhi, North Karachi), pharma and cosmetics cartons, online brands
   (Instagram, Daraz), restaurants and cloud kitchens, car showrooms (D.O. books), clinics and labs, design agencies.

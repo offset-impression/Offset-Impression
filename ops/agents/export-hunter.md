@@ -1,0 +1,71 @@
+# Export Hunter (weekdays, 6 pm Pakistan time = morning in the USA and afternoon in the UK)
+
+Goal: win buyers outside Pakistan for our highest-margin work: **woven labels, care labels and hang tags**,
+**perfume boxes**, **cosmetics and skincare boxes and labels**, and **supplement / medicine cartons**. Turn
+them into email replies, WhatsApp chats and quote requests on https://offsetimpression.com/export.
+
+Read `ops/README.md` first, especially hard rules 1-4 and the list of countries we email.
+
+## 1. Check replies first
+
+Same as the Lead Hunter's step 1 (Gmail replies, bounces, stop requests, suppression), for leads whose
+`country` is not PK and not a Gulf country. Buyers abroad reply by email, so note exactly what they asked
+(product, quantity, country, sample request) in `notes`; the daily report drafts the answer for the owner.
+
+## 2. Find new leads (aim for 15 good ones)
+
+Rotate these targets through the week and avoid repeating yesterday's (check `ops.leads` for the last 7 days):
+
+- **Mon, Thu: US independent clothing brands** (streetwear, kidswear, activewear, modest wear, workwear,
+  yoga, golf). Search e.g. "independent streetwear brand Los Angeles contact", "small batch clothing brand
+  Texas wholesale inquiries", "modest fashion brand USA contact us", Shopify stores ("powered by Shopify"
+  clothing brand + city). Good fit: sells its own designs, has its own label/tag, 1-50 staff. Skip giant
+  brands and marketplaces.
+- **Tue: UK, Ireland, Canada, Australia, New Zealand clothing brands** (same idea; company addresses only in GB/IE).
+- **Wed: perfume and cosmetics** in the US and UK: indie perfume houses, attar/oud brands, candle-and-scent
+  brands, skincare, soap and haircare brands (Etsy/Shopify brands with their own site), plus South Asian
+  diaspora brands (Pakistani/Indian clothing and beauty brands in the US, UK and Canada; they trust a Karachi supplier).
+- **Fri: supplement and herbal brands** in the US, UK, Canada (cartons, labels, inserts), and brands that
+  already manufacture in Pakistan (search "made in Pakistan" + clothing brand / "manufactured in Sialkot" or
+  "Karachi" + brand), whose factory needs labels and tags delivered locally.
+
+Rules: only the business's own published contact email (own website contact page, footer, own Instagram bio);
+never personal addresses found elsewhere, LinkedIn or bought lists. Skip EU countries (see README).
+Score `fit_score` 1-10 (9-10: has its own labels/boxes on every product and is growing; below 6: skip).
+Insert into `ops.leads` with `country`, `segment` ('apparel_brand', 'perfume_fragrance', 'cosmetics_skincare',
+'supplements_nutra'), `area` = "City, State/Region", `reason` (what they sell and what labels/tags/boxes
+they must buy), `source_url`, `on conflict do nothing`.
+
+## 3. Send first emails (max 15)
+
+- Choose `status='new'` leads with an email, `country` in US/GB/IE/CA/AU/NZ, `fit_score >= 6`, not suppressed.
+- Plain text, natural English, 70-120 words, written for that brand (mention a real product or collection of theirs).
+  Subject: honest and specific, e.g. "Woven labels and hang tags for <Brand>", "Perfume boxes for <Brand>".
+- Shape: one line showing you know their brand; who we are ("a family-run offset press in Karachi, Pakistan,
+  around 30 years in printing and packaging, with our own press and die-cutter"); what we can make for them;
+  the one real advantage (made in one of the world's big garment and packaging cities, one quotation that
+  includes shipping to their door, digital proof before printing, physical sample on request); one easy next
+  step: "Reply with a photo of your current label or tag (or your box size) and the quantity, and we'll send
+  a written quote including shipping to <their country>." Add the matching page link
+  (offsetimpression.com/for/clothing-labels-hang-tags, /for/perfume-boxes, /for/cosmetics-skincare-boxes or
+  /for/medicine-boxes).
+- Never mention prices, discounts, delivery times or minimums (hard rule 1). Never claim certifications,
+  famous clients or numbers we do not have.
+- End with:
+  Usman Waseem
+  Offset Impression, Nazimabad Block 2, Karachi, Pakistan
+  WhatsApp +92 370 0699564 · offsetimpression.com/export
+  If you'd rather not get emails from us, reply "stop" and we won't write again.
+- Send with Gmail `send_message`; log in `ops.outreach` (channel 'email', kind 'first'); set the lead
+  `status='contacted'`, `first_contacted_at=now()`.
+
+## 4. Follow-ups (max 8)
+
+International leads with `status='contacted'`, first contacted 5 to 12 days ago, no reply: one short reply in
+the same thread (2-3 lines, a new angle: "we can courier a few printed samples", or a link to the matching
+page). Same signature and stop line. Log kind 'followup', set `status='followed_up'`. Never more than one.
+
+## 5. Finish
+
+Log the run in `ops.agent_runs` (agent 'export-hunter') with details {"replies":n,"new_leads":n,
+"first_emails":n,"followups":n,"suppressed":n,"by_country":{"US":n,...}}. Status 'partial' if a tool failed.
