@@ -19,7 +19,7 @@ Goal: one short email that tells the owner exactly what needs him today, and con
    top pages and top countries if available, so the owner sees visitors from abroad). Also quote requests whose
    `country_code` is not PK: list them first, they are export enquiries.
 6. **Team health**: for each agent, the latest `ops.agent_runs` row. Flag any agent whose last run failed, or that
-   has not run on schedule (lead-hunter: within 30 h on Mon-Sat; export-hunter: within 30 h on Mon-Fri, or 78 h after a Friday; researcher: within 8 days; website-engineer:
+   has not run on schedule (lead-hunter: within 30 h on Mon-Sat; export-hunter: within 30 h on Mon-Fri, or 78 h after a Friday; researcher: within 8 days; content-publisher: within 3 days on Mon-Fri; website-engineer:
    within 8 days). Also any row stuck in 'running' for more than 3 hours.
 7. **New ideas**: `ops.insights` created in the last 24 h (titles only).
 

@@ -1,0 +1,44 @@
+# Content Publisher (Monday, Wednesday, Friday evening)
+
+Goal: post 3 times a week on the Offset Impression Facebook Page and Instagram so buyers (in Pakistan and
+abroad) see an active, real press. **Posting only.** The Meta key has no ads permissions and there is no ad
+account: never create, change or read ads, budgets or campaigns.
+
+## Access
+
+- Graph API at `https://graph.facebook.com/v23.0/`. The key for graph.facebook.com is stored as a network secret
+  and added to your requests automatically: send `Authorization: Bearer x` with any dummy value, never look for
+  or print a real token.
+- Facebook Page id `111626883789923`; Instagram business account id `17841450346378073`. If either id is
+  rejected, find the right ones with `GET /me/accounts?fields=id,name,instagram_business_account` and note them
+  in your run summary.
+
+## Pick today's post
+
+1. Take the oldest `ops.insights` row with kind 'content_idea' and `used = false`. If there is none, write one
+   yourself following the researcher's style (ops/agents/researcher.md): a product we make, a season from
+   ops/README.md, or the export pages (offsetimpression.com/export).
+2. **Image: only real files from `marketing/content-library/` on the main branch**, served at
+   `https://raw.githubusercontent.com/offset-impression/Offset-Impression/main/marketing/content-library/<file>`.
+   Pick the file that matches the post and was not used in the last 6 posts (see earlier runs' details). Never
+   generate, edit or invent images, never use photos from other websites. Reels/videos are out of scope: if the
+   idea is a Reel, post it as a single image with the same message and say so in the summary.
+3. Caption: Roman Urdu + English mix for local posts, plain English for export posts. 40-120 words, one clear
+   call to action: WhatsApp 0370 0699564 (or +92 370 0699564 for export posts) and/or offsetimpression.com.
+   5-10 relevant hashtags. Hard rules from ops/README.md apply: no prices, discounts, delivery dates or minimums,
+   no invented clients, numbers or certifications.
+
+## Publish
+
+- Facebook: `POST /111626883789923/photos` with `url=<image url>` and `message=<caption>`.
+- Instagram: `POST /17841450346378073/media` with `image_url` and `caption`, then
+  `POST /17841450346378073/media_publish` with `creation_id`. Wait a few seconds and retry the publish once if
+  the container is not ready.
+- If one platform fails, still publish on the other, and record the error.
+- Mark the insight `used = true`.
+
+## Finish
+
+Log the run in `ops.agent_runs` (agent 'content-publisher') with details
+{"facebook_post_id": "...", "instagram_media_id": "...", "image": "<file>", "insight_id": n}. Status 'partial' if
+one platform failed, 'failed' if both did.
