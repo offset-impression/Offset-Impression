@@ -30,7 +30,11 @@ account: never create, change or read ads, budgets or campaigns.
 
 ## Publish
 
-- Facebook: `POST /111626883789923/photos` with `url=<image url>` and `message=<caption>`.
+- Facebook needs a Page token. Get it and use it inside **one** shell command, without printing, logging or
+  saving it anywhere: `PT=$(curl -s -H "Authorization: Bearer x" ".../111626883789923?fields=access_token" | python3 -c
+"import sys,json;print(json.load(sys.stdin)['access_token'])")` then `POST /111626883789923/photos` with
+  `url=<image url>`, `message=<caption>` and `access_token=$PT` (use `--data-urlencode`), then `unset PT`.
+  Print only the response's `id` / `post_id` or error message.
 - Instagram: `POST /17841450346378073/media` with `image_url` and `caption`, then
   `POST /17841450346378073/media_publish` with `creation_id`. Wait a few seconds and retry the publish once if
   the container is not ready.
