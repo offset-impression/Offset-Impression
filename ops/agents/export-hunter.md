@@ -36,7 +36,7 @@ Insert into `ops.leads` with `country`, `segment` ('apparel_brand', 'perfume_fra
 'supplements_nutra'), `area` = "City, State/Region", `reason` (what they sell and what labels/tags/boxes
 they must buy), `source_url`, `on conflict do nothing`.
 
-## 3. Send first emails (max 15)
+## 3. Send first emails (only if today's sender check in `ops/README.md` passed) (max 15)
 
 - Choose `status='new'` leads with an email, `country` in US/GB/IE/CA/AU/NZ, `fit_score >= 6`, not suppressed.
 - Plain text, natural English, 70-120 words, written for that brand (mention a real product or collection of theirs).

@@ -57,7 +57,14 @@ has a playbook in `ops/agents/`. Every run starts fresh: read `ops/README.md`
 - Website data (read only): `public.quote_requests` (status enum `quote_request_status`), `public.enquiries`.
 - Vercel project `offset-impression`, team `team_8aWgefWh0r313A7BTcAHYt6O` (Web Analytics: count_pageviews etc.).
 - Email to the owner: Resend, from `Offset Impression Team <team@offsetimpression.com>` to `usmanwaseemuw88@gmail.com`.
-- Outreach email: the owner's Gmail (Gmail connector), signed "Usman Waseem, Offset Impression".
+- Outreach email: sent through the owner's Gmail (Gmail connector) **from info@offsetimpression.com**, which is
+  set up in Gmail as the default "Send mail as" address; replies to info@ are forwarded into the same inbox.
+  Signed "Usman Waseem, Offset Impression".
+- **Sender check (before the first outreach email of every run):** create a Gmail draft to
+  usmanwaseemuw88@gmail.com with subject "sender check", read it back with `get_draft`, then delete it. If its
+  From address is not info@offsetimpression.com, **send no outreach emails or follow-ups this run**: still check
+  replies and find and save leads, set the run status 'partial' with "sender is not info@offsetimpression.com"
+  in the summary, so the daily report tells the owner to finish the Gmail "Send mail as" setup.
 
 ## Seasons to sell into
 
