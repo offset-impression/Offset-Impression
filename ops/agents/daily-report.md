@@ -11,12 +11,14 @@ Goal: one short email that tells the owner exactly what needs him today, and con
    (`last_reply_at`), leads now 'interested', totals since start.
 3. **WhatsApp texts to send**: today's `ops.outreach` rows with channel 'whatsapp_draft'. For each, make a link
    `https://wa.me/<number>?text=<url-encoded text>`.
-4. **Website visitors**: Vercel Web Analytics for production, yesterday and the last 7 days (count_pageviews;
+4. **WhatsApp taps on the website**: count of `public.whatsapp_clicks` yesterday and in the last 7 days, and the
+   top pages they came from.
+5. **Website visitors**: Vercel Web Analytics for production, yesterday and the last 7 days (count_pageviews;
    top pages if available).
-5. **Team health**: for each agent, the latest `ops.agent_runs` row. Flag any agent whose last run failed, or that
+6. **Team health**: for each agent, the latest `ops.agent_runs` row. Flag any agent whose last run failed, or that
    has not run on schedule (lead-hunter: within 30 h on Mon-Sat; researcher: within 8 days; website-engineer:
    within 8 days). Also any row stuck in 'running' for more than 3 hours.
-6. **New ideas**: `ops.insights` created in the last 24 h (titles only).
+7. **New ideas**: `ops.insights` created in the last 24 h (titles only).
 
 ## Write the email
 
@@ -25,7 +27,7 @@ Goal: one short email that tells the owner exactly what needs him today, and con
   skipping empty ones:
   1. **Aaj aap ka kaam (needs you)**: quote requests waiting for a reply (with tap-to-call / WhatsApp links),
      interested replies with a suggested reply the owner can copy, WhatsApp texts with tap-to-send links.
-  2. **Numbers**: emails sent, replies, interested, new leads, website visitors, quote requests.
+  2. **Numbers**: emails sent, replies, interested, new leads, website visitors, WhatsApp taps on the website, quote requests.
   3. **Team**: one line per agent (ran OK / problem). If there is a problem, say what you did or what the owner
      must do.
   4. **Ideas**: up to 3.

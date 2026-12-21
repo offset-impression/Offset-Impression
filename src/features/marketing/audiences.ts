@@ -250,6 +250,103 @@ export const AUDIENCES: Audience[] = [
     ],
     whatsappMessage: "Hello Offset Impression, I need D.O. books for my car showroom.",
   },
+  {
+    slug: "calendars-diaries",
+    name: "Calendars, diaries & greeting cards",
+    eyebrow: "2027 calendars & diaries · Karachi",
+    title: "Your name on their desk",
+    accent: "all year long.",
+    description:
+      "Custom printed 2027 wall and desk calendars, diaries, greeting cards and New Year gifts for companies, banks, pharma companies and showrooms in Karachi.",
+    intro:
+      "Wall and desk calendars, diaries, greeting cards and envelopes printed with your logo, for clients, dealers and staff. One printer for the whole New Year order.",
+    quoteType: "commercial-print-studio",
+    products: ["business-cards-and-letterheads", "brochures-and-flyers", "custom-die-cut-stickers"],
+    points: [
+      {
+        title: "Seen every single day",
+        text: "A calendar or diary stays on a client's desk or wall for twelve months. Few adverts last that long.",
+      },
+      {
+        title: "Printed with your brand",
+        text: "Your logo, colours, products and contact details on every page, from a design you send or one we discuss with you.",
+      },
+      {
+        title: "Plan the whole set together",
+        text: "Calendars, diaries, greeting cards, envelopes and letterheads in one order, so everything matches.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Which calendars can you print?",
+        a: "Wall calendars and desk calendars, in the size and number of pages you need. Tell us the type, size and quantity in your request.",
+      },
+      {
+        q: "Can you put our logo and photos on each month?",
+        a: "Yes. Send your logo and pictures, or tell us what you want to show, and we'll quote for the design and printing.",
+      },
+      {
+        q: "When should we order?",
+        a: "As early as you can, because the New Year is the busiest time for calendars. Send your request and we'll confirm the timing in the quotation.",
+      },
+      {
+        q: "How much does it cost?",
+        a: "It depends on the size, pages, paper and quantity, so every job is quoted. Request a quote and we'll reply with a clear price.",
+      },
+    ],
+    whatsappMessage: "Hello Offset Impression, I need 2027 calendars / diaries for my company.",
+  },
+  {
+    slug: "ramzan-eid-gift-boxes",
+    name: "Ramzan & Eid gift boxes",
+    eyebrow: "Ramzan & Eid packaging · Karachi",
+    title: "Eid gifts deserve",
+    accent: "a box to remember.",
+    description:
+      "Custom printed Eid gift boxes, mithai and sweets boxes, Ramzan hampers, bakery boxes, stickers and labels for sweet shops, bakeries, brands and companies in Karachi.",
+    intro:
+      "Gift boxes, mithai and sweets boxes, hamper packaging, sealing stickers and labels printed with your brand, for the busiest selling season of the year.",
+    quoteType: "packaging-studio",
+    products: [
+      "food-and-bakery-boxes",
+      "printed-folding-cartons",
+      "custom-die-cut-stickers",
+      "product-labels-on-rolls",
+    ],
+    points: [
+      {
+        title: "Your best season of the year",
+        text: "Ramzan and Eid are when customers buy the most gifts and sweets. A printed box makes yours the one they remember.",
+      },
+      {
+        title: "Boxes sized for what you sell",
+        text: "Mithai, dates, bakery items, dry fruit or corporate gifts: tell us what goes inside and we'll quote the size and style that fits.",
+      },
+      {
+        title: "Book early, sell without stress",
+        text: "Packaging demand rises sharply before Ramzan. Getting your quote and design approved early keeps your stock ready for the rush.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Can you print Eid designs with our brand?",
+        a: "Yes. Send your logo and any design ideas, or ask us to discuss the design with you, along with the box size and quantity.",
+      },
+      {
+        q: "Do you make boxes for corporate Eid gifts?",
+        a: "Yes. Companies order gift boxes and hampers for clients and staff. Tell us what the gift is and how many you need.",
+      },
+      {
+        q: "When should we order for Eid?",
+        a: "Well before Ramzan starts, because it is the busiest season for packaging. Send your request now and we'll confirm the timing in the quotation.",
+      },
+      {
+        q: "How much does it cost?",
+        a: "It depends on size, material, finish and quantity, so every job is quoted. Request a quote and we'll reply with a clear price.",
+      },
+    ],
+    whatsappMessage: "Hello Offset Impression, I need printed Ramzan / Eid gift boxes.",
+  },
 ];
 
 export function getAudience(slug: string) {

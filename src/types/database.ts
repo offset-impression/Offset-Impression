@@ -1598,6 +1598,28 @@ export type Database = {
         };
         Relationships: [];
       };
+      whatsapp_clicks: {
+        Row: {
+          country: string | null;
+          created_at: string;
+          id: number;
+          page: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          country?: string | null;
+          created_at?: string;
+          id?: never;
+          page: string;
+        };
+        Update: {
+          country?: string | null;
+          created_at?: string;
+          id?: never;
+          page?: string;
+        };
+        Relationships: [];
+      };
       whatsapp_conversations: {
         Row: {
           answers: NonNullable<Json>;

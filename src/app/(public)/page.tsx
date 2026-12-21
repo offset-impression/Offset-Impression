@@ -101,6 +101,37 @@ export default async function HomePage() {
         </Container>
       </section>
 
+      <section aria-label="Now booking" className="border-b border-rule bg-paper-2/60">
+        <Container className="grid gap-4 py-6 sm:grid-cols-2">
+          {[
+            ["/for/calendars-diaries", "Now booking", "2027 calendars, diaries & greeting cards"],
+            ["/for/ramzan-eid-gift-boxes", "Book early", "Ramzan & Eid gift and mithai boxes"],
+          ].map(([href, tag, label]) => (
+            <Link
+              key={href}
+              href={href}
+              data-spot=""
+              className="group flex items-center justify-between gap-4 rounded-sm border border-rule bg-paper p-5 hover:border-copper"
+            >
+              <span>
+                <span className="block font-mono text-[0.7rem] tracking-[0.14em] text-copper uppercase">
+                  {tag}
+                </span>
+                <span className="mt-1 block font-display text-lg font-semibold group-hover:text-copper">
+                  {label}
+                </span>
+              </span>
+              <span
+                aria-hidden
+                className="text-copper transition-transform group-hover:translate-x-1"
+              >
+                →
+              </span>
+            </Link>
+          ))}
+        </Container>
+      </section>
+
       <Marquee items={catalogue.categories.map((c) => c.name)} />
 
       <ClientsStrip />
