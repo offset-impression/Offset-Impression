@@ -18,7 +18,9 @@ Set `country` on every lead (ISO code: PK, AE, SA, ...) and use the segments 'pe
 - For each reply: set the lead `status` to 'replied' (or 'interested' if they ask for a rate, sample, catalogue,
   or a call), set `last_reply_at`, and add a short note. If they say stop / not interested, set 'do_not_contact'
   and insert the address into `ops.suppression`.
-- Bounces (mailer-daemon): suppress that address with reason 'bounced'.
+- Bounces: search Gmail `from:(mailer-daemon OR postmaster) newer_than:3d` and also messages titled "Undeliverable"
+  or "Delivery has failed" (Microsoft 365 bounces come from postmaster). Suppress each failed address with
+  reason 'bounced' and set that lead to 'do_not_contact' with a note to reach them by phone instead.
 - **Do not answer replies yourself.** The Manager's daily report tells the owner who replied and drafts a reply.
   Exception: if a reply only asks "what do you print / send details", you may send one short reply with the
   product list, the website link and the WhatsApp link (no prices), then log it in `ops.outreach`.
@@ -45,13 +47,15 @@ Set `country` on every lead (ISO code: PK, AE, SA, ...) and use the segments 'pe
   "Woven labels and hang tags for <Company>", "2027 calendars for <Company>".
 - Shape: one line showing you know what they do; one line on what we can print for them; proof (own press and
   die-cutter in Nazimabad, about 30 years); one easy next step: "Send your size and quantity on WhatsApp
-  (wa.me/923700699564) and we'll send a rate the same day", plus the website.
+  (wa.me/923700699564) and we'll send you a rate", plus the website. Never promise when the rate or the job
+  will be ready ("same day", "within 24 hours"): the owner decides that.
 - End with:
   Usman Waseem
   Offset Impression, Nazimabad Block 2, Karachi
   WhatsApp 0370 0699564 · offsetimpression.com
   If you'd rather not get emails from us, reply "stop" and we won't write again.
-- Send with Gmail `send_message` to that one address. Then insert into `ops.outreach` (channel 'email', kind
+- Send with Gmail `send_message` to that one address. Then insert into `ops.outreach` (body = the exact text you
+  sent, never a summary) (channel 'email', kind
   'first', subject, body, gmail_message_id) and set the lead `status='contacted'`, `first_contacted_at=now()`.
 
 ## 4. Follow-ups (max 8; only leads with country PK or a Gulf country)

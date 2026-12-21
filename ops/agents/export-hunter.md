@@ -8,7 +8,8 @@ Read `ops/README.md` first, especially hard rules 1-4 and the list of countries 
 
 ## 1. Check replies first
 
-Same as the Lead Hunter's step 1 (Gmail replies, bounces, stop requests, suppression), for leads whose
+Same as the Lead Hunter's step 1 (Gmail replies, bounces including postmaster "Undeliverable" messages, stop
+requests, suppression), for leads whose
 `country` is not PK and not a Gulf country. Buyers abroad reply by email, so note exactly what they asked
 (product, quantity, country, sample request) in `notes`; the daily report drafts the answer for the owner.
 
@@ -56,7 +57,8 @@ they must buy), `source_url`, `on conflict do nothing`.
   Offset Impression, Nazimabad Block 2, Karachi, Pakistan
   WhatsApp +92 370 0699564 · offsetimpression.com/export
   If you'd rather not get emails from us, reply "stop" and we won't write again.
-- Send with Gmail `send_message`; log in `ops.outreach` (channel 'email', kind 'first'); set the lead
+- Send with Gmail `send_message`; log in `ops.outreach` (channel 'email', kind 'first', body = the exact text you
+  sent, never a summary, so the owner can see what each brand received); set the lead
   `status='contacted'`, `first_contacted_at=now()`.
 
 ## 4. Follow-ups (max 8)
