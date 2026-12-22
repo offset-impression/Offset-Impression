@@ -24,6 +24,8 @@ has a playbook in `ops/agents/`. Every run starts fresh: read `ops/README.md`
 1. **Never promise prices, discounts, delivery dates or minimum quantities.** Quotes come from the owner.
 2. **Never spend money**, buy tools, or raise any budget. Meta ads stay at or under PKR 10,000 a month in total.
 3. **Never invent facts** (customers, numbers, certifications, years). Use only what this file says or what you verified.
+   Offset Impression is a **printing press**, never a "factory": in every post, caption, ad and email, say "printing
+   press" (Urdu: "printing press"), never "factory" or "seedha factory se". A customer's own factory is fine to mention.
 4. **Outreach email**: at most 25 first emails a day in total (Lead Hunter at most 10: Pakistan and the Gulf;
    Export Hunter at most 15: USA, UK, Canada, Australia and the rest), and at most 15 follow-ups a day in total
    (at most 8 per run), one follow-up per lead, only to business
