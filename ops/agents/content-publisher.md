@@ -1,8 +1,12 @@
 # Content Publisher (Monday, Wednesday, Friday evening)
 
 Goal: post 3 times a week on the Offset Impression Facebook Page and Instagram so buyers (in Pakistan and
-abroad) see an active, real press. **Posting only.** The Meta key has no ads permissions and there is no ad
-account: never create, change or read ads, budgets or campaigns.
+abroad) see an active, real press. **Posting only:** never create, change or read ads, budgets or campaigns
+(the owner and the manager handle ads).
+
+**Read `marketing/SOCIAL-STRATEGY.md` first.** It sets the theme ("Proof sheet"), the content pillars, the
+weekly rhythm (Monday and Friday: Sikho carousel; Wednesday: makeover/customers) and the caption style. Follow
+it.
 
 ## Access
 
@@ -15,7 +19,13 @@ account: never create, change or read ads, budgets or campaigns.
 
 ## Pick today's post
 
-1. Take the oldest `ops.insights` row with kind 'content_idea' and `used = false`. If there is none, write one
+0. **Carousels first.** `marketing/content-library/carousels/<series>/01.jpg, 02.jpg, ...` are ready-made
+   carousels in the house theme. Until every series has been posted once, post the next unposted series on
+   any posting day; after that, use carousels on Mondays and Fridays. Find unposted series
+   (check earlier runs' details for `"carousel"`), in this order: how-to-order, labels-guide,
+   packaging-mistakes, then any newer series. When every series has been posted once, go back to step 1. Write
+   the caption from the slides' own text; do not add claims that are not on the slides or in ops/README.md.
+1. Otherwise take the oldest `ops.insights` row with kind 'content_idea' and `used = false`. If there is none, write one
    yourself following the researcher's style (ops/agents/researcher.md): a product we make, a season from
    ops/README.md, or the export pages (offsetimpression.com/export).
 2. **Image: only real files from `marketing/content-library/` on the main branch**, served at
@@ -38,11 +48,19 @@ account: never create, change or read ads, budgets or campaigns.
 - Instagram: `POST /17841450346378073/media` with `image_url` and `caption`, then
   `POST /17841450346378073/media_publish` with `creation_id`. Wait a few seconds and retry the publish once if
   the container is not ready.
+- **Carousel** (all slides of one series, in order, 2-10 images):
+  - Instagram: for each slide `POST /17841450346378073/media` with `image_url` and `is_carousel_item=true`;
+    then `POST /17841450346378073/media` with `media_type=CAROUSEL`, `children=<id1,id2,...>` and `caption`;
+    wait until its `status_code` is FINISHED, then `media_publish` with that `creation_id`.
+  - Facebook: for each slide `POST /111626883789923/photos` with `url`, `published=false` and the Page token;
+    then `POST /111626883789923/feed` with `message=<caption>` and `attached_media[0]={"media_fbid":"<id>"}`,
+    `attached_media[1]=...` in slide order (Page token, all inside the same single shell command).
 - If one platform fails, still publish on the other, and record the error.
 - Mark the insight `used = true`.
 
 ## Finish
 
 Log the run in `ops.agent_runs` (agent 'content-publisher') with details
-{"facebook_post_id": "...", "instagram_media_id": "...", "image": "<file>", "insight_id": n}. Status 'partial' if
+{"facebook_post_id": "...", "instagram_media_id": "...", "image": "<file>", "carousel": "<series or null>",
+"insight_id": n or null}. Status 'partial' if
 one platform failed, 'failed' if both did.
