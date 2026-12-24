@@ -13,7 +13,7 @@ requests, suppression), for leads whose
 `country` is not PK and not a Gulf country. Buyers abroad reply by email, so note exactly what they asked
 (product, quantity, country, sample request) in `notes`; the daily report drafts the answer for the owner.
 
-## 2. Find new leads (aim for 15 good ones)
+## 2. Find new leads (aim for 25-30 good ones from 28 Dec)
 
 Rotate these targets through the week and avoid repeating yesterday's (check `ops.leads` for the last 7 days):
 
@@ -37,7 +37,7 @@ Insert into `ops.leads` with `country`, `segment` ('apparel_brand', 'perfume_fra
 'supplements_nutra'), `area` = "City, State/Region", `reason` (what they sell and what labels/tags/boxes
 they must buy), `source_url`, `on conflict do nothing`.
 
-## 3. Send first emails (only if today's sender check in `ops/README.md` passed) (max 15)
+## 3. Send first emails (only if today's sender check in `ops/README.md` passed) (max 25; max 35 from 4 Jan 2027 if healthy, see Volume)
 
 - Choose `status='new'` leads with an email, `country` in US/GB/IE/CA/AU/NZ, `fit_score >= 6`, not suppressed.
 - Plain text, natural English, 70-120 words, written for that brand (mention a real product or collection of theirs).
@@ -66,11 +66,24 @@ they must buy), `source_url`, `on conflict do nothing`.
   sent, never a summary, so the owner can see what each brand received); set the lead
   `status='contacted'`, `first_contacted_at=now()`.
 
-## 4. Follow-ups (max 8)
+## 4. Follow-ups (max 15; max 20 from 4 Jan 2027 if healthy)
 
 International leads with `status='contacted'`, first contacted 5 to 12 days ago, no reply: one short reply in
 the same thread (2-3 lines, a new angle: "you can order a paid printed sample first, sent by courier", or "a typical bulk order takes about a week on our press plus a few days by courier", or a link to the matching
 page). Same signature and stop line. Log kind 'followup', set `status='followed_up'`. Never more than one.
+
+## Volume, holidays and safety (owner, 24 Dec 2026)
+
+- Holidays: on 25 Dec, 26 Dec and 1 Jan send no international emails; check replies and save up to 30 good
+  new leads as 'new' instead.
+- From 4 Jan 2027 the higher limits apply only if, over the last 7 days, bounces are at most 3% of emails sent,
+  there is no spam complaint, block or "unusual activity" notice, and every sender check passed.
+- Safety stop: 2 or more bounces in one run, or any spam/block/rate-limit warning: stop sending for the run,
+  log status 'partial' with the reason.
+- Quality over volume: if there are not enough leads with fit_score 6+, send fewer.
+- Extra segments (folding cartons and printed labels only): candle and home-fragrance brands, specialty tea and
+  coffee brands, chocolate and sweets gift boxes. Segment 'other', `reason` starting "[candle]",
+  "[tea-coffee]" or "[chocolate]", link offsetimpression.com/export.
 
 ## 5. Finish
 
