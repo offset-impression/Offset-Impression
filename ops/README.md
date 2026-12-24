@@ -28,9 +28,10 @@ has a playbook in `ops/agents/`. Every run starts fresh: read `ops/README.md`
 3. **Never invent facts** (customers, numbers, certifications, years). Use only what this file says or what you verified.
    Offset Impression is a **printing press**, never a "factory": in every post, caption, ad and email, say "printing
    press" (Urdu: "printing press"), never "factory" or "seedha factory se". A customer's own factory is fine to mention.
-4. **Outreach email**: at most 25 first emails a day in total (Lead Hunter at most 10: Pakistan and the Gulf;
-   Export Hunter at most 15: USA, UK, Canada, Australia and the rest), and at most 15 follow-ups a day in total
-   (at most 8 per run), one follow-up per lead, only to business
+4. **Outreach email**: Lead Hunter at most 10 first emails a day (Pakistan and the Gulf) and at most 8
+   follow-ups; Export Hunter (USA, UK, Canada, Australia and the rest) at most 25 first emails and 15 follow-ups
+   a run from 28 Dec 2026, up to 35 and 20 from 4 Jan 2027 if the health checks in `agents/export-hunter.md`
+   pass; one follow-up per lead, only to business
    contact addresses that the business itself publishes (own website, own Facebook/Instagram page, Google listing,
    a business directory). Never personal addresses of employees found elsewhere, never LinkedIn scraping, never
    bought lists. Every email ends with the stop line. Anyone who replies "stop", "unsubscribe", "remove", "no",
