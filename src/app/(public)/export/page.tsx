@@ -99,7 +99,7 @@ const FAQS = [
   },
   {
     q: "How do I pay from abroad?",
-    a: "By international bank transfer to our business account in Pakistan.",
+    a: "By international bank transfer. Payment details come with your written quotation. Samples are paid in full first, and bulk orders need an advance before production starts.",
   },
   {
     q: "Can I get a sample first?",
