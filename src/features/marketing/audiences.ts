@@ -382,7 +382,7 @@ export const AUDIENCES: Audience[] = [
     faqs: [
       {
         q: "Do you ship labels and hang tags to the USA, UK and Europe?",
-        a: "Yes. Tell us the delivery country and city in your quote request, and the shipping method and cost are included in the quotation.",
+        a: "Yes. Tell us the delivery country and city in your quote request, and we send it by international courier. The courier charge is paid by the buyer and shown separately in the quotation.",
       },
       {
         q: "My clothes are made in Pakistan. Can you deliver to my factory?",
@@ -390,7 +390,7 @@ export const AUDIENCES: Audience[] = [
       },
       {
         q: "Can I see a proof before you print?",
-        a: "Yes. You approve a digital proof before production starts. Ask in your request if you also want a physical sample.",
+        a: "Yes. You approve a digital proof before production starts. Printed samples are also available: they are paid, plus the courier charge, and quoted first.",
       },
       {
         q: "What is your minimum order and price?",
@@ -439,7 +439,7 @@ export const AUDIENCES: Audience[] = [
       },
       {
         q: "Do you deliver to the UAE and Saudi Arabia?",
-        a: "Yes. Tell us the delivery city and the shipping method and cost are included in the quotation.",
+        a: "Yes. Tell us the delivery city and we send it by international courier. The courier charge is paid by the buyer and shown separately in the quotation.",
       },
       {
         q: "How much do perfume boxes cost?",
@@ -483,7 +483,7 @@ export const AUDIENCES: Audience[] = [
       },
       {
         q: "Do you ship outside Pakistan?",
-        a: "Yes. Tell us the delivery country and city and the shipping method and cost are included in the quotation.",
+        a: "Yes. Tell us the delivery country and city and we send it by international courier. The courier charge is paid by the buyer and shown separately in the quotation.",
       },
       {
         q: "What does it cost?",

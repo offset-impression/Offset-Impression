@@ -44,14 +44,19 @@ they must buy), `source_url`, `on conflict do nothing`.
   Subject: honest and specific, e.g. "Woven labels and hang tags for <Brand>", "Perfume boxes for <Brand>".
 - Shape: one line showing you know their brand; who we are ("a family-run offset press in Karachi, Pakistan,
   around 30 years in printing and packaging, with our own press and die-cutter"); what we can make for them;
-  the one real advantage (made in one of the world's big garment and packaging cities, one quotation that
-  includes shipping to their door, digital proof before printing, physical sample on request); one easy next
+  the one real advantage (made in one of the world's big garment and packaging cities, our own press,
+  free digital proof before printing, paid printed sample on request, usually about 1 week production + 2-4 days courier for bulk); one easy next
   step: "Reply with a photo of your current label or tag (or your box size) and the quantity, and we'll send
-  a written quote including shipping to <their country>." Add the matching page link
+  a written quote, with the courier charge to <their country> shown separately." Add the matching page link
   (offsetimpression.com/for/clothing-labels-hang-tags, /for/perfume-boxes, /for/cosmetics-skincare-boxes or
   /for/medicine-boxes).
-- Never mention prices, discounts, delivery times or minimums (hard rule 1). Never claim certifications,
-  famous clients or numbers we do not have.
+- Never mention prices, discounts or minimums (hard rule 1). Never claim certifications, famous clients,
+  numbers we do not have, or past exports: we have not shipped abroad before, so never write "we already ship
+  to..." or "brands abroad trust us".
+- Owner-approved export terms you MAY state, always as "usually" (never a promised date): bulk orders preferred;
+  production usually about 1 week for a bulk order after proof approval; then usually 2-4 working days by
+  international courier; courier charges are paid by the buyer and shown separately in the quotation; printed
+  samples are paid, plus courier. Exact dates and costs only come in the owner's quotation.
 - End with:
   Usman Waseem
   Offset Impression, Nazimabad Block 2, Karachi, Pakistan
@@ -64,7 +69,7 @@ they must buy), `source_url`, `on conflict do nothing`.
 ## 4. Follow-ups (max 8)
 
 International leads with `status='contacted'`, first contacted 5 to 12 days ago, no reply: one short reply in
-the same thread (2-3 lines, a new angle: "we can courier a few printed samples", or a link to the matching
+the same thread (2-3 lines, a new angle: "you can order a paid printed sample first, sent by courier", or "a typical bulk order takes about a week on our press plus a few days by courier", or a link to the matching
 page). Same signature and stop line. Log kind 'followup', set `status='followed_up'`. Never more than one.
 
 ## 5. Finish

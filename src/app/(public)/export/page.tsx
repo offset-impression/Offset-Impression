@@ -28,10 +28,17 @@ const WHY = [
     text: `We print on our own offset press in Nazimabad, ${CONFIRMED.city}, then die-cut and finish in-house. We have worked in printing and packaging for ${CONFIRMED.experience}.`,
   },
   {
-    title: "One quotation, door to door",
-    text: "Printing, export packing and shipping to your address in one written quotation, so you know the full cost before you decide.",
+    title: "Built for bulk orders",
+    text: "International courier costs the same whether the box is half full or full, so bulk orders give you the best value per piece. One written quotation shows the printing and the courier charge separately.",
   },
 ];
+
+const PRESS = [
+  ["die-cutting", "Our die-cutting press shapes every box and tag"],
+  ["paper-cutting", "Paper and board cut to size before printing"],
+  ["stripping", "Waste stripped by hand after die-cutting"],
+  ["finished-cartons", "Finished cartons counted and packed"],
+] as const;
 
 const STEPS = [
   [
@@ -40,7 +47,7 @@ const STEPS = [
   ],
   [
     "Get a written quotation",
-    "Printing, packing and shipping, in writing. Ask for a physical sample if you want to feel the material first.",
+    "Printing in writing, with the courier charge to your country shown separately. Want to feel the material first? Order a paid sample.",
   ],
   [
     "Approve the proof",
@@ -48,8 +55,26 @@ const STEPS = [
   ],
   [
     "Pay and we ship",
-    "Pay by international bank transfer. We produce, pack for export and ship to you, your warehouse or your factory.",
+    "Pay by international bank transfer. We produce (usually about 1 week for a bulk order), pack for export and send it by international courier.",
   ],
+];
+
+const TIMELINE = [
+  {
+    big: "~1 week",
+    title: "Production",
+    text: "For most bulk orders, after you approve the proof. Bigger or more complex jobs can take longer; your quotation gives the date.",
+  },
+  {
+    big: "2–4 days",
+    title: "Courier",
+    text: "Usually 2 to 4 working days door to door by international courier once it leaves Karachi, depending on your country and customs.",
+  },
+  {
+    big: "You choose",
+    title: "Shipping paid by the buyer",
+    text: "The courier charge is shown separately in your quotation, so you see the real cost before you pay. Import duties and taxes in your country are the buyer's.",
+  },
 ];
 
 const SHIP_TO = [
@@ -70,7 +95,7 @@ const SHIP_TO = [
 const FAQS = [
   {
     q: "Do you ship to my country?",
-    a: "We ship to the USA, Canada, the UK, Europe, the Gulf, Australia and most other countries. Put your delivery country in the quote request and shipping is included in the quotation.",
+    a: "We send by international courier to the USA, Canada, the UK, Europe, the Gulf, Australia and most other countries. Put your delivery country in the quote request and the courier charge is shown in the quotation.",
   },
   {
     q: "How do I pay from abroad?",
@@ -78,7 +103,19 @@ const FAQS = [
   },
   {
     q: "Can I get a sample first?",
-    a: "Yes. You always approve a digital proof, and you can ask for a physical sample in your request. The quotation says what it includes.",
+    a: "Yes. You always approve a free digital proof before printing. Printed samples are paid, plus the courier charge to your country, and we quote both before you decide.",
+  },
+  {
+    q: "How long does it take?",
+    a: "Usually about 1 week of production for a bulk order after you approve the proof, then 2 to 4 working days by international courier. It depends on the order and your country; your quotation gives the exact timeline.",
+  },
+  {
+    q: "Who pays for shipping?",
+    a: "The buyer. We send by international courier and show the courier charge separately in the quotation. Import duties and taxes in your country are also the buyer's.",
+  },
+  {
+    q: "Is there a minimum order?",
+    a: "We focus on bulk orders for international buyers, because courier charges make very small orders expensive per piece. Tell us your quantity and we'll tell you honestly if it makes sense.",
   },
   {
     q: "My products are made in Pakistan. Can you deliver to my factory?",
@@ -89,7 +126,7 @@ const FAQS = [
     a: "We work Monday to Saturday, 9 am to 6 pm Pakistan time (GMT+5). That covers the whole working day in the Gulf and the morning in the UK and Europe. Messages from the USA are read first thing in our morning.",
   },
   {
-    q: "What does it cost and what is the minimum order?",
+    q: "What does it cost?",
     a: "Every job is quoted for its size, material, finish and quantity. Send the details and we reply with a written quotation.",
   },
 ];
@@ -181,6 +218,44 @@ export default async function ExportPage() {
         </div>
       </Section>
 
+      <Section
+        eyebrow="Inside our press"
+        title={
+          <>
+            Real machines. <Accent>Real people.</Accent>
+          </>
+        }
+        intro="Photos from our own printing press in Nazimabad, Karachi. No stock photos."
+      >
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+          {PRESS.map(([file, caption]) => (
+            <figure key={file}>
+              <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-paper-2">
+                <Image
+                  src={`/press/${file}.webp`}
+                  alt={caption}
+                  fill
+                  sizes="(min-width: 768px) 25vw, 50vw"
+                  className="object-cover"
+                />
+              </div>
+              <figcaption className="mt-3 text-sm text-graphite">{caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <p className="mt-8 text-graphite">
+          Watch the press at work on Instagram:{" "}
+          <a
+            href="https://www.instagram.com/offset.impression/"
+            className="font-medium text-copper underline-offset-4 hover:underline"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            @offset.impression
+          </a>
+        </p>
+      </Section>
+
       <Section eyebrow="Ordering from abroad" title="Four steps, all online" dark>
         <ol className="grid gap-px overflow-hidden rounded-sm bg-paper/15 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map(([title, text], i) => (
@@ -200,13 +275,50 @@ export default async function ExportPage() {
       </Section>
 
       <Section
+        eyebrow="Timeline and shipping"
+        title={
+          <>
+            Approve the proof. <Accent>Get it in about two weeks.</Accent>
+          </>
+        }
+        intro="A typical bulk order: about a week on our press, then a few days with the courier. Every order is different, so your quotation always gives the real dates."
+      >
+        <div className="grid gap-10 md:grid-cols-3">
+          {TIMELINE.map((t) => (
+            <div key={t.title} className="border-t border-rule pt-6">
+              <p className="font-display text-headline font-semibold text-copper">{t.big}</p>
+              <h3 className="mt-3 text-lg font-semibold">{t.title}</h3>
+              <p className="mt-2 text-graphite">{t.text}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-12 rounded-sm border border-rule bg-paper-2 p-6 md:p-8">
+          <h3 className="text-lg font-semibold">Want to see and feel it first?</h3>
+          <p className="mt-2 max-w-2xl text-graphite">
+            Order a printed sample of your label, tag or box. Samples are paid, and the courier
+            charge to your country is added; we quote both before you decide. Every order also gets
+            a free digital proof before printing.
+          </p>
+          <div className="mt-5">
+            <WhatsAppButton
+              href={whatsappLink(
+                company.whatsapp,
+                "Hello Offset Impression, I'm outside Pakistan and would like a printed sample.",
+              )}
+              label="Ask for a sample"
+            />
+          </div>
+        </div>
+      </Section>
+
+      <Section
         eyebrow="Where we ship"
         title={
           <>
             From Karachi <Accent>to your door.</Accent>
           </>
         }
-        intro="By courier for samples and smaller orders, or by air or sea freight for bulk. Shipping is quoted with your order."
+        intro="By international courier, door to door. The courier charge is paid by the buyer and shown separately in your quotation."
       >
         <ul className="flex flex-wrap gap-3">
           {SHIP_TO.map((c) => (
