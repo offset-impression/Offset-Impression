@@ -219,6 +219,23 @@ export default async function HomePage() {
 
       <DieCutStory />
 
+      <section aria-labelledby="box-studio" className="border-b border-rule">
+        <Container className="flex flex-col gap-6 py-14 md:flex-row md:items-end md:justify-between md:py-20">
+          <div className="max-w-2xl">
+            <Eyebrow>3D box studio</Eyebrow>
+            <h2 id="box-studio" className="mt-4 text-headline font-semibold">
+              Now design <Accent>your own box.</Accent>
+            </h2>
+            <p className="mt-4 text-lg text-graphite">
+              Pick the size, colour and finish, add your logo and turn it around in 3D.
+            </p>
+          </div>
+          <LinkButton href="/box-studio" size="lg" className="self-start md:self-auto">
+            Open the box studio
+          </LinkButton>
+        </Container>
+      </section>
+
       <MachineReel machines={MACHINES} />
 
       {/* Featured products */}

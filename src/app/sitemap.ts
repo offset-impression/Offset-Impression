@@ -11,6 +11,7 @@ const STATIC = [
   "/industries",
   "/export",
   "/work",
+  "/box-studio",
   ...AUDIENCES.map((a) => `/for/${a.slug}`),
   "/process",
   "/bulk-orders",
