@@ -10,6 +10,7 @@ const PAGES = [
   "/industries",
   "/process",
   "/bulk-orders",
+  "/box-studio",
   "/contact",
   "/quote",
   "/privacy",

@@ -10,6 +10,7 @@ export const FOOTER_COMPANY = [
   { href: "/about", label: "About us" },
   { href: "/capabilities", label: "Capabilities" },
   { href: "/work", label: "Our work" },
+  { href: "/box-studio", label: "3D box studio" },
   { href: "/industries", label: "Industries" },
   { href: "/export", label: "Worldwide shipping" },
   { href: "/process", label: "How we work" },

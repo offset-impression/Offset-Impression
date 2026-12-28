@@ -61,6 +61,7 @@ async function QuoteFormLoader({
   ];
   const slug = typeof params.product === "string" ? params.product : null;
   const product = slug ? catalogue.products.find((p) => p.slug === slug) : undefined;
+  const notes = typeof params.notes === "string" ? params.notes.slice(0, 600) : "";
   const rawType = typeof params.type === "string" ? params.type : product?.categorySlug;
   const initialType = options.some((o) => o.value === rawType) ? (rawType ?? null) : null;
 
@@ -69,6 +70,7 @@ async function QuoteFormLoader({
       options={options}
       initialType={initialType}
       product={product ? { slug: product.slug, name: product.name } : null}
+      initialNotes={notes}
       turnstileSiteKey={publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null}
     />
   );

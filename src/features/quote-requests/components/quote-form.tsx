@@ -40,18 +40,24 @@ export function QuoteForm({
   options,
   initialType,
   product,
+  initialNotes = "",
   turnstileSiteKey,
 }: {
   options: RequestTypeOption[];
   initialType: string | null;
   product: { slug: string; name: string } | null;
+  /** Text to start the notes with, for example a box from the 3D studio. */
+  initialNotes?: string;
   turnstileSiteKey: string | null;
 }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>(initialType ? 2 : 1);
   const [type, setType] = useState<string | null>(initialType);
   const [specs, setSpecs] = useState<Record<string, string>>({});
-  const [values, setValues] = useState<Record<string, string>>({ country: "PK" });
+  const [values, setValues] = useState<Record<string, string>>({
+    country: "PK",
+    notes: initialNotes,
+  });
   const [files, setFiles] = useState<File[]>([]);
   const [errors, setErrors] = useState<Errors>({});
   const [message, setMessage] = useState<string | null>(null);
