@@ -6,8 +6,8 @@ import { use, useActionState } from "react";
 import { Field, Input } from "@/components/ui/field";
 import { FormMessage, errorProps } from "@/components/ui/form-message";
 import { Notice } from "@/components/ui/notice";
-import { SubmitButton } from "@/components/ui/submit-button";
 import { signIn } from "@/features/accounts/actions";
+import { CheckedSubmit } from "@/features/accounts/components/robot-check";
 import { IDLE } from "@/lib/action";
 
 export function SignInForm({
@@ -50,8 +50,10 @@ export function SignInForm({
           {...errorProps(state, "password")}
         />
       </Field>
-      <div className="flex items-center justify-between pt-1">
-        <SubmitButton pendingText="Signing in…">Sign in</SubmitButton>
+      <div className="flex flex-wrap items-end justify-between gap-4 pt-1">
+        <CheckedSubmit state={state} pendingText="Signing in…">
+          Sign in
+        </CheckedSubmit>
         <Link
           href="/forgot-password"
           className="text-sm text-graphite underline-offset-4 hover:text-ink hover:underline"

@@ -5,8 +5,8 @@ import { useActionState } from "react";
 
 import { Field, Input } from "@/components/ui/field";
 import { FormMessage, errorProps } from "@/components/ui/form-message";
-import { SubmitButton } from "@/components/ui/submit-button";
 import { signUp } from "@/features/accounts/actions";
+import { CheckedSubmit } from "@/features/accounts/components/robot-check";
 import { IDLE } from "@/lib/action";
 
 export function SignUpForm() {
@@ -69,7 +69,9 @@ export function SignUpForm() {
           {...errorProps(state, "password")}
         />
       </Field>
-      <SubmitButton pendingText="Creating account…">Create account</SubmitButton>
+      <CheckedSubmit state={state} pendingText="Creating account…">
+        Create account
+      </CheckedSubmit>
       <p className="text-xs leading-relaxed text-muted">
         By creating an account you agree to our{" "}
         <Link href="/terms" className="underline">

@@ -5,8 +5,8 @@ import { useActionState } from "react";
 
 import { Field, Input } from "@/components/ui/field";
 import { FormMessage, errorProps } from "@/components/ui/form-message";
-import { SubmitButton } from "@/components/ui/submit-button";
 import { requestPasswordReset } from "@/features/accounts/actions";
+import { CheckedSubmit } from "@/features/accounts/components/robot-check";
 import { IDLE } from "@/lib/action";
 
 export default function ForgotPasswordPage() {
@@ -29,7 +29,9 @@ export default function ForgotPasswordPage() {
                 {...errorProps(state, "email")}
               />
             </Field>
-            <SubmitButton pendingText="Sending…">Send reset link</SubmitButton>
+            <CheckedSubmit state={state} pendingText="Sending…">
+              Send reset link
+            </CheckedSubmit>
           </>
         )}
         <p className="pt-6 text-sm rule-top">

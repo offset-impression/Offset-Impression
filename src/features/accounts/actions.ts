@@ -29,6 +29,17 @@ import {
 
 const site = publicEnv.NEXT_PUBLIC_SITE_URL;
 
+const ROBOT_CHECK_FAILED =
+  "We could not confirm that you are not a robot. Please try again, or reload the page.";
+
+/**
+ * Spam-check token for Supabase Auth, which verifies it (see docs/07, "Spam check").
+ * Not verified here as well: a token works only once.
+ */
+function captchaToken(formData: FormData) {
+  return String(formData.get("captchaToken") ?? "") || undefined;
+}
+
 // ---------------------------------------------------------------------------
 // Sign in / sign up / passwords
 // ---------------------------------------------------------------------------
@@ -39,14 +50,19 @@ export async function signIn(_: ActionState, formData: FormData): Promise<Action
   if (!parsed.success) return invalid(parsed.error, { email: values.email });
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { error } = await supabase.auth.signInWithPassword({
+    ...parsed.data,
+    options: { captchaToken: captchaToken(formData) },
+  });
   if (error) {
     return {
       ok: false,
       message:
-        error.code === "email_not_confirmed"
-          ? "Please confirm your email address first. We sent you a link when you signed up."
-          : "The email or password is not correct.",
+        error.code === "captcha_failed"
+          ? ROBOT_CHECK_FAILED
+          : error.code === "email_not_confirmed"
+            ? "Please confirm your email address first. We sent you a link when you signed up."
+            : "The email or password is not correct.",
       values: { email: values.email },
     };
   }
@@ -78,6 +94,7 @@ export async function signUp(_: ActionState, formData: FormData): Promise<Action
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
+      captchaToken: captchaToken(formData),
       emailRedirectTo: `${site}/auth/callback?next=/onboarding`,
       data: { full_name: parsed.data.fullName, phone: parsed.data.phone },
     },
@@ -86,11 +103,13 @@ export async function signUp(_: ActionState, formData: FormData): Promise<Action
     return {
       ok: false,
       message:
-        error.code === "weak_password"
-          ? "Please choose a stronger password."
-          : error.code === "over_email_send_rate_limit"
-            ? "Too many emails were sent just now. Please try again in a few minutes."
-            : "We could not create your account right now. Please try again in a few minutes.",
+        error.code === "captcha_failed"
+          ? ROBOT_CHECK_FAILED
+          : error.code === "weak_password"
+            ? "Please choose a stronger password."
+            : error.code === "over_email_send_rate_limit"
+              ? "Too many emails were sent just now. Please try again in a few minutes."
+              : "We could not create your account right now. Please try again in a few minutes.",
       values: safe,
     };
   }
@@ -109,9 +128,12 @@ export async function requestPasswordReset(
   const parsed = forgotPasswordSchema.safeParse(values);
   if (!parsed.success) return invalid(parsed.error, values);
   const supabase = await createClient();
-  await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+    captchaToken: captchaToken(formData),
     redirectTo: `${site}/auth/callback?next=/reset-password`,
   });
+  // Other errors are not shown, so nobody can test which emails have an account.
+  if (error?.code === "captcha_failed") return { ok: false, message: ROBOT_CHECK_FAILED, values };
   return {
     ok: true,
     message:
