@@ -15,7 +15,21 @@ test.describe("orders and proofs", () => {
     await staffPage(admin, "admin", "ord-admin");
     const quoteId = await quoteEnquiry(admin, enquiryId, { unitPrice: "2", deposit: "3000" });
 
+    // The account page lists what waits for the customer.
+    const todo = page.getByRole("region", { name: "Needs your action" });
+    await page.goto("/account");
+    await expect(todo.getByRole("link", { name: /^Review quotation / })).toHaveAttribute(
+      "href",
+      `/account/quotes/${quoteId}`,
+    );
+
     const orderId = await acceptQuote(page, quoteId);
+    await page.goto("/account");
+    await expect(todo.getByRole("link", { name: /^Pay for ORD-/ })).toBeVisible();
+    await expect(todo.getByText(/3,000\.00 needed before production/)).toBeVisible();
+    await expect(todo.getByRole("link", { name: /^Review quotation / })).toHaveCount(0);
+    await expect(todo.getByRole("link", { name: /^Approve the proof / })).toHaveCount(0);
+    await page.goto(`/account/orders/${orderId}`);
     await expect(page.getByText("We will upload a proof here for you to check.")).toBeVisible();
     await expect(page.getByText("Waiting for proof approval")).toBeVisible();
 
@@ -35,7 +49,9 @@ test.describe("orders and proofs", () => {
     });
 
     // Customer asks for changes.
-    await page.reload();
+    await page.goto("/account");
+    await todo.getByRole("link", { name: /^Approve the proof for ORD-/ }).click();
+    await expect(page).toHaveURL(new RegExp(`/account/orders/${orderId}`));
     const mine = page.getByTestId("artwork-item-1");
     await expect(mine.getByText("Proof waiting for approval")).toBeVisible();
     await expect(mine.getByText("Please check the spelling.")).toBeVisible();

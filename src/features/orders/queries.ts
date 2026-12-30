@@ -12,17 +12,3 @@ export function addressText(a: unknown) {
     "To be decided"
   );
 }
-
-/** What the customer should do next, in a few words. */
-export function nextAction(o: {
-  status: string;
-  artwork_approved_at: string | null;
-  payment_authorized_at: string | null;
-}) {
-  if (o.status === "confirmed" || o.status === "on_hold") {
-    if (!o.artwork_approved_at) return "Check and approve the proof";
-    if (!o.payment_authorized_at) return "Payment";
-    return "Waiting to start production";
-  }
-  return "—";
-}
