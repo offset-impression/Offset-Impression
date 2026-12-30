@@ -88,6 +88,9 @@ test.describe("public website", () => {
     await expect(
       page.getByRole("contentinfo").getByRole("link", { name: /Instagram @offset\.impression/ }),
     ).toBeVisible();
+    await expect(
+      page.getByRole("contentinfo").getByRole("link", { name: /TikTok @offset\.impression/ }),
+    ).toHaveAttribute("href", "https://www.tiktok.com/@offset.impression");
   });
 
   test("capabilities shows real workshop photos", async ({ page }) => {
