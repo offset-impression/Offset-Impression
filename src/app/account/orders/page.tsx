@@ -4,7 +4,7 @@ import { Suspense } from "react";
 
 import { EmptyState, Loading, PageTitle, Table } from "@/components/app/shell";
 import { OrderStatusBadge } from "@/features/orders/components/view";
-import { nextAction } from "@/features/orders/queries";
+import { NEXT_STEP_COLUMNS, STEP_LABEL, orderStep } from "@/features/orders/next-step";
 import { requireAccount } from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
 import { formatAmount } from "@/lib/money";
@@ -28,9 +28,7 @@ async function List() {
   const supabase = await createClient();
   const { data: rows } = await supabase
     .from("orders")
-    .select(
-      "id, order_number, status, total, currency, created_at, artwork_approved_at, payment_authorized_at",
-    )
+    .select(`order_number, currency, created_at, ${NEXT_STEP_COLUMNS}`)
     .eq("account_id", viewer.account.id)
     .order("created_at", { ascending: false })
     .limit(200);
@@ -71,7 +69,7 @@ async function List() {
             <td>
               <OrderStatusBadge status={r.status} />
             </td>
-            <td className="text-sm">{nextAction(r)}</td>
+            <td className="text-sm">{STEP_LABEL[orderStep(r)]}</td>
           </tr>
         ))}
       </tbody>

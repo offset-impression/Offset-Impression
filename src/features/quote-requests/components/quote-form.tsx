@@ -23,7 +23,7 @@ import {
   specFieldsFor,
   stepOfField,
 } from "../schemas";
-import { Turnstile } from "./turnstile";
+import { Turnstile } from "@/components/site/turnstile";
 
 export type RequestTypeOption = { value: string; label: string };
 

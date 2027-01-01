@@ -10,7 +10,7 @@ Keep this page updated in every milestone that adds a variable or a deployment s
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | browser + server | M1 | no (RLS-protected) | Supabase **publishable** key (`sb_publishable_…`). A secret key here is rejected at start-up. |
 | `NEXT_PUBLIC_SITE_URL` | browser + server | M1 | no | Canonical site URL (metadata, auth email redirects) |
 | `SUPABASE_SECRET_KEY` | **server only** | local tests only (so far) | **yes** | Supabase **secret** key (`sb_secret_…`). Bypasses RLS. Used by the running app only in the WhatsApp chatbot webhook (after Meta's signature check, see AD-6); staff are added by email after they sign up. Local end-to-end tests use the *local* key to create test users. Never prefix with `NEXT_PUBLIC_`. |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | browser + server | optional | no | Cloudflare Turnstile site key: robot check on the website quote form. Set together with `TURNSTILE_SECRET_KEY`, or leave both empty (the form then relies on the honeypot, timing check and database throttle) |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | browser + server | optional | no | Cloudflare Turnstile site key: robot check on the website quote form and the sign-in, sign-up and password-reset forms (see "Spam check"). Set together with `TURNSTILE_SECRET_KEY`, or leave both empty (the form then relies on the honeypot, timing check and database throttle) |
 | `TURNSTILE_SECRET_KEY` | **server only** | optional | **yes** | Cloudflare Turnstile secret |
 | `RESEND_API_KEY` | **server only** | optional | **yes** | Resend API key for email. While empty, no email is sent and the thank-you page does not promise one |
 | `EMAIL_FROM` | server only | optional | no | Sender, e.g. `Offset Impression <quotes@your-domain>`, on a domain verified in Resend |
@@ -134,6 +134,20 @@ given that role in the database, because there is no admin yet to do it in the d
    ```
 3. Sign in again: you land on the staff dashboard (`/admin`). Add every other staff member from *Staff*
    after they have signed up themselves.
+
+## Spam check (Cloudflare Turnstile)
+
+The quote form is verified by the app; the account forms are verified by Supabase Auth, because robots can
+call Supabase directly without opening our pages. **Keep this order**, or nobody can sign in:
+
+1. In Cloudflare *Turnstile*, create a widget for the website's domain. It gives a site key and a secret key.
+2. In Vercel, set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` for production, redeploy, and
+   check that the check appears on `/sign-in`, `/sign-up` and `/forgot-password`.
+3. Only then, in Supabase *Authentication → Bot and Abuse Protection*, enable CAPTCHA protection, choose
+   Turnstile and enter the same **secret** key. Until this step the account forms are not protected.
+
+To switch it off, go in reverse: Supabase first, then Vercel. Preview deployments share the same Supabase
+project, so they need the site key too, and their domain must be allowed in the Turnstile widget.
 
 ## Deployment procedure
 

@@ -8,6 +8,7 @@ import { Notice } from "@/components/ui/notice";
 import { formDefinitionSchema } from "@/features/catalogue/form-definition";
 import { getCatalogue } from "@/features/catalogue/queries";
 import { QuickAdd } from "@/features/cart/components/quick-add";
+import { NeedsAction } from "@/features/orders/components/needs-action";
 import { requireAccount } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
@@ -71,6 +72,10 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/account">[
           Your password has been changed.
         </Notice>
       )}
+
+      <Suspense fallback={null}>
+        <NeedsAction account={viewer.account} />
+      </Suspense>
 
       <ol className="mb-10 grid stagger gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {STEPS.map(([title, text], i) => (

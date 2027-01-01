@@ -18,7 +18,7 @@ export const publicEnvSchema = z.object({
       message: "a secret key must never be used as the public key",
     }),
   NEXT_PUBLIC_SITE_URL: httpUrl,
-  /** Cloudflare Turnstile site key (spam check on the quote form). Optional. */
+  /** Cloudflare Turnstile site key (spam check on the quote and account forms). Optional. */
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().trim().min(1).optional(),
 });
 
