@@ -13,6 +13,8 @@ export const CONFIRMED = {
   website: "https://offsetimpression.com",
   /** Given by the owner on 10 Dec 2026. */
   instagram: { handle: "@offset.impression", url: "https://www.instagram.com/offset.impression/" },
+  /** Given by the owner on 30 Dec 2026. */
+  tiktok: { handle: "@offset.impression", url: "https://www.tiktok.com/@offset.impression" },
   /** Given by the owner on 12 Dec 2026. */
   facebook: {
     label: "Offset Impression",

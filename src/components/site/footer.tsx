@@ -106,6 +106,19 @@ export async function SiteFooter() {
                 </dd>
               </div>
               <div>
+                <dt className="sr-only">TikTok</dt>
+                <dd>
+                  <a
+                    href={CONFIRMED.tiktok.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-copper"
+                  >
+                    TikTok {CONFIRMED.tiktok.handle}
+                  </a>
+                </dd>
+              </div>
+              <div>
                 <dt className="sr-only">Facebook</dt>
                 <dd>
                   <a

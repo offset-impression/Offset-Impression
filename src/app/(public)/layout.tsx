@@ -25,7 +25,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
     ...(company.phone ? { telephone: company.phone } : {}),
     ...(company.email ? { email: company.email } : {}),
     areaServed: [CONFIRMED.countryName, "Worldwide"],
-    sameAs: [CONFIRMED.instagram.url, CONFIRMED.facebook.url],
+    sameAs: [CONFIRMED.instagram.url, CONFIRMED.tiktok.url, CONFIRMED.facebook.url],
   };
 
   return (
